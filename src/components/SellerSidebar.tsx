@@ -45,6 +45,7 @@ const menuItems = [
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
     { id: "settings", icon: Store, href: "/seller/settings" },
     { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
+    { id: "support", icon: LifeBuoy, href: "/seller/support" },
 ]
 
 export function SellerSidebar({
