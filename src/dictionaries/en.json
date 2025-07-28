@@ -49,6 +49,19 @@
         "forum": "Shared Knowledge",
         "network": "Network",
         "notifications": "Notifications",
-        "admin": "Admin Tools"
+        "admin": "Admin Tools",
+        "food": "Delivery"
+    },
+    "food": {
+        "title": "Delivery",
+        "description": "The best of local cuisine, delivered to your door.",
+        "searchPlaceholder": "Search for restaurants or dishes...",
+        "filters": {
+            "sort": "Sort by",
+            "cuisine": "Cuisine",
+            "offers": "Offers",
+            "rating": "Rating"
+        },
+        "viewCart": "View Cart"
     }
 }

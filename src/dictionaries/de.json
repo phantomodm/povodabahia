@@ -49,6 +49,19 @@
         "forum": "Geteiltes Wissen",
         "network": "Netzwerk",
         "notifications": "Benachrichtigungen",
-        "admin": "Admin-Werkzeuge"
+        "admin": "Admin-Werkzeuge",
+        "food": "Lieferung"
+    },
+    "food": {
+        "title": "Lieferung",
+        "description": "Das Beste der lokalen Küche, an Ihre Tür geliefert.",
+        "searchPlaceholder": "Suche nach Restaurants oder Gerichten...",
+        "filters": {
+            "sort": "Sortieren nach",
+            "cuisine": "Küche",
+            "offers": "Angebote",
+            "rating": "Bewertung"
+        },
+        "viewCart": "Warenkorb ansehen"
     }
 }

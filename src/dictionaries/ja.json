@@ -49,6 +49,19 @@
         "forum": "共有知識",
         "network": "ネットワーク",
         "notifications": "お知らせ",
-        "admin": "管理者ツール"
+        "admin": "管理者ツール",
+        "food": "配達"
+    },
+    "food": {
+        "title": "配達",
+        "description": "地元の最高の料理を玄関先までお届けします。",
+        "searchPlaceholder": "レストランや料理を検索...",
+        "filters": {
+            "sort": "並べ替え",
+            "cuisine": "料理",
+            "offers": "オファー",
+            "rating": "評価"
+        },
+        "viewCart": "カートを見る"
     }
 }

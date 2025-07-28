@@ -1,4 +1,6 @@
+
 import Image from "next/image";
+import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,7 +12,7 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 
 const services = [
-  { name: "restaurants", hint: "restaurant food" },
+  { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
   { name: "beaches", hint: "beach tropical" },
   { name: "tours", hint: "tourist landscape" },
   { name: "crafts", hint: "crafts market" },
@@ -74,16 +76,23 @@ export default async function Home({
         <section>
           <h3 className="text-xl font-headline mb-4">{t.popularServices}</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {services.map((service) => (
-              <Card key={service.name} className="overflow-hidden text-center hover:shadow-lg transition-shadow duration-300 cursor-pointer">
-                <CardContent className="p-0">
-                  <Image src={`https://placehold.co/200x150`} alt={t.services[service.name as keyof typeof t.services]} width={200} height={150} className="w-full object-cover" data-ai-hint={service.hint} />
-                </CardContent>
-                <CardFooter className="p-2 justify-center">
-                  <p className="font-bold text-sm">{t.services[service.name as keyof typeof t.services]}</p>
-                </CardFooter>
-              </Card>
-            ))}
+            {services.map((service) => {
+              const cardContent = (
+                <Card key={service.name} className="overflow-hidden text-center hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full">
+                  <CardContent className="p-0">
+                    <Image src={`https://placehold.co/200x150`} alt={t.services[service.name as keyof typeof t.services]} width={200} height={150} className="w-full object-cover" data-ai-hint={service.hint} />
+                  </CardContent>
+                  <CardFooter className="p-2 justify-center">
+                    <p className="font-bold text-sm">{t.services[service.name as keyof typeof t.services]}</p>
+                  </CardFooter>
+                </Card>
+              );
+
+              if (service.href) {
+                return <Link href={service.href(lang)} key={service.name}>{cardContent}</Link>
+              }
+              return cardContent;
+            })}
           </div>
         </section>
 

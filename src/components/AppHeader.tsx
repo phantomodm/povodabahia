@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -60,6 +60,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.notifications;
       case 'admin':
         return tHeader.admin;
+      case 'food':
+        return tHeader.food;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }

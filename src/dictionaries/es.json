@@ -49,6 +49,19 @@
         "forum": "Saber Compartido",
         "network": "Red",
         "notifications": "Avisos",
-        "admin": "Herramientas de Admin"
+        "admin": "Herramientas de Admin",
+        "food": "Delivery"
+    },
+    "food": {
+        "title": "Delivery",
+        "description": "Lo mejor de la cocina local, entregado en tu puerta.",
+        "searchPlaceholder": "Buscar restaurantes o platos...",
+        "filters": {
+            "sort": "Ordenar por",
+            "cuisine": "Cocina",
+            "offers": "Ofertas",
+            "rating": "Calificación"
+        },
+        "viewCart": "Ver Carrito"
     }
 }

@@ -49,6 +49,19 @@
         "forum": "Savoir Partagé",
         "network": "Réseau",
         "notifications": "Notifications",
-        "admin": "Outils d'administration"
+        "admin": "Outils d'administration",
+        "food": "Livraison"
+    },
+    "food": {
+        "title": "Livraison",
+        "description": "Le meilleur de la cuisine locale, livré à votre porte.",
+        "searchPlaceholder": "Rechercher des restaurants ou des plats...",
+        "filters": {
+            "sort": "Trier par",
+            "cuisine": "Cuisine",
+            "offers": "Offres",
+            "rating": "Évaluation"
+        },
+        "viewCart": "Voir le panier"
     }
 }

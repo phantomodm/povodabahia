@@ -49,6 +49,19 @@
         "forum": "Sapere Condiviso",
         "network": "Rete",
         "notifications": "Notifiche",
-        "admin": "Strumenti di amministrazione"
+        "admin": "Strumenti di amministrazione",
+        "food": "Consegna"
+    },
+    "food": {
+        "title": "Consegna",
+        "description": "Il meglio della cucina locale, consegnato a casa tua.",
+        "searchPlaceholder": "Cerca ristoranti o piatti...",
+        "filters": {
+            "sort": "Ordina per",
+            "cuisine": "Cucina",
+            "offers": "Offerte",
+            "rating": "Valutazione"
+        },
+        "viewCart": "Vedi il carrello"
     }
 }

@@ -49,6 +49,19 @@
         "forum": "Saber Compartilhado",
         "network": "Rede",
         "notifications": "Avisos",
-        "admin": "Ferramentas de Admin"
+        "admin": "Ferramentas de Admin",
+        "food": "Delivery"
+    },
+    "food": {
+        "title": "Delivery",
+        "description": "O melhor da culinária local, na porta da sua casa.",
+        "searchPlaceholder": "Buscar restaurantes ou pratos...",
+        "filters": {
+            "sort": "Ordenar por",
+            "cuisine": "Cozinha",
+            "offers": "Ofertas",
+            "rating": "Avaliação"
+        },
+        "viewCart": "Ver Carrinho"
     }
 }
