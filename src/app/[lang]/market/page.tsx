@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2 } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -41,6 +41,10 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
   const dictionary = await getDictionary(lang);
   const products = await getProducts();
   const t = dictionary.market;
+
+  // Simulate promoted products for now
+  const promotedProducts = products.slice(0, 2);
+  const regularProducts = products.slice(2);
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -107,8 +111,47 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
           </Button>
         </div>
 
+        {/* Featured Section */}
+        {promotedProducts.length > 0 && (
+            <section className="space-y-4">
+                <div className="flex items-center gap-2">
+                    <Zap className="w-6 h-6 text-yellow-500" />
+                    <h2 className="text-2xl font-headline text-primary">Destaques</h2>
+                </div>
+                <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
+                    {promotedProducts.map((product: any) => (
+                         <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group flex-shrink-0 w-2/3 sm:w-1/3">
+                            <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                                <CardHeader className="p-0 relative">
+                                <Image
+                                    src={product.imageUrl || "https://placehold.co/600x400"}
+                                    alt={product.name}
+                                    width={600}
+                                    height={300}
+                                    className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                                <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
+                                    <Zap className="w-3 h-3"/> Destaque
+                                </Badge>
+                                <DeleteButton id={product.id} />
+                                </CardHeader>
+                                <CardContent className="p-3 flex-grow">
+                                    <p className="font-bold text-base leading-tight truncate">{product.name}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                                </CardContent>
+                                <CardFooter className="p-3 pt-0">
+                                    <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                                </CardFooter>
+                            </Card>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+        )}
+
+        {/* Regular Products Section */}
         <div className="grid grid-cols-2 gap-4">
-          {products.map((product: any) => (
+          {regularProducts.map((product: any) => (
             <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
               <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
                 <CardHeader className="p-0 relative">
