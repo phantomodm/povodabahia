@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Briefcase, Users, Network, Bell } from "lucide-react";
+import { Home, Newspaper, Users, Network, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Início", icon: Home },
-  { href: "/services", label: "Serviços", icon: Briefcase },
+  { href: "/timeline", label: "Timeline", icon: Newspaper },
   { href: "/community", label: "Comunidade", icon: Users },
   { href: "/network", label: "Rede", icon: Network },
   { href: "/notifications", label: "Avisos", icon: Bell },
