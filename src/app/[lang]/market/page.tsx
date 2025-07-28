@@ -25,23 +25,36 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useRouter } from "next/navigation";
 
-// A temporary component to show a delete button and handle the action
+
 function DeleteButton({ id }: { id: string }) {
-  return (
-    <form action={async () => {
-      // This is a client component now, so we can't use 'use server' directly here.
-      // The deleteProduct action itself is a server action.
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+
+  const handleDelete = () => {
+    startTransition(async () => {
       await deleteProduct(id);
-      // We would need to add a way to re-fetch or revalidate data here
-    }}>
-      <Button variant="ghost" size="icon" type="submit" className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 rounded-full h-7 w-7">
-        <Trash2 className="w-4 h-4 text-white" />
-      </Button>
-    </form>
-  )
+    });
+  };
+
+  return (
+    <Button 
+      variant="ghost" 
+      size="icon" 
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleDelete();
+      }} 
+      disabled={isPending}
+      className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 rounded-full h-7 w-7"
+    >
+      <Trash2 className="w-4 h-4 text-white" />
+    </Button>
+  );
 }
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
@@ -76,12 +89,11 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     const promotedProductIds = new Set(promotions.map(p => p.productId));
   
     const promotedProducts = products
-        .filter((p: any) => promotedProductIds.has(p.id))
-        .map((p: any) => ({
-            ...p,
-            promotionId: promotions.find(promo => promo.productId === p.id)?.id
-        }))
-        .filter((p: any) => !activeCategory || p.targetingCategory === 'all' || p.targetingCategory === activeCategory);
+        .map((p: any) => {
+            const promotion = promotions.find(promo => promo.productId === p.id);
+            return promotion ? { ...p, promotion: promotion } : p;
+        })
+        .filter((p: any) => p.promotion && (!activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory));
 
 
     const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
@@ -168,7 +180,6 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 ))}
             </div>
 
-            {/* Featured Section */}
             {promotedProducts.length > 0 && (
                 <section className="space-y-4">
                     <div className="flex items-center gap-2">
@@ -178,8 +189,8 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                     <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
                         {promotedProducts.map((product: any) => (
                             <form key={product.id} action={async () => {
-                                // Server action can be called from client component
-                                await trackClick(product.promotionId);
+                                'use server';
+                                await trackClick(product.promotion.id);
                             }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
                                 <Link href={`/${lang}/market/${product.id}`} className="block h-full" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
                                     <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
@@ -201,7 +212,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                             <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
                                         </CardContent>
                                         <CardFooter className="p-3 pt-0">
-                                            <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                                            <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
                                         </CardFooter>
                                     </Card>
                                 </Link>
@@ -211,7 +222,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 </section>
             )}
 
-            {/* Regular Products Section */}
+
             <h2 className="text-2xl font-headline">{activeCategory || "Todos os Produtos"}</h2>
             <div className="grid grid-cols-2 gap-4">
             {regularProducts.map((product: any) => (
@@ -233,7 +244,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                     <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
                     </CardContent>
                     <CardFooter className="p-3 pt-0">
-                        <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                        <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
                     </CardFooter>
                 </Card>
                 </Link>
@@ -244,3 +255,4 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     );
 }
 
+    
