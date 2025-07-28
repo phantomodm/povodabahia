@@ -23,7 +23,7 @@ const ProcessReportOutputSchema = z.object({
   reason: z.string().optional().describe('The reason for flagging the content, if it is not safe.'),
   title: z.string().describe('A compelling, journalistic-style title for the report.'),
   summary: z.string().describe('A concise one-sentence summary of the report.'),
-  category: z.string().describe('The most relevant category for the report (e.g., "Serviço Público", "Cultura", "Esporte", "Policial", "Política").'),
+  category: z.string().describe('The most relevant category for the report (e.g., "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente").'),
   imageUrl: z.string().url().describe('A URL to an image generated to visually represent the report.'),
 });
 export type ProcessReportOutput = z.infer<typeof ProcessReportOutputSchema>;

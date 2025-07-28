@@ -100,7 +100,7 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
               </CardHeader>
               <CardContent className="p-4 pt-0">
                 <h2 className="text-xl font-bold mb-2 font-headline">{report.title}</h2>
-                <p className="whitespace-pre-wrap">{report.content}</p>
+                <p className="whitespace-pre-wrap">{report.summary}</p>
                 {report.imageUrl && (
                    <div className="mt-4 rounded-lg overflow-hidden border">
                     <Image
