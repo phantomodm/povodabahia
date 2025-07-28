@@ -4,18 +4,15 @@
 import { db } from "@/lib/firebase-admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { processReport } from "@/ai/flows/process-report";
 
 const ReportSchema = z.object({
-  title: z.string().min(1, "O título é obrigatório."),
-  content: z.string().min(1, "O conteúdo é obrigatório."),
-  category: z.string().min(1, "A categoria é obrigatória."),
+  content: z.string().min(20, "A reportagem deve ter pelo menos 20 caracteres."),
 });
 
 export async function createReport(formData: FormData) {
   const parsed = ReportSchema.safeParse({
-    title: formData.get("title"),
     content: formData.get("content"),
-    category: formData.get("category"),
   });
 
   if (!parsed.success) {
@@ -23,8 +20,14 @@ export async function createReport(formData: FormData) {
   }
 
   try {
+    // Call the Genkit flow to process the report
+    const processedData = await processReport({ reportContent: parsed.data.content });
+
+    if (!processedData.isSafe) {
+        return { error: `Conteúdo impróprio: ${processedData.reason}` };
+    }
+
     const docRef = await db.collection("reports").add({
-      ...parsed.data,
       // In a real app, author info would come from the logged-in user
       author: "Usuário Anônimo",
       avatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
@@ -33,12 +36,19 @@ export async function createReport(formData: FormData) {
       corroborations: 0,
       comments: 0,
       createdAt: new Date(),
+      originalContent: parsed.data.content,
+      // Add the AI-generated data
+      title: processedData.title,
+      summary: processedData.summary,
+      category: processedData.category,
+      imageUrl: processedData.imageUrl,
     });
     revalidatePath("/[lang]/journalism");
     return { id: docRef.id };
   } catch (error) {
     console.error("Error creating report: ", error);
-    return { error: "Falha ao criar reportagem." };
+    const errorMessage = error instanceof Error ? error.message : "Falha ao criar reportagem.";
+    return { error: errorMessage };
   }
 }
 

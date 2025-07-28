@@ -64,20 +64,12 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle className="font-headline text-2xl text-primary">Nova Reportagem</DialogTitle>
-                    <DialogDescription>Compartilhe um fato importante com a sua comunidade.</DialogDescription>
+                    <DialogDescription>Compartilhe um fato importante com a sua comunidade. A nossa IA vai gerar um título, uma imagem e uma categoria para a sua reportagem.</DialogDescription>
                 </DialogHeader>
                 <form action={createReport} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="title">Título</Label>
-                        <Input id="title" name="title" placeholder="Ex: Vazamento de água na Rua..." required/>
-                    </div>
-                     <div className="space-y-2">
                         <Label htmlFor="content">Reportagem</Label>
                         <Textarea id="content" name="content" placeholder="Descreva o que está acontecendo..." rows={5} required/>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="category">Categoria</Label>
-                        <Input id="category" name="category" placeholder="Ex: Serviço Público" required />
                     </div>
                     <DialogFooter>
                          <Button type="submit" className="bg-accent hover:bg-accent/90">
@@ -109,15 +101,14 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
               <CardContent className="p-4 pt-0">
                 <h2 className="text-xl font-bold mb-2 font-headline">{report.title}</h2>
                 <p className="whitespace-pre-wrap">{report.content}</p>
-                {report.image && (
+                {report.imageUrl && (
                    <div className="mt-4 rounded-lg overflow-hidden border">
                     <Image
-                      src={report.image}
+                      src={report.imageUrl}
                       alt={report.title}
                       width={600}
                       height={400}
                       className="w-full h-auto object-cover"
-                      data-ai-hint={report.hint}
                     />
                    </div>
                 )}
