@@ -33,6 +33,7 @@
         "home": "Home",
         "timeline": "Timeline",
         "community": "Community",
+        "forum": "Forum",
         "network": "Network",
         "notifications": "Notifications",
         "admin": "Admin",
@@ -43,6 +44,7 @@
         "title": "Povo da Bahia",
         "timeline": "Ginga Timeline",
         "community": "Community & Events",
+        "forum": "Shared Knowledge",
         "network": "Network",
         "notifications": "Notifications",
         "admin": "Admin Tools"

@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Newspaper, Users } from "lucide-react";
+import { Home, Newspaper, Users, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -13,14 +14,14 @@ export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: A
   const navItems = [
     { href: `/${lang}/`, label: t.home, icon: Home },
     { href: `/${lang}/timeline`, label: t.timeline, icon: Newspaper },
-    { href: `/${lang}/community`, label: t.community, icon: Users },
+    { href: `/${lang}/forum`, label: t.forum, icon: MessagesSquare },
   ];
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t z-50">
       <nav className="flex justify-around items-center h-16 max-w-2xl mx-auto">
         {navItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || (item.href !== `/${lang}/` && pathname.startsWith(item.href));
           return (
             <Link
               key={item.href}

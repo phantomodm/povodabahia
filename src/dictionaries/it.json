@@ -33,6 +33,7 @@
         "home": "Home",
         "timeline": "Timeline",
         "community": "Comunità",
+        "forum": "Forum",
         "network": "Rete",
         "notifications": "Notifiche",
         "admin": "Admin",
@@ -43,6 +44,7 @@
         "title": "Gente di Bahia",
         "timeline": "Timeline Ginga",
         "community": "Comunità ed eventi",
+        "forum": "Sapere Condiviso",
         "network": "Rete",
         "notifications": "Notifiche",
         "admin": "Strumenti di amministrazione"

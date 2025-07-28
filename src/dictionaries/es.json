@@ -33,6 +33,7 @@
         "home": "Inicio",
         "timeline": "Cronología",
         "community": "Comunidad",
+        "forum": "Foro",
         "network": "Red",
         "notifications": "Avisos",
         "admin": "Admin",
@@ -43,6 +44,7 @@
         "title": "Povo da Bahia",
         "timeline": "Cronología Ginga",
         "community": "Comunidad y Eventos",
+        "forum": "Saber Compartido",
         "network": "Red",
         "notifications": "Avisos",
         "admin": "Herramientas de Admin"

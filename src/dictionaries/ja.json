@@ -33,6 +33,7 @@
         "home": "ホーム",
         "timeline": "タイムライン",
         "community": "コミュニティ",
+        "forum": "フォーラム",
         "network": "ネットワーク",
         "notifications": "お知らせ",
         "admin": "管理者",
@@ -43,6 +44,7 @@
         "title": "バイーアの人々",
         "timeline": "ギンガのタイムライン",
         "community": "コミュニティとイベント",
+        "forum": "共有知識",
         "network": "ネットワーク",
         "notifications": "お知らせ",
         "admin": "管理者ツール"

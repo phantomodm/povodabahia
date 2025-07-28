@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -33,22 +33,29 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const menuItems = [
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
+      { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
   ];
 
   const getTitle = () => {
     if (title) return title;
-    const currentPath = pathname.split('/').pop();
+    
+    // This logic needs to be aware of the lang segment in the path
+    const pathSegments = pathname.split('/');
+    const currentPath = pathSegments.length > 2 ? pathSegments[2] : '';
+    
     switch (currentPath) {
       case 'timeline':
         return tHeader.timeline;
+      case 'forum':
+        return tHeader.forum;
       case 'community':
         return tHeader.community;
       case 'network':
         return tHeader.network;
       case 'notifications':
         return tHeader.notifications;
-      case 'moderate':
+      case 'admin':
         return tHeader.admin;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
@@ -85,7 +92,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                 </SheetHeader>
                 <nav className="mt-8 flex flex-col gap-2">
                     {menuItems.map((item) => {
-                    const isActive = pathname === item.href;
+                    const isActive = pathname.includes(item.href);
                     return (
                         <Link
                         key={item.href}
