@@ -1,14 +1,17 @@
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
 
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-  : undefined;
-
 if (!getApps().length) {
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    // Initialize without explicit credentials, relies on Google Application Default Credentials
+    // This is useful for environments like Google Cloud Run
+    admin.initializeApp();
+  }
 }
 
 const db = admin.firestore();
