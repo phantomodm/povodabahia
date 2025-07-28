@@ -1,0 +1,50 @@
+
+{
+    "home": {
+        "welcome": "Ciao, benvenuto/a!",
+        "whatAreYouLookingFor": "Cosa cerchi oggi a",
+        "searchPlaceholder": "Cerca servizi, prodotti, notizie...",
+        "popularServices": "Servizi popolari",
+        "services": {
+            "restaurants": "Ristoranti",
+            "beaches": "Spiagge",
+            "tours": "Tour",
+            "crafts": "Artigianato"
+        },
+        "latestFromForum": "Ultime dal forum",
+        "by": "di",
+        "replies": "risposte",
+        "forum": {
+            "bestMoqueca": "La migliore moqueca di Salvador?",
+            "carnivalTips": "Consigli per il Carnevale 2025"
+        },
+        "localNews": "Notizie locali",
+        "news": {
+            "summerFestival": "Il Festival estivo annuncia nuove attrazioni",
+            "newBikeLanes": "Nuove piste ciclabili sul lungomare"
+        },
+        "categories": {
+            "culture": "Cultura",
+            "city": "Città"
+        },
+        "readMore": "Leggi di più"
+    },
+    "nav": {
+        "home": "Home",
+        "timeline": "Timeline",
+        "community": "Comunità",
+        "network": "Rete",
+        "notifications": "Notifiche",
+        "admin": "Admin",
+        "menu": "Menu",
+        "profile": "Profilo"
+    },
+    "header": {
+        "title": "Gente di Bahia",
+        "timeline": "Timeline Ginga",
+        "community": "Comunità ed eventi",
+        "network": "Rete",
+        "notifications": "Notifiche",
+        "admin": "Strumenti di amministrazione"
+    }
+}

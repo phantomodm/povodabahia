@@ -1,0 +1,50 @@
+
+{
+    "home": {
+        "welcome": "Hello, welcome!",
+        "whatAreYouLookingFor": "What are you looking for today in",
+        "searchPlaceholder": "Search for services, products, news...",
+        "popularServices": "Popular Services",
+        "services": {
+            "restaurants": "Restaurants",
+            "beaches": "Beaches",
+            "tours": "Tours",
+            "crafts": "Crafts"
+        },
+        "latestFromForum": "Latest from the Forum",
+        "by": "by",
+        "replies": "replies",
+        "forum": {
+            "bestMoqueca": "Best moqueca in Salvador?",
+            "carnivalTips": "Tips for Carnival 2025"
+        },
+        "localNews": "Local News",
+        "news": {
+            "summerFestival": "Summer Festival announces new attractions",
+            "newBikeLanes": "New bike lanes on the waterfront"
+        },
+        "categories": {
+            "culture": "Culture",
+            "city": "City"
+        },
+        "readMore": "Read more"
+    },
+    "nav": {
+        "home": "Home",
+        "timeline": "Timeline",
+        "community": "Community",
+        "network": "Network",
+        "notifications": "Notifications",
+        "admin": "Admin",
+        "menu": "Menu",
+        "profile": "Profile"
+    },
+    "header": {
+        "title": "Povo da Bahia",
+        "timeline": "Ginga Timeline",
+        "community": "Community & Events",
+        "network": "Network",
+        "notifications": "Notifications",
+        "admin": "Admin Tools"
+    }
+}

@@ -10,36 +10,72 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Home, Newspaper, Users, Network, Bell, Shield, ArrowLeft } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-
-const menuItems = [
-    { href: "/network", label: "Rede", icon: Network },
-    { href: "/notifications", label: "Avisos", icon: Bell },
-    { href: "/admin/moderate", label: "Admin", icon: Shield },
-];
+import { Locale } from "@/i18n-config";
+import { useEffect, useState } from "react";
+import { getDictionary } from "@/lib/get-dictionary";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 type AppHeaderProps = {
     title?: string;
     showBackButton?: boolean;
+    lang: Locale;
 }
 
-export function AppHeader({ title, showBackButton = false }: AppHeaderProps) {
+export function AppHeader({ title, showBackButton = false, lang }: AppHeaderProps) {
   const pathname = usePathname();
+  const [t, setT] = useState<any>(null);
+
+  useEffect(() => {
+    getDictionary(lang).then(dict => setT(dict));
+  }, [lang]);
+
+  if (!t) return null;
+  
+  const tNav = t.nav;
+  const tHeader = t.header;
+
+  const menuItems = [
+      { href: `/${lang}/network`, label: tNav.network, icon: Network },
+      { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
+      { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
+  ];
+
+  const getTitle = () => {
+    if (title) return title;
+    const currentPath = pathname.split('/').pop();
+    switch (currentPath) {
+      case 'timeline':
+        return tHeader.timeline;
+      case 'community':
+        return tHeader.community;
+      case 'network':
+        return tHeader.network;
+      case 'notifications':
+        return tHeader.notifications;
+      case 'moderate':
+        return tHeader.admin;
+      default:
+        return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
+    }
+  }
+
 
   const renderTitle = () => {
-    if (title) {
-        return <h1 className="text-xl font-headline text-center font-bold">{title}</h1>;
+    const pageTitle = getTitle();
+    if (typeof pageTitle === 'string') {
+        return <h1 className="text-xl font-headline text-center font-bold">{pageTitle}</h1>;
     }
-    return <h1 className="text-2xl font-headline text-primary">Povo da Bahia</h1>
+    return pageTitle;
   }
 
   return (
     <header className="p-4 flex justify-between items-center sticky top-0 bg-background/80 backdrop-blur-sm z-10 border-b">
         <div className="flex items-center gap-2">
         {showBackButton ? (
-             <Link href="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+             <Link href={`/${lang}/`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                 <ArrowLeft className="w-5 h-5" />
              </Link>
         ) : (
@@ -47,12 +83,12 @@ export function AppHeader({ title, showBackButton = false }: AppHeaderProps) {
                 <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
                     <Menu className="h-6 w-6" />
-                    <span className="sr-only">Abrir menu</span>
+                    <span className="sr-only">{tNav.menu}</span>
                 </Button>
                 </SheetTrigger>
                 <SheetContent side="left">
                 <SheetHeader>
-                    <SheetTitle className="font-headline text-2xl text-primary">Menu</SheetTitle>
+                    <SheetTitle className="font-headline text-2xl text-primary">{tNav.menu}</SheetTitle>
                 </SheetHeader>
                 <nav className="mt-8 flex flex-col gap-2">
                     {menuItems.map((item) => {
@@ -83,10 +119,14 @@ export function AppHeader({ title, showBackButton = false }: AppHeaderProps) {
         {renderTitle()}
       </div>
 
-      <Button variant="ghost" size="icon">
-        <CircleUserRound className="h-6 w-6" />
-        <span className="sr-only">Perfil</span>
-      </Button>
+      <div className="flex items-center gap-2">
+        <LocaleSwitcher />
+        <Button variant="ghost" size="icon">
+            <CircleUserRound className="h-6 w-6" />
+            <span className="sr-only">{tNav.profile}</span>
+        </Button>
+      </div>
+
     </header>
   );
 }

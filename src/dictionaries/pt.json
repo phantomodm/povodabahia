@@ -1,0 +1,50 @@
+
+{
+    "home": {
+        "welcome": "Olá, bem-vindo(a)!",
+        "whatAreYouLookingFor": "O que você procura hoje em",
+        "searchPlaceholder": "Buscar serviços, produtos, notícias...",
+        "popularServices": "Serviços Populares",
+        "services": {
+            "restaurants": "Restaurantes",
+            "beaches": "Praias",
+            "tours": "Passeios",
+            "crafts": "Artesanato"
+        },
+        "latestFromForum": "Últimas do Fórum",
+        "by": "por",
+        "replies": "respostas",
+        "forum": {
+            "bestMoqueca": "Melhor moqueca de Salvador?",
+            "carnivalTips": "Dicas para o Carnaval 2025"
+        },
+        "localNews": "Notícias Locais",
+        "news": {
+            "summerFestival": "Festival de Verão anuncia novas atrações",
+            "newBikeLanes": "Novas ciclovias na orla"
+        },
+        "categories": {
+            "culture": "Cultura",
+            "city": "Cidade"
+        },
+        "readMore": "Ler mais"
+    },
+    "nav": {
+        "home": "Início",
+        "timeline": "Timeline",
+        "community": "Comunidade",
+        "network": "Rede",
+        "notifications": "Avisos",
+        "admin": "Admin",
+        "menu": "Menu",
+        "profile": "Perfil"
+    },
+    "header": {
+        "title": "Povo da Bahia",
+        "timeline": "Timeline da Ginga",
+        "community": "Comunidade & Eventos",
+        "network": "Rede",
+        "notifications": "Avisos",
+        "admin": "Ferramentas de Admin"
+    }
+}

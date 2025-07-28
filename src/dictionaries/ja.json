@@ -1,0 +1,50 @@
+
+{
+    "home": {
+        "welcome": "こんにちは、ようこそ！",
+        "whatAreYouLookingFor": "今日、サルバドールで何をお探しですか",
+        "searchPlaceholder": "サービス、製品、ニュースを検索...",
+        "popularServices": "人気のサービス",
+        "services": {
+            "restaurants": "レストラン",
+            "beaches": "ビーチ",
+            "tours": "ツアー",
+            "crafts": "工芸品"
+        },
+        "latestFromForum": "フォーラムの最新情報",
+        "by": "投稿者:",
+        "replies": "件の返信",
+        "forum": {
+            "bestMoqueca": "サルバドールで最高のモケッカは？",
+            "carnivalTips": "2025年カーニバルのヒント"
+        },
+        "localNews": "ローカルニュース",
+        "news": {
+            "summerFestival": "サマーフェスティバルが新しいアトラクションを発表",
+            "newBikeLanes": "ウォーターフロントに新しい自転車レーン"
+        },
+        "categories": {
+            "culture": "文化",
+            "city": "都市"
+        },
+        "readMore": "続きを読む"
+    },
+    "nav": {
+        "home": "ホーム",
+        "timeline": "タイムライン",
+        "community": "コミュニティ",
+        "network": "ネットワーク",
+        "notifications": "お知らせ",
+        "admin": "管理者",
+        "menu": "メニュー",
+        "profile": "プロフィール"
+    },
+    "header": {
+        "title": "バイーアの人々",
+        "timeline": "ギンガのタイムライン",
+        "community": "コミュニティとイベント",
+        "network": "ネットワーク",
+        "notifications": "お知らせ",
+        "admin": "管理者ツール"
+    }
+}

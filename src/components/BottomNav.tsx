@@ -4,15 +4,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Newspaper, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Locale } from "@/i18n-config";
+import { useEffect, useState } from "react";
+import { getDictionary } from "@/lib/get-dictionary";
 
-const navItems = [
-  { href: "/", label: "Início", icon: Home },
-  { href: "/timeline", label: "Timeline", icon: Newspaper },
-  { href: "/community", label: "Comunidade", icon: Users },
-];
-
-export function BottomNav() {
+export function BottomNav({ lang }: { lang: Locale }) {
   const pathname = usePathname();
+  const [t, setT] = useState<any>(null);
+
+  useEffect(() => {
+    getDictionary(lang).then(dict => setT(dict.nav));
+  }, [lang]);
+
+  if (!t) return null;
+
+  const navItems = [
+    { href: `/${lang}/`, label: t.home, icon: Home },
+    { href: `/${lang}/timeline`, label: t.timeline, icon: Newspaper },
+    { href: `/${lang}/community`, label: t.community, icon: Users },
+  ];
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t z-50">

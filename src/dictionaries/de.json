@@ -1,0 +1,50 @@
+
+{
+    "home": {
+        "welcome": "Hallo, willkommen!",
+        "whatAreYouLookingFor": "Was suchst du heute in",
+        "searchPlaceholder": "Suche nach Dienstleistungen, Produkten, Nachrichten...",
+        "popularServices": "Beliebte Dienstleistungen",
+        "services": {
+            "restaurants": "Restaurants",
+            "beaches": "Strände",
+            "tours": "Touren",
+            "crafts": "Handwerk"
+        },
+        "latestFromForum": "Neuestes aus dem Forum",
+        "by": "von",
+        "replies": "Antworten",
+        "forum": {
+            "bestMoqueca": "Beste Moqueca in Salvador?",
+            "carnivalTips": "Tipps für den Karneval 2025"
+        },
+        "localNews": "Lokale Nachrichten",
+        "news": {
+            "summerFestival": "Sommerfestival kündigt neue Attraktionen an",
+            "newBikeLanes": "Neue Radwege an der Uferpromenade"
+        },
+        "categories": {
+            "culture": "Kultur",
+            "city": "Stadt"
+        },
+        "readMore": "Weiterlesen"
+    },
+    "nav": {
+        "home": "Start",
+        "timeline": "Timeline",
+        "community": "Gemeinschaft",
+        "network": "Netzwerk",
+        "notifications": "Benachrichtigungen",
+        "admin": "Admin",
+        "menu": "Menü",
+        "profile": "Profil"
+    },
+    "header": {
+        "title": "Leute von Bahia",
+        "timeline": "Ginga Timeline",
+        "community": "Gemeinschaft & Events",
+        "network": "Netzwerk",
+        "notifications": "Benachrichtigungen",
+        "admin": "Admin-Werkzeuge"
+    }
+}
