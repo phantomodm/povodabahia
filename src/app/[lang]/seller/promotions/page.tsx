@@ -96,7 +96,10 @@ export default async function SellerPromotionsPage() {
                                 <TableHead>Produto</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Período</TableHead>
-                                <TableHead className="text-right">Orçamento Diário</TableHead>
+                                <TableHead className="text-right">Orçamento</TableHead>
+                                <TableHead className="text-right">Impressões</TableHead>
+                                <TableHead className="text-right">Cliques</TableHead>
+                                <TableHead className="text-right">CTR</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -108,10 +111,13 @@ export default async function SellerPromotionsPage() {
                                         {format(promo.startDate.toDate(), 'dd/MM/yyyy')} - {format(promo.endDate.toDate(), 'dd/MM/yyyy')}
                                     </TableCell>
                                     <TableCell className="text-right">R$ {promo.dailyBudget.toFixed(2)}</TableCell>
+                                    <TableCell className="text-right">{promo.impressions}</TableCell>
+                                    <TableCell className="text-right">{promo.clicks}</TableCell>
+                                    <TableCell className="text-right">{promo.ctr}</TableCell>
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="text-center py-12 text-muted-foreground">
+                                    <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                                         Você ainda não tem nenhuma promoção ativa.
                                     </TableCell>
                                 </TableRow>

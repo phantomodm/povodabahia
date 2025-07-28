@@ -11,6 +11,7 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { createProduct, getProducts, deleteProduct } from "@/app/actions/products";
+import { getPromotions, trackClick } from "@/app/actions/promotions";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import 'server-only'
 
 // A temporary component to show a delete button and handle the action
 function DeleteButton({ id }: { id: string }) {
@@ -37,14 +39,39 @@ function DeleteButton({ id }: { id: string }) {
   )
 }
 
+async function getPromotedProducts() {
+    const promotions = await getPromotions();
+    const productIds = promotions.map(p => p.productId);
+
+    if (productIds.length === 0) return [];
+    
+    // Fetch all promoted products in one query
+    const productsSnapshot = await db.collection("products").where(admin.firestore.FieldPath.documentId(), 'in', productIds).get();
+    const productsById = Object.fromEntries(productsSnapshot.docs.map(doc => [doc.id, doc.data()]));
+
+    // Join promotion data with product data
+    return promotions.map(promo => ({
+        ...productsById[promo.productId],
+        id: promo.productId, // ensure product id is used for link
+        promotionId: promo.id,
+    })).filter(Boolean); // Filter out any potential mismatches
+}
+
 export default async function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   const products = await getProducts();
-  const t = dictionary.market;
+  const promotions = await getPromotions();
 
-  // Simulate promoted products for now
-  const promotedProducts = products.slice(0, 2);
-  const regularProducts = products.slice(2);
+  const promotedProductIds = new Set(promotions.map(p => p.productId));
+  
+  const promotedProducts = products.filter((p: any) => promotedProductIds.has(p.id)).map((p:any) => ({
+      ...p,
+      promotionId: promotions.find(promo => promo.productId === p.id)?.id
+  }));
+
+  const regularProducts = products.filter((p: any) => !promotedProductIds.has(p.id));
+
+  const t = dictionary.market;
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -120,30 +147,35 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
                 </div>
                 <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
                     {promotedProducts.map((product: any) => (
-                         <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group flex-shrink-0 w-2/3 sm:w-1/3">
-                            <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                                <CardHeader className="p-0 relative">
-                                <Image
-                                    src={product.imageUrl || "https://placehold.co/600x400"}
-                                    alt={product.name}
-                                    width={600}
-                                    height={300}
-                                    className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                                <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
-                                    <Zap className="w-3 h-3"/> Destaque
-                                </Badge>
-                                <DeleteButton id={product.id} />
-                                </CardHeader>
-                                <CardContent className="p-3 flex-grow">
-                                    <p className="font-bold text-base leading-tight truncate">{product.name}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                                </CardContent>
-                                <CardFooter className="p-3 pt-0">
-                                    <p className="font-bold text-primary text-lg">R$ {product.price}</p>
-                                </CardFooter>
-                            </Card>
-                        </Link>
+                         <form key={product.id} action={async () => {
+                            'use server';
+                            await trackClick(product.promotionId);
+                         }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
+                            <Link href={`/${lang}/market/${product.id}`} className="block h-full" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
+                                <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                                    <CardHeader className="p-0 relative">
+                                    <Image
+                                        src={product.imageUrl || "https://placehold.co/600x400"}
+                                        alt={product.name}
+                                        width={600}
+                                        height={300}
+                                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
+                                        <Zap className="w-3 h-3"/> Destaque
+                                    </Badge>
+                                    <DeleteButton id={product.id} />
+                                    </CardHeader>
+                                    <CardContent className="p-3 flex-grow">
+                                        <p className="font-bold text-base leading-tight truncate">{product.name}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                                    </CardContent>
+                                    <CardFooter className="p-3 pt-0">
+                                        <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                                    </CardFooter>
+                                </Card>
+                            </Link>
+                        </form>
                     ))}
                 </div>
             </section>

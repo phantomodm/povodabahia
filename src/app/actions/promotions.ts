@@ -4,6 +4,7 @@
 import { db } from "@/lib/firebase-admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { FieldValue } from "firebase-admin/firestore";
 
 const PromotionSchema = z.object({
   productId: z.string().min(1, "Por favor, selecione um produto."),
@@ -37,6 +38,9 @@ export async function createPromotion(formData: FormData) {
       sellerId: "Artesanato da Ilha", 
       status: "active",
       createdAt: new Date(),
+      // Add analytics fields
+      impressions: 0,
+      clicks: 0,
     });
     revalidatePath("/[lang]/seller/promotions");
     return { id: docRef.id };
@@ -53,22 +57,42 @@ export async function getPromotions() {
             return [];
         }
 
+        const promotionUpdates: Promise<any>[] = [];
+
         const promotions = await Promise.all(promotionsSnapshot.docs.map(async (promoDoc) => {
             const promoData = promoDoc.data();
             const productDoc = await db.collection("products").doc(promoData.productId).get();
             const productName = productDoc.exists ? productDoc.data()?.name : "Produto não encontrado";
             
+            // Track an impression for each promotion fetched
+            const promoRef = db.collection("promotions").doc(promoDoc.id);
+            promotionUpdates.push(promoRef.update({ impressions: FieldValue.increment(1) }));
+            
+            const ctr = (promoData.impressions > 0) ? (promoData.clicks / (promoData.impressions + 1)) * 100 : 0;
+
             return {
                 id: promoDoc.id,
                 ...promoData,
                 productName: productName,
+                ctr: ctr.toFixed(2) + '%',
             };
         }));
         
+        await Promise.all(promotionUpdates);
         return promotions;
 
     } catch (error) {
         console.error("Error getting promotions: ", error);
         return [];
+    }
+}
+
+export async function trackClick(promotionId: string) {
+    if (!promotionId) return;
+    try {
+        const promoRef = db.collection("promotions").doc(promotionId);
+        await promoRef.update({ clicks: FieldValue.increment(1) });
+    } catch (error) {
+        console.error(`Error tracking click for promotion ${promotionId}:`, error);
     }
 }
