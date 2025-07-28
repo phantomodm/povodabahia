@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CircleUserRound, SlidersHorizontal, Search, ArrowRight } from "lucide-react";
+import { SlidersHorizontal, Search, ArrowRight } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
 
 const services = [
   { name: "Restaurantes", hint: "restaurant food" },
@@ -44,12 +45,7 @@ const newsItems = [
 export default function Home() {
   return (
     <MainLayout>
-      <header className="p-4 flex justify-between items-center">
-        <h1 className="text-2xl font-headline text-primary">Povo da Bahia</h1>
-        <Button variant="ghost" size="icon">
-          <CircleUserRound className="h-6 w-6" />
-        </Button>
-      </header>
+      <AppHeader />
       <div className="p-4 space-y-8">
         <div className="text-center">
           <h2 className="text-4xl font-headline">Olá, bem-vindo(a)!</h2>

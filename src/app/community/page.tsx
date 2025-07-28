@@ -3,6 +3,7 @@ import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
 
 const events = [
   {
@@ -38,9 +39,7 @@ const events = [
 export default function CommunityPage() {
   return (
     <MainLayout>
-      <header className="p-4 border-b">
-        <h1 className="text-2xl font-headline text-center">Comunidade & Eventos</h1>
-      </header>
+      <AppHeader title="Comunidade & Eventos" />
       <div className="p-4 space-y-8">
         <section>
           <h2 className="text-3xl font-headline mb-4 text-primary">Próximos Eventos</h2>

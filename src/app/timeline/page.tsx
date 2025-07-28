@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea";
 import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send } from "lucide-react";
 import Image from "next/image";
+import { AppHeader } from "@/components/AppHeader";
 
 const posts = [
   {
@@ -41,9 +42,7 @@ const posts = [
 export default function TimelinePage() {
   return (
     <MainLayout>
-      <header className="p-4 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10">
-        <h1 className="text-2xl font-headline text-center">Timeline da Ginga</h1>
-      </header>
+      <AppHeader title="Timeline da Ginga" />
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
         <Card>
           <CardHeader className="p-4">
