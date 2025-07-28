@@ -1,3 +1,4 @@
+
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getRemoteConfig, fetchAndActivate, getBoolean } from "firebase/remote-config";
@@ -22,10 +23,35 @@ const remoteConfig = getRemoteConfig(app);
 
 if (typeof window !== 'undefined') {
     remoteConfig.settings.minimumFetchIntervalMillis = process.env.NEXT_PUBLIC_APP_MODE === 'development' ? 0 : 3600000;
+    
+    // Default values for all feature flags and app settings
     remoteConfig.defaultConfig = {
+      // General App Settings
+      "maintenance_mode_enabled": false,
+      "povo_pay_enabled": true,
+
+      // --- Dating Module ---
+      "dating_enabled": true,
       "dating_video_chat_enabled": true,
+      "dating_caminhos_conectados_enabled": true,
+      "dating_premium_tier_enabled": true,
+
+      // --- Services Module ---
+      "services_enabled": true,
       "services_video_chat_enabled": true,
+      "services_paid_consultations_enabled": false, // New feature, disabled by default
+      "services_show_individual_workers_tab": true,
+
+      // --- Marketplace Module ---
+      "marketplace_enabled": true,
+      "marketplace_seller_dashboard_enabled": true,
+
+      // --- Community & Social Modules ---
+      "journalism_enabled": true,
+      "forum_enabled": true,
+      "social_feed_enabled": true
     };
+
     fetchAndActivate(remoteConfig);
 }
 
