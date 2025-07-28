@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
@@ -7,7 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { createProduct, getProducts, deleteProduct } from "@/app/actions/products";
@@ -23,14 +25,17 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import 'server-only'
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // A temporary component to show a delete button and handle the action
 function DeleteButton({ id }: { id: string }) {
   return (
     <form action={async () => {
-      'use server'
-      await deleteProduct(id)
+      // This is a client component now, so we can't use 'use server' directly here.
+      // The deleteProduct action itself is a server action.
+      await deleteProduct(id);
+      // We would need to add a way to re-fetch or revalidate data here
     }}>
       <Button variant="ghost" size="icon" type="submit" className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 rounded-full h-7 w-7">
         <Trash2 className="w-4 h-4 text-white" />
@@ -39,176 +44,203 @@ function DeleteButton({ id }: { id: string }) {
   )
 }
 
-async function getPromotedProducts() {
-    const promotions = await getPromotions();
-    const productIds = promotions.map(p => p.productId);
+const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
-    if (productIds.length === 0) return [];
-    
-    // Fetch all promoted products in one query
-    const productsSnapshot = await db.collection("products").where(admin.firestore.FieldPath.documentId(), 'in', productIds).get();
-    const productsById = Object.fromEntries(productsSnapshot.docs.map(doc => [doc.id, doc.data()]));
+export default function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
+    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+    const [products, setProducts] = useState<any[]>([]);
+    const [promotions, setPromotions] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
-    // Join promotion data with product data
-    return promotions.map(promo => ({
-        ...productsById[promo.productId],
-        id: promo.productId, // ensure product id is used for link
-        promotionId: promo.id,
-    })).filter(Boolean); // Filter out any potential mismatches
-}
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            const dict = await getDictionary(lang);
+            setDictionary(dict);
 
-export default async function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
-  const products = await getProducts();
-  const promotions = await getPromotions();
+            const allProducts = await getProducts();
+            const allPromotions = await getPromotions();
 
-  const promotedProductIds = new Set(promotions.map(p => p.productId));
+            setProducts(allProducts);
+            setPromotions(allPromotions);
+            setLoading(false);
+        };
+        fetchData();
+    }, [lang]);
+
+    const filteredProducts = activeCategory
+        ? products.filter(p => p.category === activeCategory)
+        : products;
+
+    const promotedProductIds = new Set(promotions.map(p => p.productId));
   
-  const promotedProducts = products.filter((p: any) => promotedProductIds.has(p.id)).map((p:any) => ({
-      ...p,
-      promotionId: promotions.find(promo => promo.productId === p.id)?.id
-  }));
-
-  const regularProducts = products.filter((p: any) => !promotedProductIds.has(p.id));
-
-  const t = dictionary.market;
-
-  return (
-    <MainLayout lang={lang} dictionary={dictionary}>
-      <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 space-y-6">
-        <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
-                <Store className="w-8 h-8" />
-                {t.title}
-              </h1>
-              <p className="text-muted-foreground">{t.description}</p>
-            </div>
-             <Dialog>
-                <DialogTrigger asChild>
-                    <Button className="bg-accent hover:bg-accent/90">
-                        <PlusCircle className="mr-2 h-5 w-5" />
-                        Vender Produto
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
-                        <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
-                    </DialogHeader>
-                    <form action={createProduct} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Nome do Produto</Label>
-                            <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required/>
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="price">Preço (R$)</Label>
-                            <Input id="price" name="price" placeholder="Ex: 75.00" type="number" step="0.01" required />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="description">Breve Descrição</Label>
-                            <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required />
-                        </div>
-                        <DialogFooter>
-                            <Button type="submit" className="bg-accent hover:bg-accent/90">
-                                Publicar Produto
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-        </div>
+    const promotedProducts = products
+        .filter((p: any) => promotedProductIds.has(p.id))
+        .map((p: any) => ({
+            ...p,
+            promotionId: promotions.find(promo => promo.productId === p.id)?.id
+        }))
+        .filter((p: any) => !activeCategory || p.targetingCategory === 'all' || p.targetingCategory === activeCategory);
 
 
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" />
-        </div>
+    const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
 
-        <div className="flex gap-2 overflow-x-auto pb-2">
-           <Button variant="outline" className="flex-shrink-0">
-            {t.filters.category} <ChevronDown className="ml-2 h-4 w-4" />
-          </Button>
-          <Button variant="outline" className="flex-shrink-0">
-            {t.filters.price}
-          </Button>
-          <Button variant="outline" className="flex-shrink-0">
-            {t.filters.regional}
-          </Button>
-        </div>
-
-        {/* Featured Section */}
-        {promotedProducts.length > 0 && (
-            <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                    <Zap className="w-6 h-6 text-yellow-500" />
-                    <h2 className="text-2xl font-headline text-primary">Destaques</h2>
+    if (loading || !dictionary) {
+        return (
+            <MainLayout lang={lang} dictionary={dictionary!}>
+                <AppHeader lang={lang} dictionary={dictionary!} />
+                <div className="p-4 space-y-6">
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-56 w-full" />
+                    <div className="grid grid-cols-2 gap-4">
+                        <Skeleton className="h-64 w-full" />
+                        <Skeleton className="h-64 w-full" />
+                    </div>
                 </div>
-                <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
-                    {promotedProducts.map((product: any) => (
-                         <form key={product.id} action={async () => {
-                            'use server';
-                            await trackClick(product.promotionId);
-                         }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
-                            <Link href={`/${lang}/market/${product.id}`} className="block h-full" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
-                                <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                                    <CardHeader className="p-0 relative">
-                                    <Image
-                                        src={product.imageUrl || "https://placehold.co/600x400"}
-                                        alt={product.name}
-                                        width={600}
-                                        height={300}
-                                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                                    />
-                                    <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
-                                        <Zap className="w-3 h-3"/> Destaque
-                                    </Badge>
-                                    <DeleteButton id={product.id} />
-                                    </CardHeader>
-                                    <CardContent className="p-3 flex-grow">
-                                        <p className="font-bold text-base leading-tight truncate">{product.name}</p>
-                                        <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                                    </CardContent>
-                                    <CardFooter className="p-3 pt-0">
-                                        <p className="font-bold text-primary text-lg">R$ {product.price}</p>
-                                    </CardFooter>
-                                </Card>
-                            </Link>
+            </MainLayout>
+        );
+    }
+  
+    const t = dictionary.market;
+
+    return (
+        <MainLayout lang={lang} dictionary={dictionary}>
+        <AppHeader lang={lang} dictionary={dictionary} />
+        <div className="p-4 space-y-6">
+            <div className="flex justify-between items-center">
+                <div>
+                <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
+                    <Store className="w-8 h-8" />
+                    {t.title}
+                </h1>
+                <p className="text-muted-foreground">{t.description}</p>
+                </div>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button className="bg-accent hover:bg-accent/90">
+                            <PlusCircle className="mr-2 h-5 w-5" />
+                            Vender Produto
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
+                            <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
+                        </DialogHeader>
+                        <form action={createProduct} className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Nome do Produto</Label>
+                                <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required/>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="price">Preço (R$)</Label>
+                                <Input id="price" name="price" placeholder="Ex: 75.00" type="number" step="0.01" required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="description">Breve Descrição</Label>
+                                <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required />
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit" className="bg-accent hover:bg-accent/90">
+                                    Publicar Produto
+                                </Button>
+                            </DialogFooter>
                         </form>
-                    ))}
-                </div>
-            </section>
-        )}
+                    </DialogContent>
+                </Dialog>
+            </div>
 
-        {/* Regular Products Section */}
-        <div className="grid grid-cols-2 gap-4">
-          {regularProducts.map((product: any) => (
-            <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
-              <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                <CardHeader className="p-0 relative">
-                  <Image
-                    src={product.imageUrl || "https://placehold.co/600x400"}
-                    alt={product.name}
-                    width={600}
-                    height={300}
-                    className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                   <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
-                   <DeleteButton id={product.id} />
-                </CardHeader>
-                <CardContent className="p-3 flex-grow">
-                  <p className="font-bold text-base leading-tight">{product.name}</p>
-                   <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                </CardContent>
-                <CardFooter className="p-3 pt-0">
-                    <p className="font-bold text-primary text-lg">R$ {product.price}</p>
-                </CardFooter>
-              </Card>
-            </Link>
-          ))}
+
+            <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" />
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-2">
+                <Button variant={activeCategory === null ? 'default' : 'outline'} onClick={() => setActiveCategory(null)}>Todos</Button>
+                {PRODUCT_CATEGORIES.map(category => (
+                    <Button key={category} variant={activeCategory === category ? 'default' : 'outline'} onClick={() => setActiveCategory(category)}>
+                        {category}
+                    </Button>
+                ))}
+            </div>
+
+            {/* Featured Section */}
+            {promotedProducts.length > 0 && (
+                <section className="space-y-4">
+                    <div className="flex items-center gap-2">
+                        <Zap className="w-6 h-6 text-yellow-500" />
+                        <h2 className="text-2xl font-headline text-primary">Destaques</h2>
+                    </div>
+                    <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
+                        {promotedProducts.map((product: any) => (
+                            <form key={product.id} action={async () => {
+                                // Server action can be called from client component
+                                await trackClick(product.promotionId);
+                            }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
+                                <Link href={`/${lang}/market/${product.id}`} className="block h-full" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
+                                    <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                                        <CardHeader className="p-0 relative">
+                                        <Image
+                                            src={product.imageUrl || "https://placehold.co/600x400"}
+                                            alt={product.name}
+                                            width={600}
+                                            height={300}
+                                            className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                                        />
+                                        <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
+                                            <Zap className="w-3 h-3"/> Destaque
+                                        </Badge>
+                                        <DeleteButton id={product.id} />
+                                        </CardHeader>
+                                        <CardContent className="p-3 flex-grow">
+                                            <p className="font-bold text-base leading-tight truncate">{product.name}</p>
+                                            <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                                        </CardContent>
+                                        <CardFooter className="p-3 pt-0">
+                                            <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                                        </CardFooter>
+                                    </Card>
+                                </Link>
+                            </form>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Regular Products Section */}
+            <h2 className="text-2xl font-headline">{activeCategory || "Todos os Produtos"}</h2>
+            <div className="grid grid-cols-2 gap-4">
+            {regularProducts.map((product: any) => (
+                <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
+                <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                    <CardHeader className="p-0 relative">
+                    <Image
+                        src={product.imageUrl || "https://placehold.co/600x400"}
+                        alt={product.name}
+                        width={600}
+                        height={300}
+                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
+                    <DeleteButton id={product.id} />
+                    </CardHeader>
+                    <CardContent className="p-3 flex-grow">
+                    <p className="font-bold text-base leading-tight">{product.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                    </CardContent>
+                    <CardFooter className="p-3 pt-0">
+                        <p className="font-bold text-primary text-lg">R$ {product.price}</p>
+                    </CardFooter>
+                </Card>
+                </Link>
+            ))}
+            </div>
         </div>
-      </div>
-    </MainLayout>
-  );
+        </MainLayout>
+    );
 }
+

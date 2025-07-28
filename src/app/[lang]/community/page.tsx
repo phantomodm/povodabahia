@@ -6,6 +6,8 @@ import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
+import { getPromotions } from "@/app/actions/promotions";
+import { SponsoredContent } from "@/components/SponsoredContent";
 
 const events = [
   {
@@ -40,6 +42,9 @@ const events = [
 
 export default async function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
+  const promotions = await getPromotions();
+  const firstPromotion = promotions.length > 0 ? promotions[0] : null;
+
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
@@ -78,6 +83,7 @@ export default async function CommunityPage({ params: { lang } }: { params: { la
                 </CardFooter>
               </Card>
             ))}
+             {firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}
           </div>
         </section>
       </div>

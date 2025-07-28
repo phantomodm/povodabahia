@@ -11,6 +11,7 @@ import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "@/components/ui/badge";
 import { createReport, getReports, deleteReport } from "@/app/actions/reports";
+import { getPromotions } from "@/app/actions/promotions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -22,6 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { SponsoredContent } from "@/components/SponsoredContent";
 
 
 // A temporary component to show a delete button and handle the action
@@ -41,7 +43,9 @@ function DeleteButton({ id }: { id: string }) {
 export default async function JournalismPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   const reports = await getReports();
-  
+  const promotions = await getPromotions();
+  const firstPromotion = promotions.length > 0 ? promotions[0] : null;
+
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
@@ -82,52 +86,55 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
 
 
         <div className="space-y-4">
-          {reports.map((report: any) => (
-            <Card key={report.id}>
-              <CardHeader className="p-4">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src={report.avatar} />
-                    <AvatarFallback>{report.author.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-bold">{report.author}</p>
-                    <p className="text-sm text-muted-foreground">{report.handle}</p>
+          {reports.map((report: any, index: number) => (
+            <>
+              <Card key={report.id}>
+                <CardHeader className="p-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarImage src={report.avatar} />
+                      <AvatarFallback>{report.author.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-bold">{report.author}</p>
+                      <p className="text-sm text-muted-foreground">{report.handle}</p>
+                    </div>
+                    <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
+                     {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" />}
                   </div>
-                  <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
-                   {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" />}
-                </div>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <h2 className="text-xl font-bold mb-2 font-headline">{report.title}</h2>
-                <p className="whitespace-pre-wrap">{report.summary}</p>
-                {report.imageUrl && (
-                   <div className="mt-4 rounded-lg overflow-hidden border">
-                    <Image
-                      src={report.imageUrl}
-                      alt={report.title}
-                      width={600}
-                      height={400}
-                      className="w-full h-auto object-cover"
-                    />
-                   </div>
-                )}
-              </CardContent>
-              <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                  <div className="flex gap-2">
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-green-500">
-                        <Handshake className="w-5 h-5"/> {report.corroborations}
-                    </Button>
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
-                        <MessageCircle className="w-5 h-5"/> {report.comments}
-                    </Button>
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
-                        <Share2 className="w-5 h-5"/> Compartilhar
-                    </Button>
-                  </div>
-                  <DeleteButton id={report.id} />
-              </CardFooter>
-            </Card>
+                </CardHeader>
+                <CardContent className="p-4 pt-0">
+                  <h2 className="text-xl font-bold mb-2 font-headline">{report.title}</h2>
+                  <p className="whitespace-pre-wrap">{report.summary}</p>
+                  {report.imageUrl && (
+                     <div className="mt-4 rounded-lg overflow-hidden border">
+                      <Image
+                        src={report.imageUrl}
+                        alt={report.title}
+                        width={600}
+                        height={400}
+                        className="w-full h-auto object-cover"
+                      />
+                     </div>
+                  )}
+                </CardContent>
+                <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
+                    <div className="flex gap-2">
+                      <Button variant="ghost" className="flex items-center gap-2 hover:text-green-500">
+                          <Handshake className="w-5 h-5"/> {report.corroborations}
+                      </Button>
+                      <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
+                          <MessageCircle className="w-5 h-5"/> {report.comments}
+                      </Button>
+                      <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
+                          <Share2 className="w-5 h-5"/> Compartilhar
+                      </Button>
+                    </div>
+                    <DeleteButton id={report.id} />
+                </CardFooter>
+              </Card>
+              {index === 0 && firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}
+            </>
           ))}
         </div>
       </div>

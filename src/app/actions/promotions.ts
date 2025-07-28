@@ -1,5 +1,6 @@
 
 
+
 "use server";
 
 import { db } from "@/lib/firebase-admin";
@@ -48,6 +49,9 @@ export async function createPromotion(formData: FormData) {
       clicks: 0,
     });
     revalidatePath("/[lang]/seller/promotions");
+    revalidatePath("/[lang]/market");
+    revalidatePath("/[lang]/journalism");
+    revalidatePath("/[lang]/community");
     return { id: docRef.id };
   } catch (error) {
     console.error("Error creating promotion: ", error);
@@ -57,7 +61,12 @@ export async function createPromotion(formData: FormData) {
 
 export async function getPromotions() {
     try {
-        const promotionsSnapshot = await db.collection("promotions").where("status", "==", "active").orderBy("createdAt", "desc").get();
+        const promotionsSnapshot = await db.collection("promotions")
+            .where("status", "==", "active")
+            // Add a filter for date eventually
+            .orderBy("createdAt", "desc")
+            .get();
+            
         if (promotionsSnapshot.empty) {
             return [];
         }
@@ -67,8 +76,9 @@ export async function getPromotions() {
         const promotions = await Promise.all(promotionsSnapshot.docs.map(async (promoDoc) => {
             const promoData = promoDoc.data();
             const productDoc = await db.collection("products").doc(promoData.productId).get();
-            const productName = productDoc.exists ? productDoc.data()?.name : "Produto não encontrado";
             
+            const productData = productDoc.exists ? productDoc.data() : null;
+
             // Track an impression for each promotion fetched
             const promoRef = db.collection("promotions").doc(promoDoc.id);
             promotionUpdates.push(promoRef.update({ impressions: FieldValue.increment(1) }));
@@ -78,7 +88,9 @@ export async function getPromotions() {
             return {
                 id: promoDoc.id,
                 ...promoData,
-                productName: productName,
+                productName: productData?.name || "Produto não encontrado",
+                productImageUrl: productData?.imageUrl || null,
+                productSeller: productData?.seller || "Vendedor não encontrado",
                 ctr: ctr.toFixed(2) + '%',
             };
         }));
