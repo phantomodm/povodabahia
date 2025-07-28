@@ -10,16 +10,19 @@ type PageProps = {
     [key: string]: any;
 }
 
-// The HOC now accepts the dictionary as a prop
-const withAuth = <P extends PageProps>(
+const withAuth = <P extends object>(
   WrappedComponent: ComponentType<P>
 ) => {
-  const WithAuthComponent = (props: P & { dictionary: Awaited<ReturnType<typeof getDictionary>> }) => {
+  const WithAuthComponent = (props: P & { params: { lang: Locale }}) => {
+    const { params, ...rest } = props;
+    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+
+    useEffect(() => {
+        getDictionary(params.lang).then(setDictionary);
+    }, [params.lang]);
+
     const isDevelopment = process.env.NEXT_PUBLIC_APP_MODE === 'development';
     const hasPermission = isDevelopment;
-    
-    // The dictionary is now passed directly as a prop, no fetching needed here.
-    const { dictionary } = props;
 
     if (!dictionary) {
       return <div>Loading...</div>; // Or a proper loading state
@@ -29,7 +32,9 @@ const withAuth = <P extends PageProps>(
       return <AccessDenied dictionary={dictionary.errors} />;
     }
 
-    return <WrappedComponent {...props} />;
+    const componentProps = { ...rest, dictionary } as P & { dictionary: Awaited<ReturnType<typeof getDictionary>> };
+
+    return <WrappedComponent {...componentProps} />;
   };
   
   WithAuthComponent.displayName = `withAuth(${(WrappedComponent.displayName || WrappedComponent.name || 'Component')})`;
