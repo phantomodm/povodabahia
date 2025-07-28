@@ -61,6 +61,11 @@ export async function createProduct(formData: FormData) {
       // Add the structured options and variants
       options: options,
       variants: variants,
+      // Add pricing incentive fields
+      onSale: false,
+      salePrice: null,
+      saleDateStart: null,
+      saleDateEnd: null,
     });
     revalidatePath("/[lang]/market");
     return { id: docRef.id };
