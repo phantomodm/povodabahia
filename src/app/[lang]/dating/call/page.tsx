@@ -17,7 +17,7 @@ export default async function DatingCallPage({ params: { lang } }: { params: { l
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-      <VideoCall match={matchDetails} dictionary={dictionary} />
+      <VideoCall participant={matchDetails} dictionary={dictionary} />
     </MainLayout>
   );
 }

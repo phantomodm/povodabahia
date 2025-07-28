@@ -10,6 +10,7 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from "next/link";
 
 const provider = {
   id: "1",
@@ -78,7 +79,9 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
 
             <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" className="h-12"><Phone className="mr-2"/> {t.call}</Button>
-                <Button className="h-12 bg-accent hover:bg-accent/90"><MessageSquare className="mr-2"/> {t.chat}</Button>
+                <Link href={`/${lang}/services/chat/${providerId}`} className="w-full">
+                  <Button className="h-12 bg-accent hover:bg-accent/90 w-full"><MessageSquare className="mr-2"/> {t.chat}</Button>
+                </Link>
             </div>
         </div>
 

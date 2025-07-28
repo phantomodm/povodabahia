@@ -11,14 +11,14 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 type VideoCallProps = {
-  match: {
+  participant: {
     name: string;
     avatar: string;
   };
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }
 
-export function VideoCall({ match, dictionary }: VideoCallProps) {
+export function VideoCall({ participant, dictionary }: VideoCallProps) {
   const { toast } = useToast();
   const t = dictionary.dating_video_call;
   
@@ -64,11 +64,11 @@ export function VideoCall({ match, dictionary }: VideoCallProps) {
       {/* Remote Video */}
       <div className="flex-1 flex items-center justify-center bg-zinc-800 relative">
           <Avatar className="w-32 h-32 border-4 border-muted">
-            <AvatarImage src={match.avatar} />
-            <AvatarFallback className="text-5xl">{match.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={participant.avatar} />
+            <AvatarFallback className="text-5xl">{participant.name.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="absolute bottom-4 left-4">
-            <p className="text-2xl font-bold">{match.name}</p>
+            <p className="text-2xl font-bold">{participant.name}</p>
             <p className="text-muted-foreground">{t.status.connecting}</p>
           </div>
       </div>
