@@ -67,22 +67,22 @@
             "offers": "オファー",
             "rating": "評価"
         },
-        "viewCart": "カートを見る",
-        "checkout": {
-            "title": "チェックアウト",
-            "orderSummary": "注文概要",
-            "deliveryAddress": "配送先住所",
-            "changeAddress": "変更",
-            "paymentMethod": "支払方法",
-            "subtotal": "小計",
-            "deliveryFee": "配送料",
-            "total": "合計",
-            "povoPay": {
-                "title": "Povo da Bahia Pay",
-                "balance": "残高: R$ 123,45"
-            },
-            "placeOrder": "注文する"
-        }
+        "viewCart": "カートを見る"
+    },
+    "checkout": {
+        "title": "チェックアウト",
+        "orderSummary": "注文概要",
+        "deliveryAddress": "配送先住所",
+        "changeAddress": "変更",
+        "paymentMethod": "支払方法",
+        "subtotal": "小計",
+        "deliveryFee": "配送料",
+        "total": "合計",
+        "povoPay": {
+            "title": "Povo da Bahia Pay",
+            "balance": "残高: R$ 123,45"
+        },
+        "placeOrder": "注文する"
     },
     "market": {
         "title": "バイーアのショーケース",

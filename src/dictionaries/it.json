@@ -67,22 +67,22 @@
             "offers": "Offerte",
             "rating": "Valutazione"
         },
-        "viewCart": "Vedi il carrello",
-        "checkout": {
-            "title": "Pagamento",
-            "orderSummary": "Riepilogo Ordine",
-            "deliveryAddress": "Indirizzo di Consegna",
-            "changeAddress": "Modifica",
-            "paymentMethod": "Metodo di Pagamento",
-            "subtotal": "Subtotale",
-            "deliveryFee": "Costo di Consegna",
-            "total": "Totale",
-            "povoPay": {
-                "title": "Povo da Bahia Pay",
-                "balance": "Saldo: R$ 123,45"
-            },
-            "placeOrder": "Invia Ordine"
-        }
+        "viewCart": "Vedi il carrello"
+    },
+     "checkout": {
+        "title": "Pagamento",
+        "orderSummary": "Riepilogo Ordine",
+        "deliveryAddress": "Indirizzo di Consegna",
+        "changeAddress": "Modifica",
+        "paymentMethod": "Metodo di Pagamento",
+        "subtotal": "Subtotale",
+        "deliveryFee": "Costo di Consegna",
+        "total": "Totale",
+        "povoPay": {
+            "title": "Povo da Bahia Pay",
+            "balance": "Saldo: R$ 123,45"
+        },
+        "placeOrder": "Invia Ordine"
     },
      "services": {
         "title": "Elenco Servizi",

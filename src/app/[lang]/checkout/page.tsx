@@ -24,3 +24,4 @@ export default async function CheckoutPage({ params: { lang } }: { params: { lan
     </MainLayout>
   );
 }
+

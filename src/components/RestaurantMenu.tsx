@@ -121,7 +121,7 @@ export function RestaurantMenu({ restaurant, dictionary, lang }: RestaurantMenuP
         </div>
         {total > 0 && (
             <div className="fixed bottom-16 left-0 right-0 p-4 bg-background border-t">
-                <Link href={`/${lang}/food/checkout`} className="w-full">
+                <Link href={`/${lang}/checkout`} className="w-full">
                     <Button className="w-full h-12 text-lg bg-accent hover:bg-accent/90">
                         <ShoppingCart className="mr-2 h-6 w-6" />
                         {t.viewCart} ({formatCurrency(total)})

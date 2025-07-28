@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { MapPin, CreditCard, ShoppingBag, Plus, MoreHorizontal } from "lucide-react";
+import { MapPin, CreditCard, ShoppingBag, MoreHorizontal } from "lucide-react";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "./ui/badge";
 
@@ -27,7 +27,7 @@ type CheckoutProps = {
 }
 
 export function Checkout({ cart, dictionary }: CheckoutProps) {
-  const t = dictionary.food.checkout;
+  const t = dictionary.checkout;
   
   const subtotal = useMemo(() => {
     return cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
