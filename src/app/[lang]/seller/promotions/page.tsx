@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Megaphone, PlusCircle } from "lucide-react";
@@ -19,6 +20,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
+
+const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
+
 
 export default async function SellerPromotionsPage() {
     const promotions = await getPromotions();
@@ -57,6 +61,20 @@ export default async function SellerPromotionsPage() {
                                         <SelectContent>
                                             {products.map((product: any) => (
                                                 <SelectItem key={product.id} value={product.id}>{product.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="targetingCategory">Categoria de Veiculação (Opcional)</Label>
+                                    <Select name="targetingCategory">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Todas as Categorias" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Todas as Categorias</SelectItem>
+                                            {PRODUCT_CATEGORIES.map((category) => (
+                                                <SelectItem key={category} value={category}>{category}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
