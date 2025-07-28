@@ -14,12 +14,7 @@ const LocationSettings = dynamic(() => import('@/components/LocationSettings').t
 
 export default function AdminModeratePage() {
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-headline text-primary">Ferramentas de Administrador</h1>
-        <p className="text-muted-foreground">Gerencie o conteúdo e as configurações do aplicativo.</p>
-      </div>
-
+    <div className="space-y-8">
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-2xl">Moderação de Conteúdo com IA</CardTitle>
