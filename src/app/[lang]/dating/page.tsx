@@ -2,22 +2,12 @@
 
 import { AppHeader } from "@/components/AppHeader";
 import { MainLayout } from "@/components/MainLayout";
-import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Heart } from "lucide-react";
 import withAuth from "@/components/withAuth";
-import { useEffect, useState } from 'react';
+import type { getDictionary } from "@/lib/get-dictionary";
 
-function DatingPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const [dictionary, setDictionary] = useState<any>(null);
-
-  useEffect(() => {
-    const fetchDictionary = async () => {
-      const dict = await getDictionary(lang);
-      setDictionary(dict);
-    };
-    fetchDictionary();
-  }, [lang]);
+function DatingPage({ lang, dictionary }: { lang: Locale, dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
 
   if (!dictionary) {
     return <div>Loading...</div>; // Or a proper loading state
