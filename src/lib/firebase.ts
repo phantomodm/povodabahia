@@ -1,5 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier } from "firebase/auth";
 import { getRemoteConfig, fetchAndActivate, getBoolean } from "firebase/remote-config";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
@@ -20,6 +21,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 const remoteConfig = getRemoteConfig(app);
 
@@ -64,4 +66,4 @@ if (typeof window !== 'undefined' && isSupported()) {
 }
 
 
-export { app, db, remoteConfig, getBoolean };
+export { app, db, auth, remoteConfig, getBoolean, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier };

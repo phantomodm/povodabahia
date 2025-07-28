@@ -10,12 +10,23 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
 import LocaleSwitcher from "./LocaleSwitcher";
 import { getDictionary } from "@/lib/get-dictionary";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+
 
 type AppHeaderProps = {
     title?: string;
@@ -26,6 +37,7 @@ type AppHeaderProps = {
 
 export function AppHeader({ title, showBackButton = false, lang, dictionary }: AppHeaderProps) {
   const pathname = usePathname();
+  const { user, signOut } = useAuth();
   
   const tNav = dictionary.nav;
   const tHeader = dictionary.header;
@@ -69,6 +81,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.market;
       case 'services':
         return tHeader.services;
+      case 'login':
+        return "Login";
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }
@@ -133,10 +147,36 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
       <div className="flex items-center gap-2">
         <LocaleSwitcher />
-        <Button variant="ghost" size="icon">
-            <CircleUserRound className="h-6 w-6" />
-            <span className="sr-only">{tNav.profile}</span>
-        </Button>
+        {user ? (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                        <Avatar className="h-9 w-9">
+                            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                            <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                     </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>Perfil</DropdownMenuItem>
+                    <DropdownMenuItem>Assinaturas</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={signOut}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Sair
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        ) : (
+            <Link href={`/${lang}/login`}>
+                <Button variant="ghost" size="icon">
+                    <LogIn className="h-6 w-6" />
+                    <span className="sr-only">{tNav.profile}</span>
+                </Button>
+            </Link>
+        )}
       </div>
 
     </header>
