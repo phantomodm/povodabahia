@@ -1,42 +1,29 @@
 
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { FileQuestion, MessageCircle, PlusCircle } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "@/components/ui/badge";
-
-const questions = [
-  {
-    title: "Qual a melhor praia para ir com crianças pequenas?",
-    category: "Dicas Locais",
-    author: "Juliana_M",
-    answers: 5,
-  },
-  {
-    title: "Onde encontro acarajé vegano no Rio Vermelho?",
-    category: "Serviços",
-    author: "Carlos_V",
-    answers: 2,
-  },
-  {
-    title: "História por trás do nome da Ladeira do Pelourinho",
-    category: "Cultura",
-    author: "Lia_Historiadora",
-    answers: 8,
-  },
-  {
-    title: "Alguém sabe de um bom eletricista na Pituba?",
-    category: "Serviços",
-    author: "Pedro_R",
-    answers: 3,
-  },
-];
+import { getQuestions, createQuestion } from "@/app/actions/forum";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export default async function ForumPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
+  const questions = await getQuestions();
   
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -47,15 +34,40 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
                 <h1 className="text-3xl font-headline text-primary">Saber Compartilhado</h1>
                 <p className="text-muted-foreground">Pergunte, responda e aprenda com a comunidade.</p>
             </div>
-            <Button className="bg-accent hover:bg-accent/90">
-                <PlusCircle className="mr-2 h-5 w-5" />
-                Fazer Pergunta
-            </Button>
+             <Dialog>
+                <DialogTrigger asChild>
+                    <Button className="bg-accent hover:bg-accent/90">
+                        <PlusCircle className="mr-2 h-5 w-5" />
+                        Fazer Pergunta
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="font-headline text-2xl text-primary">Nova Pergunta</DialogTitle>
+                        <DialogDescription>Compartilhe sua dúvida com a comunidade.</DialogDescription>
+                    </DialogHeader>
+                    <form action={createQuestion} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="title">Título da Pergunta</Label>
+                            <Input id="title" name="title" placeholder="Ex: Qual a melhor praia para..." required/>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="category">Categoria</Label>
+                            <Input id="category" name="category" placeholder="Ex: Dicas Locais, Serviços" required />
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit" className="bg-accent hover:bg-accent/90">
+                                Publicar Pergunta
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
         
         <div className="space-y-4">
-            {questions.map((q) => (
-                <Card key={q.title} className="hover:border-primary/50 transition-colors cursor-pointer">
+            {questions.map((q: any) => (
+                <Card key={q.id} className="hover:border-primary/50 transition-colors cursor-pointer">
                     <CardContent className="p-4">
                         <div className="flex justify-between items-start">
                             <div>
