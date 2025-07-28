@@ -1,7 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
-import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { i18n, Locale } from '@/i18n-config'
 import {
   Select,
@@ -11,10 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Languages } from 'lucide-react'
-import { Button } from './ui/button'
 
 export default function LocaleSwitcher() {
   const pathName = usePathname()
+  const router = useRouter()
 
   const redirectedPathName = (locale: Locale) => {
     if (!pathName) return '/'
@@ -34,25 +33,21 @@ export default function LocaleSwitcher() {
   
   const currentLocale = getCurrentLocale();
 
+  const handleValueChange = (locale: string) => {
+    router.push(redirectedPathName(locale as Locale));
+  };
+
   return (
-    <Select value={currentLocale} onValueChange={(value) => {
-      // This will be handled by the Link, but we can use router if needed
-    }}>
-      <SelectTrigger className="w-auto h-10 px-2.5 border-0 bg-transparent">
-        <SelectValue asChild>
-            <Button variant="ghost" size="icon">
-                <Languages className="h-6 w-6" />
-            </Button>
-        </SelectValue>
+    <Select value={currentLocale} onValueChange={handleValueChange}>
+      <SelectTrigger>
+        <Languages className="h-6 w-6" />
       </SelectTrigger>
       <SelectContent>
         {i18n.locales.map((locale) => {
           return (
-            <Link href={redirectedPathName(locale)} key={locale}>
-              <SelectItem value={locale}>
-                {locale.toUpperCase()}
-              </SelectItem>
-            </Link>
+            <SelectItem key={locale} value={locale}>
+              {locale.toUpperCase()}
+            </SelectItem>
           )
         })}
       </SelectContent>
