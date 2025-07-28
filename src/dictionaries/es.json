@@ -145,12 +145,41 @@
     "dating": {
         "title": "Encuentro Tropical",
         "description": "Un espacio exclusivo para crear conexiones reales con gente de Bahía.",
-        "whySubscribe": "¿Por qué suscribirse?",
-        "benefit1": "Conexiones Reales: Conéctate con una comunidad comprometida en encontrar relaciones genuinas.",
-        "benefit2": "Seguridad y Calidad: Verificamos los perfiles para garantizar un ambiente más seguro y confiable.",
-        "benefit3": "Filtros Avanzados: Encuentra personas que realmente coincidan con tus intereses y estilo de vida.",
-        "subscribeAction": "¡Suscríbete para Conectar!",
-        "subscribeTerms": "Al suscribirte, aceptas nuestros Términos de Uso."
+        "subscribeButton": "Suscribirse",
+        "subscriptionTerms": "Al suscribirte, aceptas nuestros Términos de Uso. Facturación mensual.",
+        "essentialPlan": {
+            "title": "Plan Conexión Esencial",
+            "price": "R$ 5,00 /mes",
+            "features": [
+                "Crea y edita tu perfil completo (límite de 5 fotos).",
+                "Ver perfiles de otros miembros en tu región.",
+                "Dar 'me gusta' o descartar hasta 50 perfiles diarios.",
+                "Recibir notificaciones de matches mutuos.",
+                "Chat de texto con tus matches.",
+                "Ver la lista de perfiles a los que ya les diste 'me gusta'.",
+                "Acceso a una lista básica de lugares para citas.",
+                "Funciones de seguridad estándar (consejos, denuncias, bloqueos)."
+            ]
+        },
+        "premiumPlan": {
+            "title": "Plan Tropical Premium",
+            "price": "R$ 15,00 /mes",
+            "popular": "Más Popular",
+            "features": [
+                "Todo lo del Plan Esencial, MÁS:",
+                "'Me gusta' y descartes ilimitados.",
+                "Exclusivo: 'Caminos Conectados' - ve con quién te cruzas en la vida real.",
+                "5 Super Likes al día para destacar.",
+                "Ver a quién le gustas antes de hacer match.",
+                "Filtros de búsqueda avanzados (hobbies, estilo de vida, etc.).",
+                "Boost de perfil mensual para mayor visibilidad.",
+                "Posibilidad de deshacer un descarte accidental.",
+                "Confirmaciones de lectura de mensajes.",
+                "Experiencia sin anuncios.",
+                "Soporte al cliente prioritario.",
+                "Fotos de perfil ilimitadas."
+            ]
+        }
     },
     "seller_nav": {
         "dashboard": "Panel",

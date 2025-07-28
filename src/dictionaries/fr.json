@@ -145,12 +145,41 @@
     "dating": {
         "title": "Rencontre Tropicale",
         "description": "Un espace exclusif pour créer de vraies connexions avec des gens de Bahia.",
-        "whySubscribe": "Pourquoi s'abonner ?",
-        "benefit1": "Connexions Réelles : Rejoignez une communauté engagée à trouver des relations authentiques.",
-        "benefit2": "Sécurité et Qualité : Nous vérifions les profils pour garantir un environnement plus sûr et fiable.",
-        "benefit3": "Filtres Avancés : Trouvez des personnes qui correspondent vraiment à vos intérêts et à votre style de vie.",
-        "subscribeAction": "Abonnez-vous pour vous connecter !",
-        "subscribeTerms": "En vous abonnant, vous acceptez nos Conditions d'utilisation."
+        "subscribeButton": "S'abonner",
+        "subscriptionTerms": "En vous abonnant, vous acceptez nos Conditions d'utilisation. Facturation mensuelle.",
+        "essentialPlan": {
+            "title": "Plan Connexion Essentielle",
+            "price": "R$ 5,00 /mois",
+            "features": [
+                "Créez et modifiez votre profil complet (limite de 5 photos).",
+                "Consultez les profils d'autres membres de votre région.",
+                "Aimez ou passez jusqu'à 50 profils par jour.",
+                "Recevez des notifications en cas de match mutuel.",
+                "Discutez par texte avec vos matchs.",
+                "Consultez la liste des profils que vous avez aimés.",
+                "Accédez à une liste de base de lieux de rendez-vous suggérés.",
+                "Fonctionnalités de sécurité standard (conseils, signalement, blocage)."
+            ]
+        },
+        "premiumPlan": {
+            "title": "Plan Tropical Premium",
+            "price": "R$ 15,00 /mois",
+            "popular": "Le plus populaire",
+            "features": [
+                "Tout ce qui est inclus dans le Plan Essentiel, PLUS :",
+                "Likes et swipes illimités.",
+                "Exclusif : 'Caminhos Conectados' (Chemins Connectés) - voyez qui vous croisez dans la vie réelle.",
+                "5 Super Likes par jour pour vous démarquer.",
+                "Voyez qui vous a aimé avant même d'avoir un match.",
+                "Filtres de recherche avancés (hobbies, style de vie, etc.).",
+                "Boost de profil mensuel pour une visibilité accrue.",
+                "Possibilité d'annuler un 'swipe' accidentel.",
+                "Confirmations de lecture des messages.",
+                "Expérience sans publicité.",
+                "Support client prioritaire.",
+                "Photos de profil illimitées."
+            ]
+        }
     },
     "seller_nav": {
         "dashboard": "Tableau de bord",

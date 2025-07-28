@@ -145,12 +145,41 @@
     "dating": {
         "title": "Tropisches Treffen",
         "description": "Ein exklusiver Ort, um echte Verbindungen mit Menschen aus Bahia zu knüpfen.",
-        "whySubscribe": "Warum abonnieren?",
-        "benefit1": "Echte Verbindungen: Treten Sie einer Community bei, die sich für echte Beziehungen einsetzt.",
-        "benefit2": "Sicherheit und Qualität: Wir überprüfen Profile, um eine sicherere und zuverlässigere Umgebung zu gewährleisten.",
-        "benefit3": "Erweiterte Filter: Finden Sie Personen, die wirklich Ihren Interessen und Ihrem Lebensstil entsprechen.",
-        "subscribeAction": "Abonnieren, um zu verbinden!",
-        "subscribeTerms": "Mit dem Abonnieren stimmen Sie unseren Nutzungsbedingungen zu."
+        "subscribeButton": "Abonnieren",
+        "subscriptionTerms": "Durch das Abonnieren stimmen Sie unseren Nutzungsbedingungen zu. Die Abrechnung erfolgt monatlich.",
+        "essentialPlan": {
+            "title": "Plan Conexão Essencial",
+            "price": "R$ 5,00 /Monat",
+            "features": [
+                "Vollständiges Profil erstellen und bearbeiten (Limit: 5 Fotos).",
+                "Profile anderer Mitglieder in Ihrer Region anzeigen.",
+                "Täglich bis zu 50 Profile liken oder ablehnen.",
+                "Benachrichtigungen bei gegenseitigem Interesse (Match!).",
+                "Text-Chat mit Ihren Matches.",
+                "Liste der von Ihnen gelikten Profile anzeigen.",
+                "Grundlegende Vorschläge für Verabredungsorte.",
+                "Standard-Sicherheitsfunktionen (Tipps, Melden, Blockieren)."
+            ]
+        },
+        "premiumPlan": {
+            "title": "Plan Tropical Premium",
+            "price": "R$ 15,00 /Monat",
+            "popular": "Am beliebtesten",
+            "features": [
+                "Alles aus dem Essential-Plan, PLUS:",
+                "Unbegrenzte Likes und Swipes.",
+                "Exklusiv: 'Caminhos Conectados' (Verbundene Pfade) - sehen, wem Sie im echten Leben begegnet sind.",
+                "5 Super-Likes pro Tag, um hervorzustechen.",
+                "Sehen, wer Sie geliked hat, bevor Sie matchen.",
+                "Erweiterte Suchfilter (Hobbys, Lebensstil usw.).",
+                "Monatlicher Profil-Boost, um die Sichtbarkeit zu erhöhen.",
+                "Möglichkeit, eine versehentliche Ablehnung rückgängig zu machen.",
+                "Lesebestätigungen für Nachrichten.",
+                "Werbefreies Erlebnis.",
+                "Bevorzugter Kundensupport.",
+                "Unbegrenzte Profilfotos."
+            ]
+        }
     },
     "seller_nav": {
         "dashboard": "Dashboard",
