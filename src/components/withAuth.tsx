@@ -5,22 +5,28 @@ import AccessDenied from './AccessDenied';
 import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
 
-type PageProps = {
-    params: { lang: Locale };
+// Define the props that the wrapped component will receive
+type WrappedComponentProps = {
+    dictionary: Awaited<ReturnType<typeof getDictionary>>;
+    lang: Locale;
     [key: string]: any;
-}
+};
+
+// Define the props that the HOC receives from its parent
+type HOCProps = {
+    dictionary: Awaited<ReturnType<typeof getDictionary>>;
+    lang: Locale;
+    children?: React.ReactNode;
+};
 
 const withAuth = <P extends object>(
-  WrappedComponent: ComponentType<P>
+  WrappedComponent: ComponentType<P & WrappedComponentProps>
 ) => {
-  const WithAuthComponent = (props: P & { params: { lang: Locale }}) => {
-    const { params, ...rest } = props;
-    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+  const WithAuthComponent = (props: P & HOCProps) => {
+    const { dictionary, lang, ...rest } = props;
 
-    useEffect(() => {
-        getDictionary(params.lang).then(setDictionary);
-    }, [params.lang]);
-
+    // In a real app, you would have logic here to check for an authenticated user session
+    // For this prototype, we use an environment variable to simulate access control
     const isDevelopment = process.env.NEXT_PUBLIC_APP_MODE === 'development';
     const hasPermission = isDevelopment;
 
@@ -32,7 +38,8 @@ const withAuth = <P extends object>(
       return <AccessDenied dictionary={dictionary.errors} />;
     }
 
-    const componentProps = { ...rest, dictionary } as P & { dictionary: Awaited<ReturnType<typeof getDictionary>> };
+    // Pass the required props to the wrapped component
+    const componentProps = { ...rest, dictionary, lang } as P & WrappedComponentProps;
 
     return <WrappedComponent {...componentProps} />;
   };

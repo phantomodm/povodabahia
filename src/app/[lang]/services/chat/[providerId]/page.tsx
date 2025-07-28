@@ -1,27 +1,18 @@
+
 'use client';
 
 import { AppHeader } from "@/components/AppHeader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Send, Video } from "lucide-react";
 import Link from "next/link";
 import { useFeatureFlag } from "@/hooks/use-feature-flag";
-import { useEffect, useState } from "react";
 
-export default function ServiceChatPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
-  const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+function ServiceChatClient({ dictionary, lang, providerId }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale, providerId: string }) {
   const videoChatEnabled = useFeatureFlag("services_video_chat_enabled");
-  
-  useEffect(() => {
-      getDictionary(lang).then(setDictionary);
-  }, [lang]);
-
-  if (!dictionary) {
-    return <div>Loading...</div>; // Or a proper loading state
-  }
   
   const t = dictionary.services;
   
@@ -76,4 +67,12 @@ export default function ServiceChatPage({ params: { lang, providerId } }: { para
       </div>
     </div>
   );
+}
+
+// Server Component Wrapper
+import { getDictionary } from "@/lib/get-dictionary";
+
+export default async function ServiceChatPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
+    const dictionary = await getDictionary(lang);
+    return <ServiceChatClient dictionary={dictionary} lang={lang} providerId={providerId} />;
 }

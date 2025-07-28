@@ -2,18 +2,42 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { handleModerateContent } from "@/app/admin/actions";
+import { moderateContent } from "@/ai/flows/moderate-content";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2, XCircle, Send, LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import type { ModerateContentOutput } from "@/ai/flows/moderate-content";
 
-const initialState = {
+type ModerationState = {
+  result: ModerateContentOutput | null;
+  error: string | null;
+};
+
+const initialState: ModerationState = {
   result: null,
   error: null,
 };
+
+async function handleModerateContent(
+  prevState: ModerationState,
+  formData: FormData
+): Promise<ModerationState> {
+  const content = formData.get("content");
+  if (!content || typeof content !== "string" || content.trim() === "") {
+    return { ...initialState, error: "O conteúdo não pode estar vazio." };
+  }
+  try {
+    const result = await moderateContent({ text: content });
+    return { result, error: null };
+  } catch (e: any) {
+    console.error(e);
+    return { ...initialState, error: e.message || "Falha ao moderar o conteúdo." };
+  }
+}
+
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -46,6 +70,7 @@ export function ModerationTool() {
         placeholder="Cole o texto para moderação aqui..."
         rows={6}
         className="text-base"
+        required
       />
       <div className="flex justify-end">
         <SubmitButton />
