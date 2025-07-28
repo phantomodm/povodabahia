@@ -1,66 +1,96 @@
 import { MainLayout } from "@/components/MainLayout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "@/components/ui/badge";
+import { createReport, getReports, deleteReport } from "@/app/actions/reports";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 
-const reports = [
-  {
-    author: "Ana Julia",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-    handle: "@anajulia_reporter",
-    title: "Vazamento de Água no Rio Vermelho",
-    content: "Um grande vazamento de água na Rua da Paciência está causando transtornos no trânsito. Moradores relatam que o problema começou na madrugada. A EMBASA já foi notificada.",
-    image: "https://placehold.co/600x400",
-    hint: "water leak street",
-    category: "Serviço Público",
-    isVerified: true,
-    corroborations: 32,
-    comments: 12,
-  },
-  {
-    author: "Marcos Andrade",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704e",
-    handle: "@marcos_a",
-    title: "Feira de Orgânicos no Jardim de Alah",
-    content: "Todos os sábados pela manhã, uma feira de produtos orgânicos está acontecendo no Jardim de Alah. Ótimos preços e produtos frescos direto do produtor!",
-    image: "https://placehold.co/600x400",
-    hint: "organic market",
-    category: "Notícia da Comunidade",
-    isVerified: false,
-    corroborations: 15,
-    comments: 5,
-  },
-];
+
+// A temporary component to show a delete button and handle the action
+function DeleteButton({ id }: { id: string }) {
+  return (
+    <form action={async () => {
+      'use server'
+      await deleteReport(id)
+    }}>
+      <Button variant="ghost" size="icon" type="submit">
+        <Trash2 className="w-4 h-4 text-red-500" />
+      </Button>
+    </form>
+  )
+}
 
 export default async function JournalismPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
+  const reports = await getReports();
+  
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
-        <Card>
-          <CardHeader className="p-4">
-             <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-headline text-primary">Repórter da Rua</h1>
-                 <Button className="bg-accent hover:bg-accent/90">
-                    <PenSquare className="mr-2 h-5 w-5" />
-                    Enviar Reportagem
-                </Button>
-             </div>
-             <p className="text-muted-foreground pt-2">Crie notícias, relate problemas e compartilhe o que está acontecendo no seu bairro.</p>
-          </CardHeader>
-        </Card>
+        <Dialog>
+            <DialogTrigger asChild>
+                <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+                    <CardHeader className="p-4">
+                        <div className="flex justify-between items-center">
+                            <h1 className="text-3xl font-headline text-primary">Repórter da Rua</h1>
+                            <Button className="bg-accent hover:bg-accent/90">
+                                <PenSquare className="mr-2 h-5 w-5" />
+                                Enviar Reportagem
+                            </Button>
+                        </div>
+                        <p className="text-muted-foreground pt-2">Crie notícias, relate problemas e compartilhe o que está acontecendo no seu bairro.</p>
+                    </CardHeader>
+                </Card>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="font-headline text-2xl text-primary">Nova Reportagem</DialogTitle>
+                    <DialogDescription>Compartilhe um fato importante com a sua comunidade.</DialogDescription>
+                </DialogHeader>
+                <form action={createReport} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="title">Título</Label>
+                        <Input id="title" name="title" placeholder="Ex: Vazamento de água na Rua..." required/>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="content">Reportagem</Label>
+                        <Textarea id="content" name="content" placeholder="Descreva o que está acontecendo..." rows={5} required/>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="category">Categoria</Label>
+                        <Input id="category" name="category" placeholder="Ex: Serviço Público" required />
+                    </div>
+                    <DialogFooter>
+                         <Button type="submit" className="bg-accent hover:bg-accent/90">
+                            Publicar
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+
 
         <div className="space-y-4">
-          {reports.map((report, index) => (
-            <Card key={index}>
+          {reports.map((report: any) => (
+            <Card key={report.id}>
               <CardHeader className="p-4">
                 <div className="flex items-center gap-3">
                   <Avatar>
@@ -92,15 +122,18 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
                 )}
               </CardContent>
               <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                  <Button variant="ghost" className="flex items-center gap-2 hover:text-green-500">
-                    <Handshake className="w-5 h-5"/> {report.corroborations}
-                  </Button>
-                  <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
-                    <MessageCircle className="w-5 h-5"/> {report.comments}
-                  </Button>
-                  <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
-                    <Share2 className="w-5 h-5"/> Compartilhar
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-green-500">
+                        <Handshake className="w-5 h-5"/> {report.corroborations}
+                    </Button>
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
+                        <MessageCircle className="w-5 h-5"/> {report.comments}
+                    </Button>
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
+                        <Share2 className="w-5 h-5"/> Compartilhar
+                    </Button>
+                  </div>
+                  <DeleteButton id={report.id} />
               </CardFooter>
             </Card>
           ))}
