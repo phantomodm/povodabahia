@@ -258,6 +258,41 @@
             }
         }
     },
+     "seller_promotions": {
+        "title": "Promotions en Vedette",
+        "description": "Créez des campagnes pour promouvoir vos produits et toucher plus de clients.",
+        "create_new_promotion": "Créer une Nouvelle Promotion",
+        "table_title": "Mes Promotions Actives",
+        "table_description": "Suivez les performances de vos campagnes en vedette.",
+        "no_promotions": "Vous n'avez pas encore de promotions actives.",
+        "table_headers": {
+            "product": "Produit",
+            "status": "Statut",
+            "period": "Période",
+            "budget": "Budget",
+            "impressions": "Impressions",
+            "clicks": "Clics",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "Nouvelle Promotion en Vedette",
+            "description": "Sélectionnez un produit, définissez le budget, la durée et le ciblage de la campagne.",
+            "product_label": "Produit",
+            "product_placeholder": "Sélectionnez un produit à promouvoir",
+            "placement_category_label": "Catégorie de Placement (Optionnel)",
+            "placement_category_placeholder": "Toutes les Catégories",
+            "placement_category_all": "Toutes les Catégories",
+            "interest_targeting_label": "Ciblage par Intérêts (Optionnel)",
+            "interest_placeholder": "Sélectionnez des intérêts...",
+            "interests_selected": "intérêts sélectionnés",
+            "interest_search_placeholder": "Rechercher un intérêt...",
+            "interest_none_found": "Aucun intérêt trouvé.",
+            "daily_budget_label": "Budget Quotidien (R$)",
+            "start_date_label": "Date de Début",
+            "end_date_label": "Date de Fin",
+            "submit_button": "Confirmer et Lancer"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "Accès refusé",

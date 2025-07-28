@@ -258,6 +258,41 @@
             }
         }
     },
+    "seller_promotions": {
+        "title": "特集プロモーション",
+        "description": "商品を宣伝し、より多くの顧客にリーチするためのキャンペーンを作成します。",
+        "create_new_promotion": "新しいプロモーションを作成",
+        "table_title": "アクティブなプロモーション",
+        "table_description": "特集キャンペーンのパフォーマンスを追跡します。",
+        "no_promotions": "アクティブなプロモーションはまだありません。",
+        "table_headers": {
+            "product": "商品",
+            "status": "ステータス",
+            "period": "期間",
+            "budget": "予算",
+            "impressions": "インプレッション",
+            "clicks": "クリック",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "新しい特集プロモーション",
+            "description": "商品を選択し、キャンペーンの予算、期間、ターゲティングを定義します。",
+            "product_label": "商品",
+            "product_placeholder": "宣伝する商品を選択",
+            "placement_category_label": "掲載カテゴリ（任意）",
+            "placement_category_placeholder": "すべてのカテゴリ",
+            "placement_category_all": "すべてのカテゴリ",
+            "interest_targeting_label": "興味ターゲティング（任意）",
+            "interest_placeholder": "興味を選択...",
+            "interests_selected": "件の興味を選択済み",
+            "interest_search_placeholder": "興味を検索...",
+            "interest_none_found": "興味が見つかりません。",
+            "daily_budget_label": "日予算（R$）",
+            "start_date_label": "開始日",
+            "end_date_label": "終了日",
+            "submit_button": "確認して開始"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "アクセスが拒否されました",

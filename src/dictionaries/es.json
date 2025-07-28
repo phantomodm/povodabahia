@@ -258,6 +258,41 @@
             }
         }
     },
+    "seller_promotions": {
+        "title": "Promociones Destacadas",
+        "description": "Crea campañas para impulsar tus productos y llegar a más clientes.",
+        "create_new_promotion": "Crear Nueva Promoción",
+        "table_title": "Mis Promociones Activas",
+        "table_description": "Sigue el rendimiento de tus campañas destacadas.",
+        "no_promotions": "Aún no tienes ninguna promoción activa.",
+        "table_headers": {
+            "product": "Producto",
+            "status": "Estado",
+            "period": "Período",
+            "budget": "Presupuesto",
+            "impressions": "Impresiones",
+            "clicks": "Clics",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "Nueva Promoción Destacada",
+            "description": "Selecciona un producto, define el presupuesto, la duración y la segmentación de la campaña.",
+            "product_label": "Producto",
+            "product_placeholder": "Selecciona un producto para promocionar",
+            "placement_category_label": "Categoría de Ubicación (Opcional)",
+            "placement_category_placeholder": "Todas las Categorías",
+            "placement_category_all": "Todas las Categorías",
+            "interest_targeting_label": "Segmentación por Intereses (Opcional)",
+            "interest_placeholder": "Selecciona intereses...",
+            "interests_selected": "intereses seleccionados",
+            "interest_search_placeholder": "Buscar interés...",
+            "interest_none_found": "No se encontró ningún interés.",
+            "daily_budget_label": "Presupuesto Diario (R$)",
+            "start_date_label": "Fecha de Inicio",
+            "end_date_label": "Fecha de Finalización",
+            "submit_button": "Confirmar y Lanzar"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "Acceso Denegado",

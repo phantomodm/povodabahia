@@ -258,6 +258,41 @@
             }
         }
     },
+     "seller_promotions": {
+        "title": "Promozioni in Evidenza",
+        "description": "Crea campagne per promuovere i tuoi prodotti e raggiungere più clienti.",
+        "create_new_promotion": "Crea Nuova Promozione",
+        "table_title": "Le Mie Promozioni Attive",
+        "table_description": "Tieni traccia delle prestazioni delle tue campagne in evidenza.",
+        "no_promotions": "Non hai ancora promozioni attive.",
+        "table_headers": {
+            "product": "Prodotto",
+            "status": "Stato",
+            "period": "Periodo",
+            "budget": "Budget",
+            "impressions": "Impressioni",
+            "clicks": "Clic",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "Nuova Promozione in Evidenza",
+            "description": "Seleziona un prodotto, definisci il budget, la durata e il targeting della campagna.",
+            "product_label": "Prodotto",
+            "product_placeholder": "Seleziona un prodotto da promuovere",
+            "placement_category_label": "Categoria di Posizionamento (Opzionale)",
+            "placement_category_placeholder": "Tutte le Categorie",
+            "placement_category_all": "Tutte le Categorie",
+            "interest_targeting_label": "Targeting per Interessi (Opzionale)",
+            "interest_placeholder": "Seleziona interessi...",
+            "interests_selected": "interessi selezionati",
+            "interest_search_placeholder": "Cerca interesse...",
+            "interest_none_found": "Nessun interesse trovato.",
+            "daily_budget_label": "Budget Giornaliero (R$)",
+            "start_date_label": "Data di Inizio",
+            "end_date_label": "Data di Fine",
+            "submit_button": "Conferma e Lancia"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "Accesso negato",

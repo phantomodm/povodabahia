@@ -258,6 +258,41 @@
             }
         }
     },
+    "seller_promotions": {
+        "title": "Featured Promotions",
+        "description": "Create campaigns to boost your products and reach more customers.",
+        "create_new_promotion": "Create New Promotion",
+        "table_title": "My Active Promotions",
+        "table_description": "Track the performance of your featured campaigns.",
+        "no_promotions": "You don't have any active promotions yet.",
+        "table_headers": {
+            "product": "Product",
+            "status": "Status",
+            "period": "Period",
+            "budget": "Budget",
+            "impressions": "Impressions",
+            "clicks": "Clicks",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "New Featured Promotion",
+            "description": "Select a product, define the budget, duration, and targeting for the campaign.",
+            "product_label": "Product",
+            "product_placeholder": "Select a product to promote",
+            "placement_category_label": "Placement Category (Optional)",
+            "placement_category_placeholder": "All Categories",
+            "placement_category_all": "All Categories",
+            "interest_targeting_label": "Interest Targeting (Optional)",
+            "interest_placeholder": "Select interests...",
+            "interests_selected": "interests selected",
+            "interest_search_placeholder": "Search interest...",
+            "interest_none_found": "No interest found.",
+            "daily_budget_label": "Daily Budget ($)",
+            "start_date_label": "Start Date",
+            "end_date_label": "End Date",
+            "submit_button": "Confirm and Launch"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "Access Denied",

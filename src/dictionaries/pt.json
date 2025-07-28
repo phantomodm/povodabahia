@@ -258,6 +258,41 @@
             }
         }
     },
+    "seller_promotions": {
+        "title": "Promoções 'Destaque'",
+        "description": "Crie campanhas para impulsionar seus produtos e alcançar mais clientes.",
+        "create_new_promotion": "Criar Nova Promoção",
+        "table_title": "Minhas Promoções Ativas",
+        "table_description": "Acompanhe o desempenho de suas campanhas de destaque.",
+        "no_promotions": "Você ainda não tem nenhuma promoção ativa.",
+        "table_headers": {
+            "product": "Produto",
+            "status": "Status",
+            "period": "Período",
+            "budget": "Orçamento",
+            "impressions": "Impressões",
+            "clicks": "Cliques",
+            "ctr": "CTR"
+        },
+        "dialog": {
+            "title": "Nova Promoção de Destaque",
+            "description": "Selecione um produto, defina o orçamento, a duração e os públicos da campanha.",
+            "product_label": "Produto",
+            "product_placeholder": "Selecione um produto para promover",
+            "placement_category_label": "Categoria de Veiculação (Opcional)",
+            "placement_category_placeholder": "Todas as Categorias",
+            "placement_category_all": "Todas as Categorias",
+            "interest_targeting_label": "Direcionamento por Interesses (Opcional)",
+            "interest_placeholder": "Selecione os interesses...",
+            "interests_selected": "interesses selecionados",
+            "interest_search_placeholder": "Buscar interesse...",
+            "interest_none_found": "Nenhum interesse encontrado.",
+            "daily_budget_label": "Orçamento Diário (R$)",
+            "start_date_label": "Data de Início",
+            "end_date_label": "Data de Término",
+            "submit_button": "Confirmar e Publicar"
+        }
+    },
     "errors": {
         "accessDenied": {
             "title": "Acesso Negado",
