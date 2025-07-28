@@ -1,6 +1,6 @@
+'use client';
 
 import { AppHeader } from "@/components/AppHeader";
-import { MainLayout } from "@/components/MainLayout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +8,21 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Send, Video } from "lucide-react";
 import Link from "next/link";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { useEffect, useState } from "react";
 
-export default async function ServiceChatPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
-  const dictionary = await getDictionary(lang);
+export default function ServiceChatPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
+  const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+  const videoChatEnabled = useFeatureFlag("services_video_chat_enabled");
+  
+  useEffect(() => {
+      getDictionary(lang).then(setDictionary);
+  }, [lang]);
+
+  if (!dictionary) {
+    return <div>Loading...</div>; // Or a proper loading state
+  }
+  
   const t = dictionary.services;
   
   const providerDetails = {
@@ -34,12 +46,14 @@ export default async function ServiceChatPage({ params: { lang, providerId } }: 
             <AvatarFallback>{providerDetails.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <h2 className="text-xl font-bold">{providerDetails.name}</h2>
-        <Link href={`/${lang}/services/call/${providerId}`} className="ml-auto">
-            <Button variant="outline" size="icon">
-                <Video className="h-5 w-5" />
-                <span className="sr-only">Iniciar Consulta Visual</span>
-            </Button>
-        </Link>
+        {videoChatEnabled && (
+            <Link href={`/${lang}/services/call/${providerId}`} className="ml-auto">
+                <Button variant="outline" size="icon">
+                    <Video className="h-5 w-5" />
+                    <span className="sr-only">Iniciar Consulta Visual</span>
+                </Button>
+            </Link>
+        )}
       </div>
 
       <div className="flex-1 p-4 space-y-4 overflow-y-auto">

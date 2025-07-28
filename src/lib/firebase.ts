@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getRemoteConfig } from "firebase/remote-config";
+import { getRemoteConfig, fetchAndActivate, getBoolean } from "firebase/remote-config";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
 // Your web app's Firebase configuration
@@ -19,7 +19,16 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 const remoteConfig = getRemoteConfig(app);
-// TODO: Set remote config settings and default values
+
+if (typeof window !== 'undefined') {
+    remoteConfig.settings.minimumFetchIntervalMillis = process.env.NEXT_PUBLIC_APP_MODE === 'development' ? 0 : 3600000;
+    remoteConfig.defaultConfig = {
+      "dating_video_chat_enabled": true,
+      "services_video_chat_enabled": true,
+    };
+    fetchAndActivate(remoteConfig);
+}
+
 
 let analytics;
 if (typeof window !== 'undefined' && isSupported()) {
@@ -27,4 +36,4 @@ if (typeof window !== 'undefined' && isSupported()) {
 }
 
 
-export { app, remoteConfig, analytics };
+export { app, remoteConfig, getBoolean };
