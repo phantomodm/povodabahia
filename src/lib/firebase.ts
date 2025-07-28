@@ -1,7 +1,8 @@
+
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier } from "firebase/auth";
-import { getRemoteConfig, fetchAndActivate, getBoolean } from "firebase/remote-config";
+import { getRemoteConfig, fetchAndActivate, getBoolean, RemoteConfig } from "firebase/remote-config";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 
@@ -23,9 +24,11 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-const remoteConfig = getRemoteConfig(app);
+let remoteConfig: RemoteConfig | null = null;
+let analytics;
 
 if (typeof window !== 'undefined') {
+    remoteConfig = getRemoteConfig(app);
     remoteConfig.settings.minimumFetchIntervalMillis = process.env.NEXT_PUBLIC_APP_MODE === 'development' ? 0 : 3600000;
     
     // Default values for all feature flags and app settings
@@ -57,12 +60,10 @@ if (typeof window !== 'undefined') {
     };
 
     fetchAndActivate(remoteConfig);
-}
-
-
-let analytics;
-if (typeof window !== 'undefined' && isSupported()) {
-  analytics = getAnalytics(app);
+    
+    if (isSupported()) {
+        analytics = getAnalytics(app);
+    }
 }
 
 

@@ -16,6 +16,8 @@ import { doc, getDoc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/hooks/use-auth";
+import { trackUserActivity } from "@/app/actions/tracking";
 
 type ProductOption = {
   name: string;
@@ -87,6 +89,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const { user } = useAuth();
   
   useEffect(() => {
     if (productId) {
@@ -97,6 +100,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
         if (docSnap.exists()) {
           const productData = { id: docSnap.id, ...docSnap.data() };
           setProduct(productData);
+          
           // Pre-select the first available option for each type
           if (productData.options) {
             const initialSelections: Record<string, string> = {};
@@ -105,6 +109,16 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             });
             setSelectedOptions(initialSelections);
           }
+          
+          // Track activity if a user is logged in
+          if (user) {
+              trackUserActivity(user.uid, "VIEW_PRODUCT", { 
+                  productId: docSnap.id,
+                  productName: productData.name,
+                  productCategory: productData.category
+              });
+          }
+
         } else {
           console.log("No such document!");
           // Handle not found case
@@ -113,7 +127,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
       };
       fetchProduct();
     }
-  }, [productId]);
+  }, [productId, user]);
 
   const handleOptionSelect = (optionName: string, value: string) => {
     setSelectedOptions(prev => ({ ...prev, [optionName]: value }));
