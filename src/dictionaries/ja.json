@@ -39,7 +39,8 @@
         "notifications": "お知らせ",
         "admin": "管理者",
         "menu": "メニュー",
-        "profile": "プロフィール"
+        "profile": "プロフィール",
+        "marketplace": "市場"
     },
     "header": {
         "title": "バイーアの人々",
@@ -50,7 +51,8 @@
         "network": "ネットワーク",
         "notifications": "お知らせ",
         "admin": "管理者ツール",
-        "food": "配達"
+        "food": "配達",
+        "market": "バイーアのショーケース"
     },
     "food": {
         "title": "配達",
@@ -63,5 +65,21 @@
             "rating": "評価"
         },
         "viewCart": "カートを見る"
+    },
+    "market": {
+        "title": "バイーアのショーケース",
+        "description": "地元の生産者を支援し、地元の人から購入しましょう。",
+        "searchPlaceholder": "製品や店舗を検索...",
+        "filters": {
+            "category": "カテゴリー",
+            "price": "価格",
+            "regional": "地域産品"
+        },
+        "reviews": "レビュー",
+        "ratings": "評価",
+        "viewShop": "ショップを見る",
+        "descriptionTitle": "説明",
+        "chatWithSeller": "販売者とチャット",
+        "addToCart": "カートに追加"
     }
 }

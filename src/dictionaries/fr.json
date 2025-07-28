@@ -39,7 +39,8 @@
         "notifications": "Notifications",
         "admin": "Admin",
         "menu": "Menu",
-        "profile": "Profil"
+        "profile": "Profil",
+        "marketplace": "Marché"
     },
     "header": {
         "title": "Les gens de Bahia",
@@ -50,7 +51,8 @@
         "network": "Réseau",
         "notifications": "Notifications",
         "admin": "Outils d'administration",
-        "food": "Livraison"
+        "food": "Livraison",
+        "market": "Vitrine Bahianaise"
     },
     "food": {
         "title": "Livraison",
@@ -63,5 +65,21 @@
             "rating": "Évaluation"
         },
         "viewCart": "Voir le panier"
+    },
+    "market": {
+        "title": "Vitrine Bahianaise",
+        "description": "Soutenez les producteurs locaux, achetez auprès de ceux qui sont d'ici.",
+        "searchPlaceholder": "Rechercher des produits ou des magasins...",
+        "filters": {
+            "category": "Catégorie",
+            "price": "Prix",
+            "regional": "Produits Régionaux"
+        },
+        "reviews": "avis",
+        "ratings": "évaluations",
+        "viewShop": "Voir la boutique",
+        "descriptionTitle": "Description",
+        "chatWithSeller": "Discuter avec le vendeur",
+        "addToCart": "Ajouter au panier"
     }
 }

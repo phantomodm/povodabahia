@@ -39,7 +39,8 @@
         "notifications": "Avisos",
         "admin": "Admin",
         "menu": "Menú",
-        "profile": "Perfil"
+        "profile": "Perfil",
+        "marketplace": "Mercado"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -50,7 +51,8 @@
         "network": "Red",
         "notifications": "Avisos",
         "admin": "Herramientas de Admin",
-        "food": "Delivery"
+        "food": "Delivery",
+        "market": "Vitrina Baiana"
     },
     "food": {
         "title": "Delivery",
@@ -63,5 +65,21 @@
             "rating": "Calificación"
         },
         "viewCart": "Ver Carrito"
+    },
+    "market": {
+        "title": "Vitrina Baiana",
+        "description": "Apoya a los productores locales, compra a quienes son de aquí.",
+        "searchPlaceholder": "Buscar productos o tiendas...",
+        "filters": {
+            "category": "Categoría",
+            "price": "Precio",
+            "regional": "Productos Regionales"
+        },
+        "reviews": "opiniones",
+        "ratings": "calificaciones",
+        "viewShop": "Ver Tienda",
+        "descriptionTitle": "Descripción",
+        "chatWithSeller": "Hablar con el vendedor",
+        "addToCart": "Añadir al Carrito"
     }
 }

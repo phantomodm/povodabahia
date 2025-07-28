@@ -39,7 +39,8 @@
         "notifications": "Avisos",
         "admin": "Admin",
         "menu": "Menu",
-        "profile": "Perfil"
+        "profile": "Perfil",
+        "marketplace": "Vitrine"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -50,7 +51,8 @@
         "network": "Rede",
         "notifications": "Avisos",
         "admin": "Ferramentas de Admin",
-        "food": "Delivery"
+        "food": "Delivery",
+        "market": "Vitrine Baiana"
     },
     "food": {
         "title": "Delivery",
@@ -63,5 +65,21 @@
             "rating": "Avaliação"
         },
         "viewCart": "Ver Carrinho"
+    },
+    "market": {
+        "title": "Vitrine Baiana",
+        "description": "Valorize o produtor local, compre de quem é daqui.",
+        "searchPlaceholder": "Buscar produtos ou lojas...",
+        "filters": {
+            "category": "Categoria",
+            "price": "Preço",
+            "regional": "Produtos Regionais"
+        },
+        "reviews": "avaliações",
+        "ratings": "avaliações",
+        "viewShop": "Ver Loja",
+        "descriptionTitle": "Descrição",
+        "chatWithSeller": "Falar com vendedor",
+        "addToCart": "Adicionar ao Carrinho"
     }
 }

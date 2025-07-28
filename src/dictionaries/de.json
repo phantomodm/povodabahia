@@ -39,7 +39,8 @@
         "notifications": "Benachrichtigungen",
         "admin": "Admin",
         "menu": "Menü",
-        "profile": "Profil"
+        "profile": "Profil",
+        "marketplace": "Marktplatz"
     },
     "header": {
         "title": "Leute von Bahia",
@@ -50,7 +51,8 @@
         "network": "Netzwerk",
         "notifications": "Benachrichtigungen",
         "admin": "Admin-Werkzeuge",
-        "food": "Lieferung"
+        "food": "Lieferung",
+        "market": "Vitrine Baiana"
     },
     "food": {
         "title": "Lieferung",
@@ -63,5 +65,21 @@
             "rating": "Bewertung"
         },
         "viewCart": "Warenkorb ansehen"
+    },
+    "market": {
+        "title": "Vitrine Baiana",
+        "description": "Unterstützen Sie lokale Produzenten, kaufen Sie von denen, die hierher gehören.",
+        "searchPlaceholder": "Produkte oder Geschäfte suchen...",
+        "filters": {
+            "category": "Kategorie",
+            "price": "Preis",
+            "regional": "Regionale Produkte"
+        },
+        "reviews": "Bewertungen",
+        "ratings": "Bewertungen",
+        "viewShop": "Geschäft ansehen",
+        "descriptionTitle": "Beschreibung",
+        "chatWithSeller": "Mit Verkäufer chatten",
+        "addToCart": "In den Warenkorb"
     }
 }

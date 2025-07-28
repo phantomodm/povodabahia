@@ -39,7 +39,8 @@
         "notifications": "Notifiche",
         "admin": "Admin",
         "menu": "Menu",
-        "profile": "Profilo"
+        "profile": "Profilo",
+        "marketplace": "Mercato"
     },
     "header": {
         "title": "Gente di Bahia",
@@ -50,7 +51,8 @@
         "network": "Rete",
         "notifications": "Notifiche",
         "admin": "Strumenti di amministrazione",
-        "food": "Consegna"
+        "food": "Consegna",
+        "market": "Vetrina Baiana"
     },
     "food": {
         "title": "Consegna",
@@ -63,5 +65,21 @@
             "rating": "Valutazione"
         },
         "viewCart": "Vedi il carrello"
+    },
+    "market": {
+        "title": "Vetrina Baiana",
+        "description": "Sostieni i produttori locali, compra da chi è del posto.",
+        "searchPlaceholder": "Cerca prodotti o negozi...",
+        "filters": {
+            "category": "Categoria",
+            "price": "Prezzo",
+            "regional": "Prodotti Regionali"
+        },
+        "reviews": "recensioni",
+        "ratings": "valutazioni",
+        "viewShop": "Vedi negozio",
+        "descriptionTitle": "Descrizione",
+        "chatWithSeller": "Chatta con il venditore",
+        "addToCart": "Aggiungi al carrello"
     }
 }

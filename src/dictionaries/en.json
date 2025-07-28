@@ -39,7 +39,8 @@
         "notifications": "Notifications",
         "admin": "Admin",
         "menu": "Menu",
-        "profile": "Profile"
+        "profile": "Profile",
+        "marketplace": "Market"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -50,7 +51,8 @@
         "network": "Network",
         "notifications": "Notifications",
         "admin": "Admin Tools",
-        "food": "Delivery"
+        "food": "Delivery",
+        "market": "Bahian Showcase"
     },
     "food": {
         "title": "Delivery",
@@ -63,5 +65,21 @@
             "rating": "Rating"
         },
         "viewCart": "View Cart"
+    },
+    "market": {
+        "title": "Bahian Showcase",
+        "description": "Support local producers, buy from those who belong here.",
+        "searchPlaceholder": "Search for products or stores...",
+        "filters": {
+            "category": "Category",
+            "price": "Price",
+            "regional": "Regional Products"
+        },
+        "reviews": "reviews",
+        "ratings": "ratings",
+        "viewShop": "View Shop",
+        "descriptionTitle": "Description",
+        "chatWithSeller": "Chat with seller",
+        "addToCart": "Add to Cart"
     }
 }

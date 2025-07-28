@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -32,9 +32,10 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
   const menuItems = [
       { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
+      { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
+      { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
-      { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
   ];
 
@@ -62,6 +63,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.admin;
       case 'food':
         return tHeader.food;
+      case 'market':
+        return tHeader.market;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }

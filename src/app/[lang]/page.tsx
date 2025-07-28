@@ -15,7 +15,7 @@ const services = [
   { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
   { name: "beaches", hint: "beach tropical" },
   { name: "tours", hint: "tourist landscape" },
-  { name: "crafts", hint: "crafts market" },
+  { name: "crafts", hint: "crafts market", href: (lang: Locale) => `/${lang}/market` },
 ];
 
 const forumPosts = [
@@ -89,7 +89,7 @@ export default async function Home({
               );
 
               if (service.href) {
-                return <Link href={service.href(lang)} key={service.name}>{cardContent}</Link>
+                return <Link href={service.href(lang)} key={service.name} className="flex flex-col">{cardContent}</Link>
               }
               return cardContent;
             })}
