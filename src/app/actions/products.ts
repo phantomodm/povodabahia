@@ -35,6 +35,8 @@ export async function createProduct(formData: FormData) {
       description: processedData.enhancedDescription,
       category: processedData.category,
       imageUrl: processedData.imageUrl,
+      // Add default attributes
+      sizes: ['P', 'M', 'G', 'GG'],
     });
     revalidatePath("/[lang]/market");
     return { id: docRef.id };
