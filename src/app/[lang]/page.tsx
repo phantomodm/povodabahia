@@ -13,8 +13,8 @@ import { Locale } from "@/i18n-config";
 
 const services = [
   { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
+  { name: "services", hint: "plumber tools", href: (lang: Locale) => `/${lang}/services` },
   { name: "beaches", hint: "beach tropical" },
-  { name: "tours", hint: "tourist landscape" },
   { name: "crafts", hint: "crafts market", href: (lang: Locale) => `/${lang}/market` },
 ];
 
@@ -78,11 +78,11 @@ export default async function Home({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {services.map((service) => {
               const cardContent = (
-                <Card key={service.name} className="overflow-hidden text-center hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full">
+                <Card key={service.name} className="overflow-hidden text-center hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full flex flex-col">
                   <CardContent className="p-0">
                     <Image src={`https://placehold.co/200x150`} alt={t.services[service.name as keyof typeof t.services]} width={200} height={150} className="w-full object-cover" data-ai-hint={service.hint} />
                   </CardContent>
-                  <CardFooter className="p-2 justify-center">
+                  <CardFooter className="p-2 justify-center flex-grow flex items-center">
                     <p className="font-bold text-sm">{t.services[service.name as keyof typeof t.services]}</p>
                   </CardFooter>
                 </Card>

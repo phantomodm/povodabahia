@@ -8,7 +8,7 @@
         "services": {
             "restaurants": "Restaurantes",
             "beaches": "Playas",
-            "tours": "Paseos",
+            "services": "Servicios",
             "crafts": "Artesanía"
         },
         "latestFromForum": "Últimas del Foro",
@@ -33,8 +33,8 @@
         "home": "Inicio",
         "timeline": "Cronología",
         "journalism": "Periodismo",
-        "community": "Comunidad",
         "forum": "Foro",
+        "community": "Comunidad",
         "network": "Red",
         "notifications": "Avisos",
         "admin": "Admin",
@@ -52,7 +52,8 @@
         "notifications": "Avisos",
         "admin": "Herramientas de Admin",
         "food": "Delivery",
-        "market": "Vitrina Baiana"
+        "market": "Vitrina Baiana",
+        "services": "Directorio de Servicios"
     },
     "food": {
         "title": "Delivery",
@@ -87,5 +88,29 @@
         "descriptionTitle": "Descripción",
         "chatWithSeller": "Hablar con el vendedor",
         "addToCart": "Añadir al Carrito"
+    },
+    "services": {
+        "title": "Directorio de Servicios",
+        "description": "Encuentra los mejores profesionales cerca de ti.",
+        "searchPlaceholder": "Buscar servicios o profesionales...",
+        "filters": {
+            "category": "Categoría",
+            "rating": "Calificación",
+            "verified": "Verificado"
+        },
+        "categories": {
+            "plumber": "Fontanero",
+            "electrician": "Electricista",
+            "beautician": "Esteticista",
+            "builder": "Constructor"
+        },
+        "verified": "Verificado",
+        "reviews": "opiniones",
+        "call": "Llamar",
+        "chat": "Chatear",
+        "descriptionTitle": "Sobre el Profesional",
+        "galleryTitle": "Galería",
+        "servicesListTitle": "Servicios",
+        "reviewsTitle": "Opiniones"
     }
 }

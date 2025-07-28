@@ -8,7 +8,7 @@
         "services": {
             "restaurants": "レストラン",
             "beaches": "ビーチ",
-            "tours": "ツアー",
+            "services": "サービス",
             "crafts": "工芸品"
         },
         "latestFromForum": "フォーラムの最新情報",
@@ -33,8 +33,8 @@
         "home": "ホーム",
         "timeline": "タイムライン",
         "journalism": "ジャーナリズム",
-        "community": "コミュニティ",
         "forum": "フォーラム",
+        "community": "コミュニティ",
         "network": "ネットワーク",
         "notifications": "お知らせ",
         "admin": "管理者",
@@ -52,7 +52,8 @@
         "notifications": "お知らせ",
         "admin": "管理者ツール",
         "food": "配達",
-        "market": "バイーアのショーケース"
+        "market": "バイーアのショーケース",
+        "services": "サービスディレクトリ"
     },
     "food": {
         "title": "配達",
@@ -87,5 +88,29 @@
         "descriptionTitle": "説明",
         "chatWithSeller": "販売者とチャット",
         "addToCart": "カートに追加"
+    },
+     "services": {
+        "title": "サービスディレクトリ",
+        "description": "お近くの最高の専門家を見つけましょう。",
+        "searchPlaceholder": "サービスや専門家を検索...",
+        "filters": {
+            "category": "カテゴリー",
+            "rating": "評価",
+            "verified": "認証済み"
+        },
+        "categories": {
+            "plumber": "配管工",
+            "electrician": "電気技師",
+            "beautician": "美容師",
+            "builder": "建設業者"
+        },
+        "verified": "認証済み",
+        "reviews": "レビュー",
+        "call": "電話",
+        "chat": "チャット",
+        "descriptionTitle": "専門家について",
+        "galleryTitle": "ギャラリー",
+        "servicesListTitle": "サービス",
+        "reviewsTitle": "レビュー"
     }
 }

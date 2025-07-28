@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -42,7 +42,6 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const getTitle = () => {
     if (title) return title;
     
-    // This logic needs to be aware of the lang segment in the path
     const pathSegments = pathname.split('/');
     const currentPath = pathSegments.length > 2 ? pathSegments[2] : '';
     
@@ -65,6 +64,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.food;
       case 'market':
         return tHeader.market;
+      case 'services':
+        return tHeader.services;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }

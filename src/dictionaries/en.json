@@ -8,7 +8,7 @@
         "services": {
             "restaurants": "Restaurants",
             "beaches": "Beaches",
-            "tours": "Tours",
+            "services": "Services",
             "crafts": "Crafts"
         },
         "latestFromForum": "Latest from the Forum",
@@ -33,8 +33,8 @@
         "home": "Home",
         "timeline": "Timeline",
         "journalism": "Journalism",
-        "community": "Community",
         "forum": "Forum",
+        "community": "Community",
         "network": "Network",
         "notifications": "Notifications",
         "admin": "Admin",
@@ -52,7 +52,8 @@
         "notifications": "Notifications",
         "admin": "Admin Tools",
         "food": "Delivery",
-        "market": "Bahian Showcase"
+        "market": "Bahian Showcase",
+        "services": "Services Directory"
     },
     "food": {
         "title": "Delivery",
@@ -87,5 +88,29 @@
         "descriptionTitle": "Description",
         "chatWithSeller": "Chat with seller",
         "addToCart": "Add to Cart"
+    },
+    "services": {
+        "title": "Services Directory",
+        "description": "Find the best professionals near you.",
+        "searchPlaceholder": "Search for services or professionals...",
+        "filters": {
+            "category": "Category",
+            "rating": "Rating",
+            "verified": "Verified"
+        },
+        "categories": {
+            "plumber": "Plumber",
+            "electrician": "Electrician",
+            "beautician": "Beautician",
+            "builder": "Builder"
+        },
+        "verified": "Verified",
+        "reviews": "reviews",
+        "call": "Call",
+        "chat": "Chat",
+        "descriptionTitle": "About the Professional",
+        "galleryTitle": "Gallery",
+        "servicesListTitle": "Services",
+        "reviewsTitle": "Reviews"
     }
 }

@@ -8,7 +8,7 @@
         "services": {
             "restaurants": "Restaurants",
             "beaches": "Strände",
-            "tours": "Touren",
+            "services": "Dienstleistungen",
             "crafts": "Handwerk"
         },
         "latestFromForum": "Neuestes aus dem Forum",
@@ -33,8 +33,8 @@
         "home": "Start",
         "timeline": "Timeline",
         "journalism": "Journalismus",
-        "community": "Gemeinschaft",
         "forum": "Forum",
+        "community": "Gemeinschaft",
         "network": "Netzwerk",
         "notifications": "Benachrichtigungen",
         "admin": "Admin",
@@ -52,7 +52,8 @@
         "notifications": "Benachrichtigungen",
         "admin": "Admin-Werkzeuge",
         "food": "Lieferung",
-        "market": "Vitrine Baiana"
+        "market": "Vitrine Baiana",
+        "services": "Dienstleistungsverzeichnis"
     },
     "food": {
         "title": "Lieferung",
@@ -87,5 +88,29 @@
         "descriptionTitle": "Beschreibung",
         "chatWithSeller": "Mit Verkäufer chatten",
         "addToCart": "In den Warenkorb"
+    },
+    "services": {
+        "title": "Dienstleistungsverzeichnis",
+        "description": "Finden Sie die besten Fachleute in Ihrer Nähe.",
+        "searchPlaceholder": "Suchen Sie nach Dienstleistungen oder Fachleuten...",
+        "filters": {
+            "category": "Kategorie",
+            "rating": "Bewertung",
+            "verified": "Verifiziert"
+        },
+        "categories": {
+            "plumber": "Klempner",
+            "electrician": "Elektriker",
+            "beautician": "Kosmetiker/in",
+            "builder": "Bauunternehmer"
+        },
+        "verified": "Verifiziert",
+        "reviews": "Bewertungen",
+        "call": "Anrufen",
+        "chat": "Chatten",
+        "descriptionTitle": "Über den Fachmann",
+        "galleryTitle": "Galerie",
+        "servicesListTitle": "Dienstleistungen",
+        "reviewsTitle": "Bewertungen"
     }
 }
