@@ -197,6 +197,25 @@
             }
         }
     },
+    "dating_chat": {
+        "startCall": "Démarrer l'appel vidéo",
+        "placeholder": "Envoyer un message...",
+        "messages": {
+            "m1": "Salut ! Ça va ?",
+            "m2": "Super ! Et toi ? J'ai bien aimé ton profil :)",
+            "m3": "Ça va bien aussi, merci ! On peut discuter si tu veux."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Connexion...",
+            "ended": "Appel terminé"
+        },
+        "cameraError": {
+            "title": "Accès à la caméra refusé",
+            "description": "Veuillez activer les autorisations de la caméra dans les paramètres de votre navigateur pour utiliser cette fonctionnalité."
+        }
+    },
     "seller_nav": {
         "dashboard": "Tableau de bord",
         "products": "Mes Produits",

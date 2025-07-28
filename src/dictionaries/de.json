@@ -197,6 +197,25 @@
             }
         }
     },
+    "dating_chat": {
+        "startCall": "Videoanruf starten",
+        "placeholder": "Nachricht senden...",
+        "messages": {
+            "m1": "Hallo! Alles gut?",
+            "m2": "Alles bestens! Und bei dir? Dein Profil hat mir gefallen :)",
+            "m3": "Bei mir auch alles gut. Danke! Wir können uns gerne unterhalten."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Verbinde...",
+            "ended": "Anruf beendet"
+        },
+        "cameraError": {
+            "title": "Kamerazugriff verweigert",
+            "description": "Bitte aktivieren Sie die Kameraberechtigung in Ihren Browsereinstellungen, um diese Funktion zu nutzen."
+        }
+    },
     "seller_nav": {
         "dashboard": "Dashboard",
         "products": "Meine Produkte",

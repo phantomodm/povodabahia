@@ -197,6 +197,25 @@
             }
         }
     },
+    "dating_chat": {
+        "startCall": "Iniciar videollamada",
+        "placeholder": "Enviar un mensaje...",
+        "messages": {
+            "m1": "¡Hola! ¿Todo bien?",
+            "m2": "¡Todo genial! ¿Y tú? Me gustó tu perfil :)",
+            "m3": "Todo bien también, ¡gracias! Podemos hablar si quieres."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Conectando...",
+            "ended": "Llamada finalizada"
+        },
+        "cameraError": {
+            "title": "Acceso a la cámara denegado",
+            "description": "Por favor, habilita los permisos de la cámara en la configuración de tu navegador para usar esta función."
+        }
+    },
     "seller_nav": {
         "dashboard": "Panel",
         "products": "Mis Productos",

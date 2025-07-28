@@ -197,6 +197,25 @@
             }
         }
     },
+    "dating_chat": {
+        "startCall": "Avvia videochiamata",
+        "placeholder": "Invia un messaggio...",
+        "messages": {
+            "m1": "Ciao! Come stai?",
+            "m2": "Tutto bene! E tu? Mi è piaciuto il tuo profilo :)",
+            "m3": "Anch'io sto bene, grazie! Possiamo chattare se ti va."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Connessione in corso...",
+            "ended": "Chiamata terminata"
+        },
+        "cameraError": {
+            "title": "Accesso alla fotocamera negato",
+            "description": "Abilita i permessi per la fotocamera nelle impostazioni del browser per utilizzare questa funzione."
+        }
+    },
     "seller_nav": {
         "dashboard": "Pannello",
         "products": "I Miei Prodotti",

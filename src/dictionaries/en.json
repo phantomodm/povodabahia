@@ -197,6 +197,25 @@
             }
         }
     },
+     "dating_chat": {
+        "startCall": "Start Video Call",
+        "placeholder": "Send a message...",
+        "messages": {
+            "m1": "Hi! How are you?",
+            "m2": "I'm great! And you? I liked your profile :)",
+            "m3": "I'm good too, thanks! We can chat if you'd like."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Connecting...",
+            "ended": "Call ended"
+        },
+        "cameraError": {
+            "title": "Camera Access Denied",
+            "description": "Please enable camera permissions in your browser settings to use this feature."
+        }
+    },
     "seller_nav": {
         "dashboard": "Dashboard",
         "products": "My Products",

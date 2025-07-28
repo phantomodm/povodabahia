@@ -197,6 +197,25 @@
             }
         }
     },
+    "dating_chat": {
+        "startCall": "Iniciar Chamada de Vídeo",
+        "placeholder": "Envie uma mensagem...",
+        "messages": {
+            "m1": "Oi! Tudo bem?",
+            "m2": "Tudo ótimo! E com você? Gostei do seu perfil :)",
+            "m3": "Tudo bem também, obrigado! A gente pode conversar, sim."
+        }
+    },
+    "dating_video_call": {
+        "status": {
+            "connecting": "Conectando...",
+            "ended": "Chamada encerrada"
+        },
+        "cameraError": {
+            "title": "Acesso à Câmera Negado",
+            "description": "Por favor, habilite a permissão de câmera nas configurações do seu navegador para usar esta funcionalidade."
+        }
+    },
     "seller_nav": {
         "dashboard": "Painel",
         "products": "Meus Produtos",

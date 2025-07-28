@@ -1,0 +1,23 @@
+
+import { AppHeader } from "@/components/AppHeader";
+import { MainLayout } from "@/components/MainLayout";
+import { VideoCall } from "@/components/VideoCall";
+import { getDictionary } from "@/lib/get-dictionary";
+import { Locale } from "@/i18n-config";
+
+export default async function DatingCallPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
+  
+  // In a real app, you'd get match details here
+  const matchDetails = {
+    name: "Ana",
+    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d"
+  }
+
+  return (
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} showBackButton />
+      <VideoCall match={matchDetails} dictionary={dictionary} />
+    </MainLayout>
+  );
+}
