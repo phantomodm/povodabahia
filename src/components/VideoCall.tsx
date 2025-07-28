@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { Mic, MicOff, Video, VideoOff, PhoneOff, AlertCircle } from "lucide-react";
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";

@@ -3,7 +3,20 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { Checkout } from "@/components/Checkout";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const Checkout = dynamic(() => import('@/components/Checkout').then(mod => mod.Checkout), {
+  loading: () => (
+    <div className="p-4 space-y-4">
+      <Skeleton className="h-10 w-1/2" />
+      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-64 w-full" />
+      <Skeleton className="h-24 w-full" />
+    </div>
+  )
+});
+
 
 export default async function CheckoutPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
@@ -24,4 +37,3 @@ export default async function CheckoutPage({ params: { lang } }: { params: { lan
     </MainLayout>
   );
 }
-

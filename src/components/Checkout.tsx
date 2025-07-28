@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, CreditCard, ShoppingBag, MoreHorizontal } from "lucide-react";
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "./ui/badge";
 
 type CartItem = {

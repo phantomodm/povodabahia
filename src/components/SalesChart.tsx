@@ -2,8 +2,7 @@
 "use client"
 
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card"
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 
 
 const data = [

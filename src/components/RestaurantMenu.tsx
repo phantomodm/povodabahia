@@ -7,7 +7,7 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Star, Clock, ShoppingCart } from "lucide-react";
-import { getDictionary } from "@/lib/get-dictionary";
+import type { getDictionary } from "@/lib/get-dictionary";
 import { MenuItem, CartItem } from "./MenuItem";
 import { Locale } from "@/i18n-config";
 

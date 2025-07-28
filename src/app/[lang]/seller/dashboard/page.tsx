@@ -6,8 +6,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { SalesChart } from "@/components/SalesChart";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const SalesChart = dynamic(() => import('@/components/SalesChart').then(mod => mod.SalesChart), {
+    loading: () => <Skeleton className="h-[350px] w-full" />,
+});
+
 
 const topProducts = [
     { name: "Bolsa de Palha", image: "https://placehold.co/100x100", hint: "straw bag", sales: 150 },

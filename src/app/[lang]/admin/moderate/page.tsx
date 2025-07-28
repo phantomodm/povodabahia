@@ -1,6 +1,15 @@
-import { ModerationTool } from "@/components/ModerationTool";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LocationSettings } from "@/components/LocationSettings";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const ModerationTool = dynamic(() => import('@/components/ModerationTool').then(mod => mod.ModerationTool), {
+  loading: () => <Skeleton className="h-48 w-full" />,
+});
+
+const LocationSettings = dynamic(() => import('@/components/LocationSettings').then(mod => mod.LocationSettings), {
+    loading: () => <Skeleton className="h-16 w-full" />,
+});
 
 export default function AdminModeratePage() {
   return (

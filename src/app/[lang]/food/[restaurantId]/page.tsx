@@ -3,7 +3,18 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { RestaurantMenu } from "@/components/RestaurantMenu";
+import dynamic from 'next/dynamic';
+import { Skeleton } from "@/components/ui/skeleton";
+
+const RestaurantMenu = dynamic(() => import('@/components/RestaurantMenu').then(mod => mod.RestaurantMenu), {
+  loading: () => (
+     <div className="space-y-4 p-4">
+      <Skeleton className="h-48 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-64 w-full" />
+    </div>
+  ),
+});
 
 const getRestaurantData = async () => {
     // In a real app, you would fetch this from a database based on restaurantId
@@ -44,7 +55,7 @@ export default async function RestaurantPage({ params: { lang, restaurantId } }:
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-      <RestaurantMenu restaurant={restaurant} dictionary={dictionary} />
+      <RestaurantMenu restaurant={restaurant} dictionary={dictionary} lang={lang} />
     </MainLayout>
   );
 }
