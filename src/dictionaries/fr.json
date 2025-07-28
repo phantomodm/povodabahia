@@ -144,7 +144,13 @@
     },
     "dating": {
         "title": "Rencontre Tropicale",
-        "description": "Trouvez votre axé. Connectez-vous avec les gens de votre communauté."
+        "description": "Un espace exclusif pour créer de vraies connexions avec des gens de Bahia.",
+        "whySubscribe": "Pourquoi s'abonner ?",
+        "benefit1": "Connexions Réelles : Rejoignez une communauté engagée à trouver des relations authentiques.",
+        "benefit2": "Sécurité et Qualité : Nous vérifions les profils pour garantir un environnement plus sûr et fiable.",
+        "benefit3": "Filtres Avancés : Trouvez des personnes qui correspondent vraiment à vos intérêts et à votre style de vie.",
+        "subscribeAction": "Abonnez-vous pour vous connecter !",
+        "subscribeTerms": "En vous abonnant, vous acceptez nos Conditions d'utilisation."
     },
     "seller_nav": {
         "dashboard": "Tableau de bord",

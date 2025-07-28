@@ -144,7 +144,13 @@
     },
     "dating": {
         "title": "Encuentro Tropical",
-        "description": "Encuentra tu axé. Conecta con gente de tu comunidad."
+        "description": "Un espacio exclusivo para crear conexiones reales con gente de Bahía.",
+        "whySubscribe": "¿Por qué suscribirse?",
+        "benefit1": "Conexiones Reales: Conéctate con una comunidad comprometida en encontrar relaciones genuinas.",
+        "benefit2": "Seguridad y Calidad: Verificamos los perfiles para garantizar un ambiente más seguro y confiable.",
+        "benefit3": "Filtros Avanzados: Encuentra personas que realmente coincidan con tus intereses y estilo de vida.",
+        "subscribeAction": "¡Suscríbete para Conectar!",
+        "subscribeTerms": "Al suscribirte, aceptas nuestros Términos de Uso."
     },
     "seller_nav": {
         "dashboard": "Panel",

@@ -144,7 +144,13 @@
     },
     "dating": {
         "title": "Tropisches Treffen",
-        "description": "Finde dein Axé. Verbinde dich mit Leuten in deiner Community."
+        "description": "Ein exklusiver Ort, um echte Verbindungen mit Menschen aus Bahia zu knüpfen.",
+        "whySubscribe": "Warum abonnieren?",
+        "benefit1": "Echte Verbindungen: Treten Sie einer Community bei, die sich für echte Beziehungen einsetzt.",
+        "benefit2": "Sicherheit und Qualität: Wir überprüfen Profile, um eine sicherere und zuverlässigere Umgebung zu gewährleisten.",
+        "benefit3": "Erweiterte Filter: Finden Sie Personen, die wirklich Ihren Interessen und Ihrem Lebensstil entsprechen.",
+        "subscribeAction": "Abonnieren, um zu verbinden!",
+        "subscribeTerms": "Mit dem Abonnieren stimmen Sie unseren Nutzungsbedingungen zu."
     },
     "seller_nav": {
         "dashboard": "Dashboard",

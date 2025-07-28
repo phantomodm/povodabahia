@@ -144,7 +144,13 @@
     },
     "dating": {
         "title": "Tropical Encounter",
-        "description": "Find your axé. Connect with people in your community."
+        "description": "An exclusive space to create real connections with people from Bahia.",
+        "whySubscribe": "Why Subscribe?",
+        "benefit1": "Real Connections: Connect with a community committed to finding genuine relationships.",
+        "benefit2": "Safety and Quality: We verify profiles to ensure a safer and more reliable environment.",
+        "benefit3": "Advanced Filters: Find people who truly match your interests and lifestyle.",
+        "subscribeAction": "Subscribe to Connect!",
+        "subscribeTerms": "By subscribing, you agree to our Terms of Use."
     },
     "seller_nav": {
         "dashboard": "Dashboard",
