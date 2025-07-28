@@ -145,13 +145,13 @@
     "dating": {
         "title": "Incontro Tropicale",
         "description": "Uno spazio esclusivo per creare connessioni reali con persone di Bahia.",
-        "subscribeButton": "Abbonati",
+        "subscribeButton": "Abbonati Ora",
         "subscriptionTerms": "Abbonandoti, accetti i nostri Termini di Utilizzo. Fatturazione mensile.",
         "essentialPlan": {
             "title": "Piano Connessione Essenziale",
             "price": "R$ 5,00 /mese",
             "features": [
-                "Crea e modifica il tuo profilo completo (limite 5 foto).",
+                "Crea e modifica il tuo profilo completo (limite 5 foto), biografia e interessi di base.",
                 "Visualizza i profili di altri membri nella tua regione.",
                 "Metti 'mi piace' o scarta fino a 50 profili al giorno.",
                 "Ricevi notifiche in caso di match reciproci.",
@@ -179,6 +179,22 @@
                 "Supporto clienti prioritario.",
                 "Foto del profilo illimitate."
             ]
+        },
+        "onboarding": {
+            "step": "Passo",
+            "next": "Avanti",
+            "back": "Indietro",
+            "step1": {
+                "title": "Benvenuto/a nella Famiglia Tropicale",
+                "description": "Il tuo viaggio verso una connessione speciale inizia ora. Confermiamo alcune informazioni.",
+                "nameLabel": "Il tuo nome visualizzato",
+                "ageLabel": "La tua età",
+                "genderLabel": "Il tuo genere",
+                "male": "Uomo",
+                "female": "Donna",
+                "everyone": "Tutti",
+                "matchGenderLabel": "Mostrami profili di"
+            }
         }
     },
     "seller_nav": {

@@ -1,4 +1,5 @@
 
+
 import { AppHeader } from "@/components/AppHeader";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,11 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Check, Heart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const Plan = ({
   plan,
+  lang,
   isPremium = false
 }: {
   plan: {
@@ -19,6 +22,7 @@ const Plan = ({
     action: string;
     popular?: string;
   };
+  lang: Locale;
   isPremium?: boolean;
 }) => (
   <Card className={cn("flex flex-col", isPremium && "border-primary border-2")}>
@@ -45,9 +49,11 @@ const Plan = ({
       </div>
     </CardContent>
     <div className="p-6 pt-0">
-       <Button size="lg" className={cn("w-full h-12 text-lg", isPremium ? "bg-primary hover:bg-primary/90" : "bg-accent hover:bg-accent/90")}>
-            {plan.action}
-       </Button>
+       <Link href={`/${lang}/dating/onboarding`} className="w-full">
+        <Button size="lg" className={cn("w-full h-12 text-lg", isPremium ? "bg-primary hover:bg-primary/90" : "bg-accent hover:bg-accent/90")}>
+              {plan.action}
+        </Button>
+       </Link>
     </div>
   </Card>
 );
@@ -83,8 +89,8 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-            <Plan plan={essentialPlan} />
-            <Plan plan={premiumPlan} isPremium />
+            <Plan plan={essentialPlan} lang={lang} />
+            <Plan plan={premiumPlan} lang={lang} isPremium />
         </div>
         
         <div className="text-center text-muted-foreground text-xs pb-8">

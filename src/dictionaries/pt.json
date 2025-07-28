@@ -145,19 +145,19 @@
     "dating": {
         "title": "Encontro Tropical",
         "description": "Um espaço exclusivo para criar conexões reais com gente da Bahia.",
-        "subscribeButton": "Assinar",
+        "subscribeButton": "Assinar Agora",
         "subscriptionTerms": "Ao assinar, você concorda com nossos Termos de Uso. Cobrança mensal.",
         "essentialPlan": {
             "title": "Plano Conexão Essencial",
             "price": "R$ 5,00 /mês",
             "features": [
-                "Crie e edite seu perfil completo (limite de 5 fotos).",
+                "Crie e edite seu perfil com fotos (limite de 5), biografia e interesses básicos.",
                 "Veja perfis de outros membros na sua região.",
                 "Curta ou descarte até 50 perfis diariamente.",
                 "Receba notificações de matches mútuos.",
                 "Converse por texto com seus matches.",
                 "Veja a lista de perfis que você já curtiu.",
-                "Acesse uma lista básica de sugestões de locais para encontros.",
+                "Acesso a uma lista básica de sugestões de locais para encontros.",
                 "Recursos de segurança padrão (dicas, denúncia, bloqueio)."
             ]
         },
@@ -179,6 +179,22 @@
                 "Suporte ao cliente prioritário.",
                 "Fotos de perfil ilimitadas."
             ]
+        },
+        "onboarding": {
+            "step": "Passo",
+            "next": "Próximo",
+            "back": "Voltar",
+            "step1": {
+                "title": "Bem-vindo(a) à Família Tropical",
+                "description": "Sua jornada para uma conexão especial começa agora. Vamos confirmar algumas informações.",
+                "nameLabel": "Seu nome de exibição",
+                "ageLabel": "Sua idade",
+                "genderLabel": "Seu gênero",
+                "male": "Homem",
+                "female": "Mulher",
+                "everyone": "Todos",
+                "matchGenderLabel": "Mostrar perfis de"
+            }
         }
     },
     "seller_nav": {

@@ -145,19 +145,19 @@
     "dating": {
         "title": "Tropisches Treffen",
         "description": "Ein exklusiver Ort, um echte Verbindungen mit Menschen aus Bahia zu knüpfen.",
-        "subscribeButton": "Abonnieren",
+        "subscribeButton": "Jetzt abonnieren",
         "subscriptionTerms": "Durch das Abonnieren stimmen Sie unseren Nutzungsbedingungen zu. Die Abrechnung erfolgt monatlich.",
         "essentialPlan": {
             "title": "Plan Conexão Essencial",
             "price": "R$ 5,00 /Monat",
             "features": [
-                "Vollständiges Profil erstellen und bearbeiten (Limit: 5 Fotos).",
+                "Erstellen und bearbeiten Sie Ihr vollständiges Profil (Limit: 5 Fotos), Ihre Biografie und grundlegende Interessen.",
                 "Profile anderer Mitglieder in Ihrer Region anzeigen.",
                 "Täglich bis zu 50 Profile liken oder ablehnen.",
-                "Benachrichtigungen bei gegenseitigem Interesse (Match!).",
+                "Benachrichtigungen bei gegenseitigem Interesse (Match!) erhalten.",
                 "Text-Chat mit Ihren Matches.",
                 "Liste der von Ihnen gelikten Profile anzeigen.",
-                "Grundlegende Vorschläge für Verabredungsorte.",
+                "Zugang zu einer grundlegenden Liste von vorgeschlagenen Orten für Dates.",
                 "Standard-Sicherheitsfunktionen (Tipps, Melden, Blockieren)."
             ]
         },
@@ -179,6 +179,22 @@
                 "Bevorzugter Kundensupport.",
                 "Unbegrenzte Profilfotos."
             ]
+        },
+        "onboarding": {
+            "step": "Schritt",
+            "next": "Weiter",
+            "back": "Zurück",
+            "step1": {
+                "title": "Willkommen in der tropischen Familie",
+                "description": "Ihre Reise zu einer besonderen Verbindung beginnt jetzt. Lassen Sie uns einige Informationen bestätigen.",
+                "nameLabel": "Ihr Anzeigename",
+                "ageLabel": "Ihr Alter",
+                "genderLabel": "Ihr Geschlecht",
+                "male": "Mann",
+                "female": "Frau",
+                "everyone": "Alle",
+                "matchGenderLabel": "Profile von ... anzeigen"
+            }
         }
     },
     "seller_nav": {

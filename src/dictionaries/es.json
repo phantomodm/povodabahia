@@ -145,13 +145,13 @@
     "dating": {
         "title": "Encuentro Tropical",
         "description": "Un espacio exclusivo para crear conexiones reales con gente de Bahía.",
-        "subscribeButton": "Suscribirse",
+        "subscribeButton": "Suscribirse Ahora",
         "subscriptionTerms": "Al suscribirte, aceptas nuestros Términos de Uso. Facturación mensual.",
         "essentialPlan": {
             "title": "Plan Conexión Esencial",
             "price": "R$ 5,00 /mes",
             "features": [
-                "Crea y edita tu perfil completo (límite de 5 fotos).",
+                "Crea y edita tu perfil completo (límite de 5 fotos), biografía e intereses básicos.",
                 "Ver perfiles de otros miembros en tu región.",
                 "Dar 'me gusta' o descartar hasta 50 perfiles diarios.",
                 "Recibir notificaciones de matches mutuos.",
@@ -179,6 +179,22 @@
                 "Soporte al cliente prioritario.",
                 "Fotos de perfil ilimitadas."
             ]
+        },
+        "onboarding": {
+            "step": "Paso",
+            "next": "Siguiente",
+            "back": "Atrás",
+            "step1": {
+                "title": "Bienvenido a la Familia Tropical",
+                "description": "Tu viaje hacia una conexión especial comienza ahora. Confirmemos algunos datos.",
+                "nameLabel": "Tu nombre de usuario",
+                "ageLabel": "Tu edad",
+                "genderLabel": "Tu género",
+                "male": "Hombre",
+                "female": "Mujer",
+                "everyone": "Todos",
+                "matchGenderLabel": "Mostrar perfiles de"
+            }
         }
     },
     "seller_nav": {

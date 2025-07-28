@@ -145,13 +145,13 @@
     "dating": {
         "title": "Tropical Encounter",
         "description": "An exclusive space to create real connections with people from Bahia.",
-        "subscribeButton": "Subscribe",
+        "subscribeButton": "Subscribe Now",
         "subscriptionTerms": "By subscribing, you agree to our Terms of Use. Billed monthly.",
         "essentialPlan": {
             "title": "Essential Connection Plan",
             "price": "R$ 5.00 /month",
             "features": [
-                "Create and edit your full profile (limit 5 photos).",
+                "Create and edit your full profile (limit 5 photos), bio, and basic interests.",
                 "View profiles of other members in your region.",
                 "Like or pass on up to 50 profiles daily.",
                 "Receive notifications on mutual matches.",
@@ -179,6 +179,22 @@
                 "Priority customer support.",
                 "Unlimited profile photos."
             ]
+        },
+        "onboarding": {
+            "step": "Step",
+            "next": "Next",
+            "back": "Back",
+            "step1": {
+                "title": "Welcome to the Tropical Family",
+                "description": "Your journey to a special connection starts now. Let's confirm some information.",
+                "nameLabel": "Your display name",
+                "ageLabel": "Your age",
+                "genderLabel": "Your gender",
+                "male": "Man",
+                "female": "Woman",
+                "everyone": "Everyone",
+                "matchGenderLabel": "Show me profiles of"
+            }
         }
     },
     "seller_nav": {
