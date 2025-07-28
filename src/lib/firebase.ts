@@ -61,9 +61,11 @@ if (typeof window !== 'undefined') {
 
     fetchAndActivate(remoteConfig);
     
-    if (isSupported()) {
+    isSupported().then((supported) => {
+      if (supported) {
         analytics = getAnalytics(app);
-    }
+      }
+    });
 }
 
 
