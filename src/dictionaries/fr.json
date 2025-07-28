@@ -145,5 +145,45 @@
     "dating": {
         "title": "Rencontre Tropicale",
         "description": "Trouvez votre axé. Connectez-vous avec les gens de votre communauté."
+    },
+    "seller_nav": {
+        "dashboard": "Tableau de bord",
+        "products": "Mes Produits",
+        "orders": "Mes Commandes",
+        "sales": "Mes Ventes",
+        "promotions": "Promotions",
+        "settings": "Ma Boutique",
+        "subscription": "Mon Abonnement",
+        "back_to_app": "Retour à l'application",
+        "seller_plan": "Plan Artisan"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "Tableau de Bord Vendeur",
+            "description": "Bon retour ! Voici un résumé de votre boutique.",
+            "quick_actions": {
+                "add_product": "Ajouter un Nouveau Produit",
+                "view_orders": "Voir les Commandes en Attente"
+            },
+            "kpis": {
+                "total_sales": "Ventes Totales",
+                "new_orders": "Nouvelles Commandes",
+                "storefront_views": "Vues de la Boutique",
+                "average_rating": "Évaluation Moyenne",
+                "last_month": "le mois dernier",
+                "today": "aujourd'hui",
+                "based_on_256_reviews": "basé sur 256 avis"
+            },
+            "sales_chart": {
+                "title": "Aperçu des Ventes",
+                "sales": "Ventes"
+            },
+            "top_products": {
+                "title": "Meilleurs Produits",
+                "description": "Vos meilleures ventes ce mois-ci.",
+                "sales": "ventes",
+                "view": "Voir"
+            }
+        }
     }
 }

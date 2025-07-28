@@ -145,5 +145,45 @@
     "dating": {
         "title": "トロピカルな出会い",
         "description": "あなたの「アシェ」を見つけよう。コミュニティの人々とつながりましょう。"
+    },
+    "seller_nav": {
+        "dashboard": "ダッシュボード",
+        "products": "マイ商品",
+        "orders": "マイ注文",
+        "sales": "マイ売上",
+        "promotions": "プロモーション",
+        "settings": "マイストア",
+        "subscription": "マイサブスクリプション",
+        "back_to_app": "アプリに戻る",
+        "seller_plan": "職人プラン"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "販売者ダッシュボード",
+            "description": "おかえりなさい！ストアの概要です。",
+            "quick_actions": {
+                "add_product": "新商品を追加",
+                "view_orders": "保留中の注文を表示"
+            },
+            "kpis": {
+                "total_sales": "総売上",
+                "new_orders": "新規注文",
+                "storefront_views": "ストア閲覧数",
+                "average_rating": "平均評価",
+                "last_month": "先月",
+                "today": "今日",
+                "based_on_256_reviews": "256件のレビューに基づく"
+            },
+            "sales_chart": {
+                "title": "売上の概要",
+                "sales": "売上"
+            },
+            "top_products": {
+                "title": "トップ商品",
+                "description": "今月のベストセラー商品です。",
+                "sales": "売上",
+                "view": "表示"
+            }
+        }
     }
 }

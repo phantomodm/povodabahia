@@ -145,5 +145,45 @@
     "dating": {
         "title": "Tropisches Treffen",
         "description": "Finde dein Axé. Verbinde dich mit Leuten in deiner Community."
+    },
+    "seller_nav": {
+        "dashboard": "Dashboard",
+        "products": "Meine Produkte",
+        "orders": "Meine Bestellungen",
+        "sales": "Meine Verkäufe",
+        "promotions": "Werbeaktionen",
+        "settings": "Mein Shop",
+        "subscription": "Mein Abonnement",
+        "back_to_app": "Zurück zur App",
+        "seller_plan": "Handwerker-Plan"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "Verkäufer-Dashboard",
+            "description": "Willkommen zurück! Hier ist eine Zusammenfassung deines Shops.",
+            "quick_actions": {
+                "add_product": "Neues Produkt hinzufügen",
+                "view_orders": "Ausstehende Bestellungen anzeigen"
+            },
+            "kpis": {
+                "total_sales": "Gesamtumsatz",
+                "new_orders": "Neue Bestellungen",
+                "storefront_views": "Shop-Aufrufe",
+                "average_rating": "Durchschnittliche Bewertung",
+                "last_month": "letzten Monat",
+                "today": "heute",
+                "based_on_256_reviews": "basierend auf 256 Bewertungen"
+            },
+            "sales_chart": {
+                "title": "Umsatzübersicht",
+                "sales": "Umsatz"
+            },
+            "top_products": {
+                "title": "Top-Produkte",
+                "description": "Deine Bestseller in diesem Monat.",
+                "sales": "Verkäufe",
+                "view": "Ansehen"
+            }
+        }
     }
 }

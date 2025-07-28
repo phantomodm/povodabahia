@@ -145,5 +145,45 @@
     "dating": {
         "title": "Encuentro Tropical",
         "description": "Encuentra tu axé. Conecta con gente de tu comunidad."
+    },
+    "seller_nav": {
+        "dashboard": "Panel",
+        "products": "Mis Productos",
+        "orders": "Mis Pedidos",
+        "sales": "Mis Ventas",
+        "promotions": "Promociones",
+        "settings": "Mi Tienda",
+        "subscription": "Mi Suscripción",
+        "back_to_app": "Volver a la App",
+        "seller_plan": "Plan Artesano"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "Panel de Vendedor",
+            "description": "¡Bienvenido de nuevo! Aquí tienes un resumen de tu tienda.",
+            "quick_actions": {
+                "add_product": "Añadir Nuevo Producto",
+                "view_orders": "Ver Pedidos Pendientes"
+            },
+            "kpis": {
+                "total_sales": "Ventas Totales",
+                "new_orders": "Nuevos Pedidos",
+                "storefront_views": "Visitas a la Tienda",
+                "average_rating": "Calificación Promedio",
+                "last_month": "último mes",
+                "today": "hoy",
+                "based_on_256_reviews": "basado en 256 opiniones"
+            },
+            "sales_chart": {
+                "title": "Resumen de Ventas",
+                "sales": "Ventas"
+            },
+            "top_products": {
+                "title": "Productos Más Vendidos",
+                "description": "Tus productos más vendidos este mes.",
+                "sales": "ventas",
+                "view": "Ver"
+            }
+        }
     }
 }

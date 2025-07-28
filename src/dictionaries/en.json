@@ -80,7 +80,7 @@
         "total": "Total",
         "povoPay": {
             "title": "Povo da Bahia Pay",
-            "balance": "Balance: $123.45"
+            "balance": "$123.45"
         },
         "placeOrder": "Place Order"
     },
@@ -145,5 +145,45 @@
     "dating": {
         "title": "Tropical Encounter",
         "description": "Find your axé. Connect with people in your community."
+    },
+    "seller_nav": {
+        "dashboard": "Dashboard",
+        "products": "My Products",
+        "orders": "My Orders",
+        "sales": "My Sales",
+        "promotions": "Promotions",
+        "settings": "My Store",
+        "subscription": "My Subscription",
+        "back_to_app": "Back to App",
+        "seller_plan": "Artisan Plan"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "Seller Dashboard",
+            "description": "Welcome back! Here's a summary of your store.",
+            "quick_actions": {
+                "add_product": "Add New Product",
+                "view_orders": "View Pending Orders"
+            },
+            "kpis": {
+                "total_sales": "Total Sales",
+                "new_orders": "New Orders",
+                "storefront_views": "Storefront Views",
+                "average_rating": "Average Rating",
+                "last_month": "last month",
+                "today": "today",
+                "based_on_256_reviews": "based on 256 reviews"
+            },
+            "sales_chart": {
+                "title": "Sales Overview",
+                "sales": "Sales"
+            },
+            "top_products": {
+                "title": "Top Products",
+                "description": "Your best sellers this month.",
+                "sales": "sales",
+                "view": "View"
+            }
+        }
     }
 }

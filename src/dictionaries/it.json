@@ -145,5 +145,45 @@
     "dating": {
         "title": "Incontro Tropicale",
         "description": "Trova il tuo axé. Connettiti con le persone della tua comunità."
+    },
+    "seller_nav": {
+        "dashboard": "Pannello",
+        "products": "I Miei Prodotti",
+        "orders": "I Miei Ordini",
+        "sales": "Le Mie Vendite",
+        "promotions": "Promozioni",
+        "settings": "Il Mio Negozio",
+        "subscription": "Il Mio Abbonamento",
+        "back_to_app": "Torna all'App",
+        "seller_plan": "Piano Artigiano"
+    },
+    "seller_dashboard": {
+        "dashboard": {
+            "title": "Pannello Venditore",
+            "description": "Bentornato! Ecco un riepilogo del tuo negozio.",
+            "quick_actions": {
+                "add_product": "Aggiungi Nuovo Prodotto",
+                "view_orders": "Visualizza Ordini in Sospeso"
+            },
+            "kpis": {
+                "total_sales": "Vendite Totali",
+                "new_orders": "Nuovi Ordini",
+                "storefront_views": "Visualizzazioni Negozio",
+                "average_rating": "Valutazione Media",
+                "last_month": "ultimo mese",
+                "today": "oggi",
+                "based_on_256_reviews": "basato su 256 recensioni"
+            },
+            "sales_chart": {
+                "title": "Panoramica Vendite",
+                "sales": "Vendite"
+            },
+            "top_products": {
+                "title": "Prodotti Migliori",
+                "description": "I tuoi bestseller di questo mese.",
+                "sales": "vendite",
+                "view": "Vedi"
+            }
+        }
     }
 }
