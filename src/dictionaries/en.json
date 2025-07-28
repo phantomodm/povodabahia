@@ -186,5 +186,11 @@
                 "view": "View"
             }
         }
+    },
+    "errors": {
+        "accessDenied": {
+            "title": "Access Denied",
+            "description": "You do not have permission to view this page. Please contact support if you believe this is an error."
+        }
     }
 }

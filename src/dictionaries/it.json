@@ -186,5 +186,11 @@
                 "view": "Vedi"
             }
         }
+    },
+    "errors": {
+        "accessDenied": {
+            "title": "Accesso negato",
+            "description": "Non hai il permesso di visualizzare questa pagina. Contatta il supporto se ritieni che si tratti di un errore."
+        }
     }
 }

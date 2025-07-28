@@ -123,7 +123,7 @@
         },
         "categories": {
             "plumber": "Plombier",
-            "electrician": "Électricien",
+            "electrician": "Électricien(ne)",
             "beautician": "Esthéticien(ne)",
             "builder": "Constructeur"
         },
@@ -185,6 +185,12 @@
                 "sales": "ventes",
                 "view": "Voir"
             }
+        }
+    },
+    "errors": {
+        "accessDenied": {
+            "title": "Accès refusé",
+            "description": "Vous n'avez pas la permission de voir cette page. Veuillez contacter le support si vous pensez qu'il s'agit d'une erreur."
         }
     }
 }

@@ -186,5 +186,11 @@
                 "view": "Ansehen"
             }
         }
+    },
+    "errors": {
+        "accessDenied": {
+            "title": "Zugriff verweigert",
+            "description": "Sie haben keine Berechtigung, diese Seite anzuzeigen. Bitte wenden Sie sich an den Support, wenn Sie glauben, dass dies ein Fehler ist."
+        }
     }
 }

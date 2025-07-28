@@ -1,11 +1,28 @@
+"use client";
+
 import { AppHeader } from "@/components/AppHeader";
 import { MainLayout } from "@/components/MainLayout";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Heart } from "lucide-react";
+import withAuth from "@/components/withAuth";
+import { useEffect, useState } from 'react';
 
-export default async function DatingPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
+function DatingPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchDictionary = async () => {
+      const dict = await getDictionary(lang);
+      setDictionary(dict);
+    };
+    fetchDictionary();
+  }, [lang]);
+
+  if (!dictionary) {
+    return <div>Loading...</div>; // Or a proper loading state
+  }
+
   const t = dictionary.dating;
 
   return (
@@ -19,3 +36,5 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
     </MainLayout>
   );
 }
+
+export default withAuth(DatingPage);
