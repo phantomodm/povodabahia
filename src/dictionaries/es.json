@@ -32,6 +32,7 @@
     "nav": {
         "home": "Inicio",
         "timeline": "Cronología",
+        "journalism": "Periodismo",
         "community": "Comunidad",
         "forum": "Foro",
         "network": "Red",
@@ -43,6 +44,7 @@
     "header": {
         "title": "Povo da Bahia",
         "timeline": "Cronología Ginga",
+        "journalism": "Reportero de la Calle",
         "community": "Comunidad y Eventos",
         "forum": "Saber Compartido",
         "network": "Red",

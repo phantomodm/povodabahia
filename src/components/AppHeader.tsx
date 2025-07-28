@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -31,6 +31,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const tHeader = dictionary.header;
 
   const menuItems = [
+      { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
@@ -45,10 +46,12 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
     const currentPath = pathSegments.length > 2 ? pathSegments[2] : '';
     
     switch (currentPath) {
-      case 'timeline':
+      case 'social':
         return tHeader.timeline;
       case 'forum':
         return tHeader.forum;
+      case 'journalism':
+          return tHeader.journalism;
       case 'community':
         return tHeader.community;
       case 'network':

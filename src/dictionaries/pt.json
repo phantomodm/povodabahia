@@ -32,6 +32,7 @@
     "nav": {
         "home": "Início",
         "timeline": "Timeline",
+        "journalism": "Jornalismo",
         "community": "Comunidade",
         "forum": "Fórum",
         "network": "Rede",
@@ -43,6 +44,7 @@
     "header": {
         "title": "Povo da Bahia",
         "timeline": "Timeline da Ginga",
+        "journalism": "Repórter da Rua",
         "community": "Comunidade & Eventos",
         "forum": "Saber Compartilhado",
         "network": "Rede",

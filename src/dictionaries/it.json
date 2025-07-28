@@ -32,6 +32,7 @@
     "nav": {
         "home": "Home",
         "timeline": "Timeline",
+        "journalism": "Giornalismo",
         "community": "Comunità",
         "forum": "Forum",
         "network": "Rete",
@@ -43,6 +44,7 @@
     "header": {
         "title": "Gente di Bahia",
         "timeline": "Timeline Ginga",
+        "journalism": "Reporter di Strada",
         "community": "Comunità ed eventi",
         "forum": "Sapere Condiviso",
         "network": "Rete",

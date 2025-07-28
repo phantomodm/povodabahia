@@ -41,7 +41,7 @@ const posts = [
   }
 ];
 
-export default async function TimelinePage({ params: { lang } }: { params: { lang: Locale }}) {
+export default async function SocialPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   return (
     <MainLayout lang={lang} dictionary={dictionary}>

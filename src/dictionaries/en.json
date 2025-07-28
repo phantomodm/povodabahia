@@ -32,6 +32,7 @@
     "nav": {
         "home": "Home",
         "timeline": "Timeline",
+        "journalism": "Journalism",
         "community": "Community",
         "forum": "Forum",
         "network": "Network",
@@ -43,6 +44,7 @@
     "header": {
         "title": "Povo da Bahia",
         "timeline": "Ginga Timeline",
+        "journalism": "Street Reporter",
         "community": "Community & Events",
         "forum": "Shared Knowledge",
         "network": "Network",
