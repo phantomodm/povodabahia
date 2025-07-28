@@ -14,28 +14,21 @@ import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft } from "lucide-
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
-import { useEffect, useState } from "react";
-import { getDictionary } from "@/lib/get-dictionary";
 import LocaleSwitcher from "./LocaleSwitcher";
+import { getDictionary } from "@/lib/get-dictionary";
 
 type AppHeaderProps = {
     title?: string;
     showBackButton?: boolean;
     lang: Locale;
+    dictionary: Awaited<ReturnType<typeof getDictionary>>
 }
 
-export function AppHeader({ title, showBackButton = false, lang }: AppHeaderProps) {
+export function AppHeader({ title, showBackButton = false, lang, dictionary }: AppHeaderProps) {
   const pathname = usePathname();
-  const [t, setT] = useState<any>(null);
-
-  useEffect(() => {
-    getDictionary(lang).then(dict => setT(dict));
-  }, [lang]);
-
-  if (!t) return null;
   
-  const tNav = t.nav;
-  const tHeader = t.header;
+  const tNav = dictionary.nav;
+  const tHeader = dictionary.header;
 
   const menuItems = [
       { href: `/${lang}/network`, label: tNav.network, icon: Network },

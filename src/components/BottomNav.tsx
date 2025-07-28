@@ -5,18 +5,10 @@ import { usePathname } from "next/navigation";
 import { Home, Newspaper, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
-import { useEffect, useState } from "react";
 import { getDictionary } from "@/lib/get-dictionary";
 
-export function BottomNav({ lang }: { lang: Locale }) {
+export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: Awaited<ReturnType<typeof getDictionary>>['nav'] }) {
   const pathname = usePathname();
-  const [t, setT] = useState<any>(null);
-
-  useEffect(() => {
-    getDictionary(lang).then(dict => setT(dict.nav));
-  }, [lang]);
-
-  if (!t) return null;
 
   const navItems = [
     { href: `/${lang}/`, label: t.home, icon: Home },

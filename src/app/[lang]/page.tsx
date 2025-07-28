@@ -53,8 +53,8 @@ export default async function Home({
   const t = dictionary.home;
 
   return (
-    <MainLayout lang={lang}>
-      <AppHeader lang={lang} />
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-8">
         <div className="text-center">
           <h2 className="text-4xl font-headline">{t.welcome}</h2>

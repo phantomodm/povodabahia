@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
+import { getDictionary } from "@/lib/get-dictionary";
 
 const events = [
   {
@@ -37,10 +38,11 @@ const events = [
   },
 ];
 
-export default function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default async function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
   return (
-    <MainLayout lang={lang}>
-      <AppHeader lang={lang} />
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-8">
         <section>
           <h2 className="text-3xl font-headline mb-4 text-primary">Próximos Eventos</h2>

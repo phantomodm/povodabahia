@@ -7,6 +7,7 @@ import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIc
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
+import { getDictionary } from "@/lib/get-dictionary";
 
 const posts = [
   {
@@ -40,10 +41,11 @@ const posts = [
   }
 ];
 
-export default function TimelinePage({ params: { lang } }: { params: { lang: Locale }}) {
+export default async function TimelinePage({ params: { lang } }: { params: { lang: Locale }}) {
+  const dictionary = await getDictionary(lang);
   return (
-    <MainLayout lang={lang}>
-      <AppHeader lang={lang} />
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
         <Card>
           <CardHeader className="p-4">
