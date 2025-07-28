@@ -75,6 +75,12 @@
             "price": "Preis",
             "regional": "Regionale Produkte"
         },
+        "categories": {
+            "accessories": "Accessoires",
+            "instruments": "Musikinstrumente",
+            "clothing": "Kleidung",
+            "decoration": "Dekoration"
+        },
         "reviews": "Bewertungen",
         "ratings": "Bewertungen",
         "viewShop": "Geschäft ansehen",

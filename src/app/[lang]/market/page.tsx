@@ -18,7 +18,8 @@ const products = [
     seller: "Artesanato da Ilha",
     price: "R$ 75,00",
     image: "https://placehold.co/600x400",
-    hint: "straw bag"
+    hint: "straw bag",
+    category: "accessories"
   },
   {
     id: "2",
@@ -26,7 +27,8 @@ const products = [
     seller: "Mestre Bimba Souvenirs",
     price: "R$ 250,00",
     image: "https://placehold.co/600x400",
-    hint: "berimbau instrument"
+    hint: "berimbau instrument",
+    category: "instruments"
   },
   {
     id: "3",
@@ -34,7 +36,8 @@ const products = [
     seller: "Tecelagem de Mainha",
     price: "R$ 120,00",
     image: "https://placehold.co/600x400",
-    hint: "african fabric"
+    hint: "african fabric",
+    category: "clothing"
   },
   {
     id: "4",
@@ -42,7 +45,8 @@ const products = [
     seller: "Arte & Axé",
     price: "R$ 400,00",
     image: "https://placehold.co/600x400",
-    hint: "wood sculpture"
+    hint: "wood sculpture",
+    category: "decoration"
   },
 ];
 
@@ -83,7 +87,7 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
           {products.map((product) => (
             <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
               <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                <CardHeader className="p-0">
+                <CardHeader className="p-0 relative">
                   <Image
                     src={product.image}
                     alt={product.name}
@@ -92,6 +96,7 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
                     className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
                     data-ai-hint={product.hint}
                   />
+                   <Badge variant="secondary" className="absolute top-2 left-2">{t.categories[product.category as keyof typeof t.categories]}</Badge>
                 </CardHeader>
                 <CardContent className="p-3 flex-grow">
                   <p className="font-bold text-base leading-tight">{product.name}</p>

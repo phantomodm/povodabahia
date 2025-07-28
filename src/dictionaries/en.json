@@ -75,6 +75,12 @@
             "price": "Price",
             "regional": "Regional Products"
         },
+        "categories": {
+            "accessories": "Accessories",
+            "instruments": "Instruments",
+            "clothing": "Clothing",
+            "decoration": "Decoration"
+        },
         "reviews": "reviews",
         "ratings": "ratings",
         "viewShop": "View Shop",

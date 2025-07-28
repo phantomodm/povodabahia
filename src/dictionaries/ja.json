@@ -75,6 +75,12 @@
             "price": "価格",
             "regional": "地域産品"
         },
+        "categories": {
+            "accessories": "アクセサリー",
+            "instruments": "楽器",
+            "clothing": "衣類",
+            "decoration": "装飾"
+        },
         "reviews": "レビュー",
         "ratings": "評価",
         "viewShop": "ショップを見る",
