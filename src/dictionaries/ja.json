@@ -40,7 +40,8 @@
         "admin": "管理者",
         "menu": "メニュー",
         "profile": "プロフィール",
-        "marketplace": "市場"
+        "marketplace": "市場",
+        "dating": "出会い"
     },
     "header": {
         "title": "バイーアの人々",
@@ -53,7 +54,8 @@
         "admin": "管理者ツール",
         "food": "配達",
         "market": "バイーアのショーケース",
-        "services": "サービスディレクトリ"
+        "services": "サービスディレクトリ",
+        "dating": "トロピカルな出会い"
     },
     "food": {
         "title": "配達",
@@ -124,5 +126,9 @@
         "galleryTitle": "ギャラリー",
         "servicesListTitle": "サービス",
         "reviewsTitle": "レビュー"
+    },
+    "dating": {
+        "title": "トロピカルな出会い",
+        "description": "あなたの「アシェ」を見つけよう。コミュニティの人々とつながりましょう。"
     }
 }

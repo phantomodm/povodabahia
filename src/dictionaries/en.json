@@ -40,7 +40,8 @@
         "admin": "Admin",
         "menu": "Menu",
         "profile": "Profile",
-        "marketplace": "Market"
+        "marketplace": "Market",
+        "dating": "Dating"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -53,7 +54,8 @@
         "admin": "Admin Tools",
         "food": "Delivery",
         "market": "Bahian Showcase",
-        "services": "Services Directory"
+        "services": "Services Directory",
+        "dating": "Tropical Encounter"
     },
     "food": {
         "title": "Delivery",
@@ -124,5 +126,9 @@
         "galleryTitle": "Gallery",
         "servicesListTitle": "Services",
         "reviewsTitle": "Reviews"
+    },
+    "dating": {
+        "title": "Tropical Encounter",
+        "description": "Find your axé. Connect with people in your community."
     }
 }

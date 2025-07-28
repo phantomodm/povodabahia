@@ -40,7 +40,8 @@
         "admin": "Admin",
         "menu": "Menu",
         "profile": "Profilo",
-        "marketplace": "Mercato"
+        "marketplace": "Mercato",
+        "dating": "Incontri"
     },
     "header": {
         "title": "Gente di Bahia",
@@ -53,7 +54,8 @@
         "admin": "Strumenti di amministrazione",
         "food": "Consegna",
         "market": "Vetrina Baiana",
-        "services": "Elenco Servizi"
+        "services": "Elenco Servizi",
+        "dating": "Incontro Tropicale"
     },
     "food": {
         "title": "Consegna",
@@ -124,5 +126,9 @@
         "galleryTitle": "Galleria",
         "servicesListTitle": "Servizi",
         "reviewsTitle": "Recensioni"
+    },
+    "dating": {
+        "title": "Incontro Tropicale",
+        "description": "Trova il tuo axé. Connettiti con le persone della tua comunità."
     }
 }

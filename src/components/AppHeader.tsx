@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -34,6 +34,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
       { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
+      { href: `/${lang}/dating`, label: tNav.dating, icon: Heart },
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
       { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
@@ -54,6 +55,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
           return tHeader.journalism;
       case 'community':
         return tHeader.community;
+       case 'dating':
+        return tHeader.dating;
       case 'network':
         return tHeader.network;
       case 'notifications':

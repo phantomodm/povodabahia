@@ -40,7 +40,8 @@
         "admin": "Admin",
         "menu": "Menu",
         "profile": "Perfil",
-        "marketplace": "Vitrine"
+        "marketplace": "Vitrine",
+        "dating": "Paquera"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -53,7 +54,8 @@
         "admin": "Ferramentas de Admin",
         "food": "Delivery",
         "market": "Vitrine Baiana",
-        "services": "Guia de Serviços"
+        "services": "Guia de Serviços",
+        "dating": "Encontro Tropical"
     },
     "food": {
         "title": "Delivery",
@@ -124,5 +126,9 @@
         "galleryTitle": "Galeria",
         "servicesListTitle": "Serviços Prestados",
         "reviewsTitle": "Avaliações"
+    },
+    "dating": {
+        "title": "Encontro Tropical",
+        "description": "Encontre seu axé. Conecte-se com pessoas da sua comunidade."
     }
 }
