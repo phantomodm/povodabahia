@@ -20,6 +20,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 // This becomes a client component to handle state for size selection and fetching data.
+type Variant = {
+    size: string;
+    price: number;
+    inventory: number;
+    sku: string;
+}
 
 export default function ProductPage({ params: { lang, productId } }: { params: { lang: Locale, productId: string }}) {
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
@@ -38,10 +44,11 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
         const docRef = doc(db, "products", productId);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          setProduct({ id: docSnap.id, ...docSnap.data() });
-          // Pre-select the first available size
-          if (docSnap.data().sizes && docSnap.data().sizes.length > 0) {
-            setSelectedSize(docSnap.data().sizes[0]);
+          const productData = { id: docSnap.id, ...docSnap.data() };
+          setProduct(productData);
+          // Pre-select the first available size from variants
+          if (productData.variants && productData.variants.length > 0) {
+            setSelectedSize(productData.variants[0].size);
           }
         } else {
           console.log("No such document!");
@@ -106,21 +113,21 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
                  <p className="text-3xl font-bold text-primary mt-2">R$ {Number(product.price).toFixed(2)}</p>
             </div>
             
-            {product.sizes && product.sizes.length > 0 && (
+            {product.variants && product.variants.length > 0 && (
               <div>
                 <h2 className="font-bold text-lg mb-2">Tamanho</h2>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((size: string) => (
+                  {product.variants.map((variant: Variant) => (
                     <Button 
-                      key={size}
-                      variant={selectedSize === size ? "default" : "outline"}
-                      onClick={() => setSelectedSize(size)}
+                      key={variant.size}
+                      variant={selectedSize === variant.size ? "default" : "outline"}
+                      onClick={() => setSelectedSize(variant.size)}
                       className={cn(
                         "w-16 h-12 text-base",
-                        selectedSize === size && "bg-primary text-primary-foreground"
+                        selectedSize === variant.size && "bg-primary text-primary-foreground"
                       )}
                     >
-                      {size}
+                      {variant.size}
                     </Button>
                   ))}
                 </div>

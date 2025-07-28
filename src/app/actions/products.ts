@@ -26,6 +26,16 @@ export async function createProduct(formData: FormData) {
   try {
     const processedData = await processProduct(parsed.data);
 
+    // Define default variants
+    const sizes = ['P', 'M', 'G', 'GG'];
+    const variants = sizes.map(size => ({
+      size: size,
+      price: parsed.data.price, // Use the base price for all variants for now
+      inventory: 20, // Default stock
+      sku: `${parsed.data.name.toUpperCase().substring(0, 3)}-${size}`
+    }));
+
+
     const docRef = await db.collection("products").add({
       ...parsed.data,
       // In a real app, author info would come from the logged-in user
@@ -35,8 +45,8 @@ export async function createProduct(formData: FormData) {
       description: processedData.enhancedDescription,
       category: processedData.category,
       imageUrl: processedData.imageUrl,
-      // Add default attributes
-      sizes: ['P', 'M', 'G', 'GG'],
+      // Add the structured variants
+      variants: variants,
     });
     revalidatePath("/[lang]/market");
     return { id: docRef.id };
