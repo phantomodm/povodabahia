@@ -67,7 +67,22 @@
             "offers": "Offres",
             "rating": "Évaluation"
         },
-        "viewCart": "Voir le panier"
+        "viewCart": "Voir le panier",
+        "checkout": {
+            "title": "Paiement",
+            "orderSummary": "Résumé de la commande",
+            "deliveryAddress": "Adresse de livraison",
+            "changeAddress": "Modifier",
+            "paymentMethod": "Moyen de paiement",
+            "subtotal": "Sous-total",
+            "deliveryFee": "Frais de livraison",
+            "total": "Total",
+            "povoPay": {
+                "title": "Povo da Bahia Pay",
+                "balance": "Solde : 123,45 R$"
+            },
+            "placeOrder": "Passer la commande"
+        }
     },
     "market": {
         "title": "Vitrine Bahianaise",

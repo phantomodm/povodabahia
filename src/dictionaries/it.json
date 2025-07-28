@@ -67,29 +67,22 @@
             "offers": "Offerte",
             "rating": "Valutazione"
         },
-        "viewCart": "Vedi il carrello"
-    },
-    "market": {
-        "title": "Vetrina Baiana",
-        "description": "Sostieni i produttori locali, compra da chi è del posto.",
-        "searchPlaceholder": "Cerca prodotti o negozi...",
-        "filters": {
-            "category": "Categoria",
-            "price": "Prezzo",
-            "regional": "Prodotti Regionali"
-        },
-        "categories": {
-            "accessories": "Accessori",
-            "instruments": "Strumenti",
-            "clothing": "Abbigliamento",
-            "decoration": "Decorazione"
-        },
-        "reviews": "recensioni",
-        "ratings": "valutazioni",
-        "viewShop": "Vedi negozio",
-        "descriptionTitle": "Descrizione",
-        "chatWithSeller": "Chatta con il venditore",
-        "addToCart": "Aggiungi al carrello"
+        "viewCart": "Vedi il carrello",
+        "checkout": {
+            "title": "Pagamento",
+            "orderSummary": "Riepilogo Ordine",
+            "deliveryAddress": "Indirizzo di Consegna",
+            "changeAddress": "Modifica",
+            "paymentMethod": "Metodo di Pagamento",
+            "subtotal": "Subtotale",
+            "deliveryFee": "Costo di Consegna",
+            "total": "Totale",
+            "povoPay": {
+                "title": "Povo da Bahia Pay",
+                "balance": "Saldo: R$ 123,45"
+            },
+            "placeOrder": "Invia Ordine"
+        }
     },
      "services": {
         "title": "Elenco Servizi",
@@ -126,6 +119,28 @@
         "galleryTitle": "Galleria",
         "servicesListTitle": "Servizi",
         "reviewsTitle": "Recensioni"
+    },
+    "market": {
+        "title": "Vetrina Baiana",
+        "description": "Sostieni i produttori locali, compra da chi è del posto.",
+        "searchPlaceholder": "Cerca prodotti o negozi...",
+        "filters": {
+            "category": "Categoria",
+            "price": "Prezzo",
+            "regional": "Prodotti Regionali"
+        },
+        "categories": {
+            "accessories": "Accessori",
+            "instruments": "Strumenti",
+            "clothing": "Abbigliamento",
+            "decoration": "Decorazione"
+        },
+        "reviews": "recensioni",
+        "ratings": "valutazioni",
+        "viewShop": "Vedi negozio",
+        "descriptionTitle": "Descrizione",
+        "chatWithSeller": "Chatta con il venditore",
+        "addToCart": "Aggiungi al carrello"
     },
     "dating": {
         "title": "Incontro Tropicale",

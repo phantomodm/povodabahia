@@ -67,7 +67,22 @@
             "offers": "Offers",
             "rating": "Rating"
         },
-        "viewCart": "View Cart"
+        "viewCart": "View Cart",
+        "checkout": {
+            "title": "Checkout",
+            "orderSummary": "Order Summary",
+            "deliveryAddress": "Delivery Address",
+            "changeAddress": "Change",
+            "paymentMethod": "Payment Method",
+            "subtotal": "Subtotal",
+            "deliveryFee": "Delivery Fee",
+            "total": "Total",
+            "povoPay": {
+                "title": "Povo da Bahia Pay",
+                "balance": "Balance: $123.45"
+            },
+            "placeOrder": "Place Order"
+        }
     },
     "market": {
         "title": "Bahian Showcase",

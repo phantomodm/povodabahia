@@ -67,7 +67,22 @@
             "offers": "Ofertas",
             "rating": "Avaliação"
         },
-        "viewCart": "Ver Carrinho"
+        "viewCart": "Ver Carrinho",
+        "checkout": {
+            "title": "Finalizar Pedido",
+            "orderSummary": "Resumo do Pedido",
+            "deliveryAddress": "Endereço de Entrega",
+            "changeAddress": "Alterar",
+            "paymentMethod": "Forma de Pagamento",
+            "subtotal": "Subtotal",
+            "deliveryFee": "Taxa de Entrega",
+            "total": "Total",
+            "povoPay": {
+                "title": "Povo da Bahia Pay",
+                "balance": "Saldo: R$ 123,45"
+            },
+            "placeOrder": "Fazer Pedido"
+        }
     },
     "market": {
         "title": "Vitrine Baiana",

@@ -2,12 +2,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Star, Clock, ShoppingCart } from "lucide-react";
 import { getDictionary } from "@/lib/get-dictionary";
 import { MenuItem, CartItem } from "./MenuItem";
+import { Locale } from "@/i18n-config";
 
 type Restaurant = {
   id: string;
@@ -32,9 +34,10 @@ type Restaurant = {
 type RestaurantMenuProps = {
   restaurant: Restaurant;
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
+  lang: Locale;
 }
 
-export function RestaurantMenu({ restaurant, dictionary }: RestaurantMenuProps) {
+export function RestaurantMenu({ restaurant, dictionary, lang }: RestaurantMenuProps) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const t = dictionary.food;
 
@@ -118,10 +121,12 @@ export function RestaurantMenu({ restaurant, dictionary }: RestaurantMenuProps) 
         </div>
         {total > 0 && (
             <div className="fixed bottom-16 left-0 right-0 p-4 bg-background border-t">
-                <Button className="w-full h-12 text-lg bg-accent hover:bg-accent/90">
-                    <ShoppingCart className="mr-2 h-6 w-6" />
-                    {t.viewCart} ({formatCurrency(total)})
-                </Button>
+                <Link href={`/${lang}/food/checkout`} className="w-full">
+                    <Button className="w-full h-12 text-lg bg-accent hover:bg-accent/90">
+                        <ShoppingCart className="mr-2 h-6 w-6" />
+                        {t.viewCart} ({formatCurrency(total)})
+                    </Button>
+                </Link>
             </div>
         )}
       </div>

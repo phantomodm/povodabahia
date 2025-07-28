@@ -67,7 +67,22 @@
             "offers": "Angebote",
             "rating": "Bewertung"
         },
-        "viewCart": "Warenkorb ansehen"
+        "viewCart": "Warenkorb ansehen",
+        "checkout": {
+            "title": "Zur Kasse",
+            "orderSummary": "Bestellübersicht",
+            "deliveryAddress": "Lieferadresse",
+            "changeAddress": "Ändern",
+            "paymentMethod": "Zahlungsmethode",
+            "subtotal": "Zwischensumme",
+            "deliveryFee": "Liefergebühr",
+            "total": "Gesamt",
+            "povoPay": {
+                "title": "Povo da Bahia Pay",
+                "balance": "Guthaben: R$ 123,45"
+            },
+            "placeOrder": "Bestellung aufgeben"
+        }
     },
     "market": {
         "title": "Vitrine Baiana",
