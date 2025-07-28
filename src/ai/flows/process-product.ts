@@ -1,0 +1,87 @@
+'use server';
+/**
+ * @fileOverview An AI flow to process a new product listing.
+ * It generates a detailed description, a category, and a visually representative image.
+ *
+ * - processProduct - The main function to process the product.
+ * - ProcessProductInput - The input type for the processProduct function.
+ * - ProcessProductOutput - The return type for the processProduct function.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+
+const ProcessProductInputSchema = z.object({
+  name: z.string().describe('The name of the product.'),
+  description: z.string().describe('A brief, user-provided description of the product.'),
+});
+export type ProcessProductInput = z.infer<typeof ProcessProductInputSchema>;
+
+const ProcessProductOutputSchema = z.object({
+  enhancedDescription: z.string().describe('A compelling, detailed, and marketable description for the product listing in Brazilian Portuguese.'),
+  category: z.string().describe('The most relevant category for the product (e.g., "Acessórios", "Instrumentos", "Vestuário", "Decoração").'),
+  imageUrl: z.string().url().describe('A URL to an image generated to visually represent the product.'),
+});
+export type ProcessProductOutput = z.infer<typeof ProcessProductOutputSchema>;
+
+export async function processProduct(input: ProcessProductInput): Promise<ProcessProductOutput> {
+  return processProductFlow(input);
+}
+
+const productEnhancerPrompt = ai.definePrompt({
+    name: 'productEnhancerPrompt',
+    input: { schema: ProcessProductInputSchema },
+    output: { schema: z.object({
+        enhancedDescription: ProcessProductOutputSchema.shape.enhancedDescription,
+        category: ProcessProductOutputSchema.shape.category,
+        imagePrompt: z.string().describe('A detailed text-to-image prompt in English to generate a high-quality, photorealistic image of the product, suitable for an e-commerce listing. For example: "A professional studio shot of a handcrafted leather bag on a clean white background."'),
+    })},
+    prompt: `You are an expert e-commerce assistant for a marketplace in Salvador, Brazil, that sells local crafts and products.
+Your task is to analyze the following user-submitted product information and generate a compelling description, a category, and an English text-to-image prompt.
+
+Product Name: {{{name}}}
+Product Description: {{{description}}}
+
+Based on the information, provide the following:
+1.  **Enhanced Description**: A detailed and attractive description in Brazilian Portuguese, highlighting the product's features, materials, and cultural value.
+2.  **Category**: The single most relevant category from this list: "Acessórios", "Instrumentos", "Vestuário", "Decoração".
+3.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a professional, photorealistic product photo against a simple background.
+`
+});
+
+
+const processProductFlow = ai.defineFlow(
+  {
+    name: 'processProductFlow',
+    inputSchema: ProcessProductInputSchema,
+    outputSchema: ProcessProductOutputSchema,
+  },
+  async (input) => {
+    // Step 1: Generate enhanced description, category, and image prompt
+    const { output: enhancedContent } = await productEnhancerPrompt(input);
+    if (!enhancedContent) {
+        throw new Error('Failed to enhance product content.');
+    }
+
+    // Step 2: Generate the image in parallel
+    const imageGenerationPromise = ai.generate({
+        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        prompt: enhancedContent.imagePrompt,
+        config: {
+            responseModalities: ['TEXT', 'IMAGE'],
+        },
+    });
+
+    // Await the image generation
+    const { media } = await imageGenerationPromise;
+    if (!media) {
+        throw new Error('Failed to generate an image for the product.');
+    }
+
+    return {
+      enhancedDescription: enhancedContent.enhancedDescription,
+      category: enhancedContent.category,
+      imageUrl: media.url,
+    };
+  }
+);

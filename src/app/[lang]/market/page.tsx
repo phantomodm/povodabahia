@@ -4,67 +4,91 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2 } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { createProduct, getProducts, deleteProduct } from "@/app/actions/products";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
-const products = [
-  {
-    id: "1",
-    name: "Bolsa de Palha",
-    seller: "Artesanato da Ilha",
-    price: "R$ 75,00",
-    image: "https://placehold.co/600x400",
-    hint: "straw bag",
-    category: "accessories"
-  },
-  {
-    id: "2",
-    name: "Berimbau Profissional",
-    seller: "Mestre Bimba Souvenirs",
-    price: "R$ 250,00",
-    image: "https://placehold.co/600x400",
-    hint: "berimbau instrument",
-    category: "instruments"
-  },
-  {
-    id: "3",
-    name: "Pano da Costa",
-    seller: "Tecelagem de Mainha",
-    price: "R$ 120,00",
-    image: "https://placehold.co/600x400",
-    hint: "african fabric",
-    category: "clothing"
-  },
-  {
-    id: "4",
-    name: "Escultura de Orixá em Madeira",
-    seller: "Arte & Axé",
-    price: "R$ 400,00",
-    image: "https://placehold.co/600x400",
-    hint: "wood sculpture",
-    category: "decoration"
-  },
-];
+// A temporary component to show a delete button and handle the action
+function DeleteButton({ id }: { id: string }) {
+  return (
+    <form action={async () => {
+      'use server'
+      await deleteProduct(id)
+    }}>
+      <Button variant="ghost" size="icon" type="submit" className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 rounded-full h-7 w-7">
+        <Trash2 className="w-4 h-4 text-white" />
+      </Button>
+    </form>
+  )
+}
 
 export default async function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
+  const products = await getProducts();
   const t = dictionary.market;
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-6">
-        <div>
-          <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
-            <Store className="w-8 h-8" />
-            {t.title}
-          </h1>
-          <p className="text-muted-foreground">{t.description}</p>
+        <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
+                <Store className="w-8 h-8" />
+                {t.title}
+              </h1>
+              <p className="text-muted-foreground">{t.description}</p>
+            </div>
+             <Dialog>
+                <DialogTrigger asChild>
+                    <Button className="bg-accent hover:bg-accent/90">
+                        <PlusCircle className="mr-2 h-5 w-5" />
+                        Vender Produto
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
+                        <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
+                    </DialogHeader>
+                    <form action={createProduct} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nome do Produto</Label>
+                            <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required/>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="price">Preço (R$)</Label>
+                            <Input id="price" name="price" placeholder="Ex: 75.00" type="number" step="0.01" required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="description">Breve Descrição</Label>
+                            <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required />
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit" className="bg-accent hover:bg-accent/90">
+                                Publicar Produto
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
+
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -84,26 +108,26 @@ export default async function MarketPage({ params: { lang } }: { params: { lang:
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          {products.map((product) => (
+          {products.map((product: any) => (
             <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
               <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
                 <CardHeader className="p-0 relative">
                   <Image
-                    src={product.image}
+                    src={product.imageUrl || "https://placehold.co/600x400"}
                     alt={product.name}
                     width={600}
                     height={300}
                     className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint={product.hint}
                   />
-                   <Badge variant="secondary" className="absolute top-2 left-2">{t.categories[product.category as keyof typeof t.categories]}</Badge>
+                   <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
+                   <DeleteButton id={product.id} />
                 </CardHeader>
                 <CardContent className="p-3 flex-grow">
                   <p className="font-bold text-base leading-tight">{product.name}</p>
                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
                 </CardContent>
                 <CardFooter className="p-3 pt-0">
-                    <p className="font-bold text-primary text-lg">{product.price}</p>
+                    <p className="font-bold text-primary text-lg">R$ {product.price}</p>
                 </CardFooter>
               </Card>
             </Link>
