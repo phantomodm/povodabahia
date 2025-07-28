@@ -1,7 +1,6 @@
 import { ModerationTool } from "@/components/ModerationTool";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
+import { LocationSettings } from "@/components/LocationSettings";
 
 export default function AdminModeratePage() {
   return (
@@ -31,18 +30,7 @@ export default function AdminModeratePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
-            <div className="space-y-4">
-                <Label htmlFor="radius-slider">Raio de Serviço (km)</Label>
-                <div className="flex items-center gap-4">
-                    <Slider
-                        id="radius-slider"
-                        defaultValue={[10]}
-                        max={50}
-                        step={1}
-                    />
-                    <span className="font-mono text-lg w-12 text-center">10km</span>
-                </div>
-            </div>
+            <LocationSettings />
         </CardContent>
       </Card>
     </div>
