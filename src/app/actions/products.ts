@@ -5,6 +5,7 @@ import { db } from "@/lib/firebase-admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processProduct } from "@/ai/flows/process-product";
+import { FieldValue } from "firebase-admin/firestore";
 
 const ProductSchema = z.object({
   name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
@@ -26,7 +27,6 @@ export async function createProduct(formData: FormData) {
   try {
     const processedData = await processProduct(parsed.data);
 
-    // Define a more complex options and variants structure
     const options = [
       { name: "Size", values: ["P", "M", "G", "GG"] },
       { name: "Color", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
@@ -36,9 +36,8 @@ export async function createProduct(formData: FormData) {
     options[0].values.forEach(size => {
         options[1].values.forEach(color => {
             variants.push({
-                // In a real scenario, price and inventory could vary
                 price: parsed.data.price, 
-                inventory: Math.floor(Math.random() * 20) + 5, // Random stock
+                inventory: Math.floor(Math.random() * 20) + 5,
                 sku: `${parsed.data.name.toUpperCase().substring(0,3)}-${size}-${color.replace('#','')}`,
                 options: {
                   Size: size,
@@ -51,23 +50,21 @@ export async function createProduct(formData: FormData) {
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
-      // In a real app, author info would come from the logged-in user
       seller: "Artesanato da Ilha",
       createdAt: new Date(),
-      // Add the AI-generated data
       description: processedData.enhancedDescription,
       category: processedData.category,
       imageUrl: processedData.imageUrl,
-      // Add the structured options and variants
       options: options,
       variants: variants,
-      // Add pricing incentive fields
       onSale: false,
       salePrice: null,
       saleDateStart: null,
-      saleDateEnd: null,
+
+saleDateEnd: null,
     });
     revalidatePath("/[lang]/market");
+    revalidatePath("/[lang]/seller/products");
     return { id: docRef.id };
   } catch (error) {
     console.error("Error creating product: ", error);
@@ -94,9 +91,77 @@ export async function deleteProduct(id: string) {
     try {
         await db.collection("products").doc(id).delete();
         revalidatePath("/[lang]/market");
+        revalidatePath("/[lang]/seller/products");
         return { success: true };
     } catch (error) {
         console.error("Error deleting product: ", error);
         return { error: "Falha ao deletar produto." };
     }
+}
+
+
+const BulkProductSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().optional(),
+  price: z.coerce.number().optional(),
+  description: z.string().optional(),
+  category: z.string().optional(),
+  imageUrl: z.string().url().optional(),
+  _action: z.enum(['create', 'update', 'delete']).optional(),
+});
+
+const BulkUpdateSchema = z.array(BulkProductSchema);
+
+export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSchema>) {
+  const parsed = BulkUpdateSchema.safeParse(products);
+
+  if (!parsed.success) {
+    console.error("Bulk update validation error:", parsed.error.flatten());
+    return { error: `Erro de validação nos dados enviados: ${parsed.error.errors[0].message}` };
+  }
+
+  const batch = db.batch();
+  let createdCount = 0;
+  let updatedCount = 0;
+  let deletedCount = 0;
+
+  try {
+    for (const product of parsed.data) {
+      const { id, _action, ...productData } = product;
+
+      // Use a specific action or infer from ID presence
+      const action = _action || (id ? 'update' : 'create');
+
+      if (action === 'delete' && id) {
+        const docRef = db.collection("products").doc(id);
+        batch.delete(docRef);
+        deletedCount++;
+      } else if (action === 'update' && id) {
+        const docRef = db.collection("products").doc(id);
+        const cleanData = Object.fromEntries(Object.entries(productData).filter(([_, v]) => v !== undefined));
+        if (Object.keys(cleanData).length > 0) {
+           batch.update(docRef, cleanData);
+           updatedCount++;
+        }
+      } else if (action === 'create' && productData.name && productData.price) {
+        const docRef = db.collection("products").doc();
+        batch.set(docRef, {
+            ...productData,
+            seller: "Artesanato da Ilha",
+            createdAt: FieldValue.serverTimestamp(),
+        });
+        createdCount++;
+      }
+    }
+
+    await batch.commit();
+    revalidatePath("/[lang]/market");
+    revalidatePath("/[lang]/seller/products");
+    return { success: true, created: createdCount, updated: updatedCount, deleted: deletedCount };
+
+  } catch (error) {
+    console.error("Error bulk updating products: ", error);
+    const errorMessage = error instanceof Error ? error.message : "Falha ao processar o arquivo CSV.";
+    return { error: errorMessage };
+  }
 }
