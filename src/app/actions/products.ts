@@ -26,14 +26,27 @@ export async function createProduct(formData: FormData) {
   try {
     const processedData = await processProduct(parsed.data);
 
-    // Define default variants
-    const sizes = ['P', 'M', 'G', 'GG'];
-    const variants = sizes.map(size => ({
-      size: size,
-      price: parsed.data.price, // Use the base price for all variants for now
-      inventory: 20, // Default stock
-      sku: `${parsed.data.name.toUpperCase().substring(0, 3)}-${size}`
-    }));
+    // Define a more complex options and variants structure
+    const options = [
+      { name: "Size", values: ["P", "M", "G", "GG"] },
+      { name: "Color", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
+    ];
+
+    const variants: any[] = [];
+    options[0].values.forEach(size => {
+        options[1].values.forEach(color => {
+            variants.push({
+                // In a real scenario, price and inventory could vary
+                price: parsed.data.price, 
+                inventory: Math.floor(Math.random() * 20) + 5, // Random stock
+                sku: `${parsed.data.name.toUpperCase().substring(0,3)}-${size}-${color.replace('#','')}`,
+                options: {
+                  Size: size,
+                  Color: color
+                }
+            })
+        })
+    });
 
 
     const docRef = await db.collection("products").add({
@@ -45,7 +58,8 @@ export async function createProduct(formData: FormData) {
       description: processedData.enhancedDescription,
       category: processedData.category,
       imageUrl: processedData.imageUrl,
-      // Add the structured variants
+      // Add the structured options and variants
+      options: options,
       variants: variants,
     });
     revalidatePath("/[lang]/market");

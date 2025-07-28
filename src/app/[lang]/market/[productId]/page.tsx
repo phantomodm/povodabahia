@@ -4,35 +4,91 @@
 import Image from "next/image";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle } from "lucide-react";
+import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
 
-// This becomes a client component to handle state for size selection and fetching data.
-type Variant = {
-    size: string;
-    price: number;
-    inventory: number;
-    sku: string;
+type ProductOption = {
+  name: string;
+  values: string[];
 }
+
+type Variant = {
+  price: number;
+  inventory: number;
+  sku: string;
+  options: Record<string, string>;
+}
+
+const renderOptionSelector = (
+  option: ProductOption,
+  selectedOptions: Record<string, string>,
+  handleOptionSelect: (optionName: string, value: string) => void
+) => {
+  const selectedValue = selectedOptions[option.name];
+
+  if (option.name === "Color") {
+    return (
+      <div key={option.name}>
+        <h2 className="font-bold text-lg mb-2">{option.name}</h2>
+        <div className="flex flex-wrap gap-2">
+          {option.values.map((value) => (
+            <button
+              key={value}
+              onClick={() => handleOptionSelect(option.name, value)}
+              className={cn(
+                "w-10 h-10 rounded-full border-2 transition-transform duration-200 transform hover:scale-110",
+                selectedValue === value ? "border-primary scale-110" : "border-transparent"
+              )}
+              style={{ backgroundColor: value }}
+              aria-label={`Select color ${value}`}
+            >
+              {selectedValue === value && <Check className="w-6 h-6 text-white mix-blend-difference" />}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Default to buttons for other options like 'Size'
+  return (
+    <div key={option.name}>
+      <h2 className="font-bold text-lg mb-2">{option.name}</h2>
+      <div className="flex flex-wrap gap-2">
+        {option.values.map((value) => (
+          <Button
+            key={value}
+            variant={selectedValue === value ? "default" : "outline"}
+            onClick={() => handleOptionSelect(option.name, value)}
+            className={cn(
+              "text-base",
+              selectedValue === value && "bg-primary text-primary-foreground"
+            )}
+          >
+            {value}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export default function ProductPage({ params: { lang, productId } }: { params: { lang: Locale, productId: string }}) {
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  
   useEffect(() => {
     getDictionary(lang).then(setDictionary);
   }, [lang]);
@@ -46,9 +102,13 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
         if (docSnap.exists()) {
           const productData = { id: docSnap.id, ...docSnap.data() };
           setProduct(productData);
-          // Pre-select the first available size from variants
-          if (productData.variants && productData.variants.length > 0) {
-            setSelectedSize(productData.variants[0].size);
+          // Pre-select the first available option for each type
+          if (productData.options) {
+            const initialSelections: Record<string, string> = {};
+            productData.options.forEach((option: ProductOption) => {
+              initialSelections[option.name] = option.values[0];
+            });
+            setSelectedOptions(initialSelections);
           }
         } else {
           console.log("No such document!");
@@ -60,7 +120,23 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
     }
   }, [productId]);
 
-  if (loading || !dictionary || !product) {
+  const handleOptionSelect = (optionName: string, value: string) => {
+    setSelectedOptions(prev => ({ ...prev, [optionName]: value }));
+  };
+  
+  const selectedVariant = useMemo<Variant | undefined>(() => {
+    if (!product?.variants) return undefined;
+    
+    return product.variants.find((variant: Variant) => {
+      return Object.entries(selectedOptions).every(
+        ([key, value]) => variant.options[key] === value
+      );
+    });
+
+  }, [product, selectedOptions]);
+
+
+  if (loading || !dictionary) {
     return (
       <MainLayout lang={lang} dictionary={dictionary! || { nav: {} }}>
         <AppHeader lang={lang} dictionary={dictionary! || {}} showBackButton />
@@ -73,6 +149,17 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
         </div>
       </MainLayout>
     );
+  }
+
+  if (!product) {
+      return (
+        <MainLayout lang={lang} dictionary={dictionary! || { nav: {} }}>
+            <AppHeader lang={lang} dictionary={dictionary! || {}} showBackButton />
+            <div className="p-4 text-center">
+                <p>Produto não encontrado.</p>
+            </div>
+        </MainLayout>
+      )
   }
 
   const t = dictionary.market;
@@ -106,32 +193,14 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
                 <div className="flex items-center text-muted-foreground text-sm gap-2 mt-1">
                     <div className="flex items-center gap-1">
                         <Star className="h-4 w-4 text-yellow-500" />
-                        {/* Placeholder for reviews */}
                         <span>4.8 (42 {t.reviews})</span>
                     </div>
                 </div>
-                 <p className="text-3xl font-bold text-primary mt-2">R$ {Number(product.price).toFixed(2)}</p>
+                 <p className="text-3xl font-bold text-primary mt-2">R$ {Number(selectedVariant?.price || product.price).toFixed(2)}</p>
             </div>
             
-            {product.variants && product.variants.length > 0 && (
-              <div>
-                <h2 className="font-bold text-lg mb-2">Tamanho</h2>
-                <div className="flex flex-wrap gap-2">
-                  {product.variants.map((variant: Variant) => (
-                    <Button 
-                      key={variant.size}
-                      variant={selectedSize === variant.size ? "default" : "outline"}
-                      onClick={() => setSelectedSize(variant.size)}
-                      className={cn(
-                        "w-16 h-12 text-base",
-                        selectedSize === variant.size && "bg-primary text-primary-foreground"
-                      )}
-                    >
-                      {variant.size}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+            {product.options?.map((option: ProductOption) =>
+              renderOptionSelector(option, selectedOptions, handleOptionSelect)
             )}
 
 
@@ -145,7 +214,6 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
                         <p className="font-bold">{product.seller}</p>
                         <div className="flex items-center text-xs text-muted-foreground gap-1">
                             <Star className="h-3 w-3 text-yellow-500" />
-                            {/* Placeholder */}
                             <span>4.9 (256 {t.ratings})</span>
                         </div>
                     </div>
@@ -164,9 +232,9 @@ export default function ProductPage({ params: { lang, productId } }: { params: {
                   <span className="font-bold text-lg w-8 text-center">1</span>
                   <Button variant="ghost" size="icon" className="h-8 w-8"><PlusCircle className="h-5 w-5"/></Button>
               </div>
-              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90">
+              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant}>
                 <ShoppingCart className="mr-2 h-6 w-6" />
-                {t.addToCart}
+                {selectedVariant ? t.addToCart : "Selecione uma opção"}
               </Button>
             </div>
         </div>
