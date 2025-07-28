@@ -1,12 +1,12 @@
 
 "use client";
 
-import { useState } from "react";
+import { useLocation } from "@/hooks/use-location";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 
 export function LocationSettings() {
-  const [radius, setRadius] = useState(10);
+  const { radius, setRadius } = useLocation();
 
   return (
     <div className="space-y-4">

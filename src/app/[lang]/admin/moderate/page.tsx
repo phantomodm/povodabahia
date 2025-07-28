@@ -2,6 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LocationProvider } from "@/hooks/use-location";
 
 const ModerationTool = dynamic(() => import('@/components/ModerationTool').then(mod => mod.ModerationTool), {
   loading: () => <Skeleton className="h-48 w-full" />,
@@ -39,7 +40,9 @@ export default function AdminModeratePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
+          <LocationProvider>
             <LocationSettings />
+          </LocationProvider>
         </CardContent>
       </Card>
     </div>
