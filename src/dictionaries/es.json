@@ -96,7 +96,13 @@
         "filters": {
             "category": "Categoría",
             "rating": "Calificación",
-            "verified": "Verificado"
+            "verified": "Verificado",
+            "skill": "Habilidad",
+            "availability": "Disponibilidad"
+        },
+        "tabs": {
+            "companies": "Empresas",
+            "workers": "Trabajo Juntos"
         },
         "categories": {
             "plumber": "Fontanero",
@@ -104,10 +110,16 @@
             "beautician": "Esteticista",
             "builder": "Constructor"
         },
+        "jobs": {
+            "diarist": "Diarista",
+            "cleaner": "Limpiador(a)",
+            "day_laborer": "Jornalero"
+        },
         "verified": "Verificado",
         "reviews": "opiniones",
         "call": "Llamar",
         "chat": "Chatear",
+        "hire": "Contratar",
         "descriptionTitle": "Sobre el Profesional",
         "galleryTitle": "Galería",
         "servicesListTitle": "Servicios",

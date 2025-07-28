@@ -96,7 +96,13 @@
         "filters": {
             "category": "Category",
             "rating": "Rating",
-            "verified": "Verified"
+            "verified": "Verified",
+            "skill": "Skill",
+            "availability": "Availability"
+        },
+        "tabs": {
+            "companies": "Companies",
+            "workers": "Work Together"
         },
         "categories": {
             "plumber": "Plumber",
@@ -104,10 +110,16 @@
             "beautician": "Beautician",
             "builder": "Builder"
         },
+        "jobs": {
+            "diarist": "Diarist",
+            "cleaner": "Cleaner",
+            "day_laborer": "Day Laborer"
+        },
         "verified": "Verified",
         "reviews": "reviews",
         "call": "Call",
         "chat": "Chat",
+        "hire": "Hire",
         "descriptionTitle": "About the Professional",
         "galleryTitle": "Gallery",
         "servicesListTitle": "Services",

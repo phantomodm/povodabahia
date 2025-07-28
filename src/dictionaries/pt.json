@@ -96,7 +96,13 @@
         "filters": {
             "category": "Categoria",
             "rating": "Avaliação",
-            "verified": "Verificado"
+            "verified": "Verificado",
+            "skill": "Habilidade",
+            "availability": "Disponibilidade"
+        },
+        "tabs": {
+            "companies": "Empresas",
+            "workers": "Trabalho Juntos"
         },
         "categories": {
             "plumber": "Encanador",
@@ -104,10 +110,16 @@
             "beautician": "Esteticista",
             "builder": "Pedreiro"
         },
+        "jobs": {
+            "diarist": "Diarista",
+            "cleaner": "Faxineira",
+            "day_laborer": "Diarista"
+        },
         "verified": "Verificado",
         "reviews": "avaliações",
         "call": "Ligar",
         "chat": "Conversar",
+        "hire": "Contratar",
         "descriptionTitle": "Sobre o Profissional",
         "galleryTitle": "Galeria",
         "servicesListTitle": "Serviços Prestados",

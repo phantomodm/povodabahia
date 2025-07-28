@@ -96,7 +96,13 @@
         "filters": {
             "category": "Catégorie",
             "rating": "Évaluation",
-            "verified": "Vérifié"
+            "verified": "Vérifié",
+            "skill": "Compétence",
+            "availability": "Disponibilité"
+        },
+        "tabs": {
+            "companies": "Entreprises",
+            "workers": "Travailler Ensemble"
         },
         "categories": {
             "plumber": "Plombier",
@@ -104,10 +110,16 @@
             "beautician": "Esthéticien(ne)",
             "builder": "Constructeur"
         },
+        "jobs": {
+            "diarist": "Journalier",
+            "cleaner": "Nettoyeur/Nettoyeuse",
+            "day_laborer": "Journalier"
+        },
         "verified": "Vérifié",
         "reviews": "avis",
         "call": "Appeler",
         "chat": "Discuter",
+        "hire": "Embaucher",
         "descriptionTitle": "À propos du professionnel",
         "galleryTitle": "Galerie",
         "servicesListTitle": "Services",

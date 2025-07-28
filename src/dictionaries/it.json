@@ -96,7 +96,13 @@
         "filters": {
             "category": "Categoria",
             "rating": "Valutazione",
-            "verified": "Verificato"
+            "verified": "Verificato",
+            "skill": "Abilità",
+            "availability": "Disponibilità"
+        },
+        "tabs": {
+            "companies": "Aziende",
+            "workers": "Lavorare Insieme"
         },
         "categories": {
             "plumber": "Idraulico",
@@ -104,10 +110,16 @@
             "beautician": "Estetista",
             "builder": "Costruttore"
         },
+        "jobs": {
+            "diarist": "Giornaliero",
+            "cleaner": "Addetto alle pulizie",
+            "day_laborer": "Lavoratore a giornata"
+        },
         "verified": "Verificato",
         "reviews": "recensioni",
         "call": "Chiama",
         "chat": "Chatta",
+        "hire": "Assumi",
         "descriptionTitle": "Informazioni sul professionista",
         "galleryTitle": "Galleria",
         "servicesListTitle": "Servizi",

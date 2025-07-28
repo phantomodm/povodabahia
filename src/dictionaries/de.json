@@ -96,7 +96,13 @@
         "filters": {
             "category": "Kategorie",
             "rating": "Bewertung",
-            "verified": "Verifiziert"
+            "verified": "Verifiziert",
+            "skill": "Fähigkeit",
+            "availability": "Verfügbarkeit"
+        },
+        "tabs": {
+            "companies": "Firmen",
+            "workers": "Zusammen Arbeiten"
         },
         "categories": {
             "plumber": "Klempner",
@@ -104,10 +110,16 @@
             "beautician": "Kosmetiker/in",
             "builder": "Bauunternehmer"
         },
+        "jobs": {
+            "diarist": "Tagearbeiter",
+            "cleaner": "Reinigungskraft",
+            "day_laborer": "Tagelöhner"
+        },
         "verified": "Verifiziert",
         "reviews": "Bewertungen",
         "call": "Anrufen",
         "chat": "Chatten",
+        "hire": "Einstellen",
         "descriptionTitle": "Über den Fachmann",
         "galleryTitle": "Galerie",
         "servicesListTitle": "Dienstleistungen",

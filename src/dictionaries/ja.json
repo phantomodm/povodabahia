@@ -96,7 +96,13 @@
         "filters": {
             "category": "カテゴリー",
             "rating": "評価",
-            "verified": "認証済み"
+            "verified": "認証済み",
+            "skill": "スキル",
+            "availability": "利用可能"
+        },
+        "tabs": {
+            "companies": "会社",
+            "workers": "一緒に働く"
         },
         "categories": {
             "plumber": "配管工",
@@ -104,10 +110,16 @@
             "beautician": "美容師",
             "builder": "建設業者"
         },
+        "jobs": {
+            "diarist": "日雇い労働者",
+            "cleaner": "清掃員",
+            "day_laborer": "日雇い労働者"
+        },
         "verified": "認証済み",
         "reviews": "レビュー",
         "call": "電話",
         "chat": "チャット",
+        "hire": "雇用",
         "descriptionTitle": "専門家について",
         "galleryTitle": "ギャラリー",
         "servicesListTitle": "サービス",
