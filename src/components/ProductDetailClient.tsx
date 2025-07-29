@@ -86,6 +86,7 @@ const ReviewForm = ({ productId }: { productId: string }) => {
             toast({ title: "Erro ao avaliar", description: result.error, variant: "destructive" });
         } else {
             toast({ title: "Avaliação enviada!", description: "Obrigado pelo seu feedback." });
+            // Ideally, you'd reset the form here, but revalidation will handle UI updates
         }
     }
 

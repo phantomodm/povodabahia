@@ -155,6 +155,8 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
             seller: "Artesanato da Ilha",
             sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", // Placeholder
             createdAt: FieldValue.serverTimestamp(),
+            ratingCount: 0,
+            averageRating: 0,
         });
         createdCount++;
       }

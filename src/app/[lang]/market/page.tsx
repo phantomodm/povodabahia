@@ -232,7 +232,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                             <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
                                             {product.ratingCount > 0 && (
                                                 <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                                                    <Star className="w-3 h-3 text-yellow-500" />
+                                                    <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                                                     <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
                                                 </div>
                                             )}
