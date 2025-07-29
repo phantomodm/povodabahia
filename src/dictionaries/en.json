@@ -184,19 +184,34 @@
             ]
         },
         "onboarding": {
+            "title": "Create Your Profile",
+            "description": "Let's set up your dating profile to get started.",
             "step": "Step",
             "next": "Next",
             "back": "Back",
+            "finish": "Finish & Save",
             "step1": {
-                "title": "Welcome to the Tropical Family",
-                "description": "Your journey to a special connection starts now. Let's confirm some information.",
-                "nameLabel": "Your display name",
-                "ageLabel": "Your age",
-                "genderLabel": "Your gender",
-                "male": "Man",
-                "female": "Woman",
-                "everyone": "Everyone",
-                "matchGenderLabel": "Show me profiles of"
+                "photo_title": "Choose your best photos",
+                "photo_desc": "Add up to 5 photos. The first will be your main one.",
+                "add_photo": "Add Photo"
+            },
+            "step2": {
+                "bio_title": "Write a short bio",
+                "bio_desc": "Tell us a little about yourself. What makes you unique?",
+                "bio_placeholder": "Lover of Bahian culture, looking for good conversations and a good acarajé..."
+            },
+            "step3": {
+                "info_title": "Basic Information",
+                "info_desc": "Help others get to know you better."
+            },
+            "step4": {
+                "interests_title": "Select Your Interests",
+                "interests_desc": "Choose a few things you enjoy."
+            },
+            "complete": {
+                "title": "All Set!",
+                "desc": "Your profile is complete. Now you can start looking for your perfect match.",
+                "start_browsing": "Start Browsing Profiles"
             }
         }
     },

@@ -184,19 +184,34 @@
             ]
         },
         "onboarding": {
+            "title": "Erstellen Sie Ihr Profil",
+            "description": "Lassen Sie uns Ihr Dating-Profil einrichten, um loszulegen.",
             "step": "Schritt",
             "next": "Weiter",
             "back": "Zurück",
+            "finish": "Fertigstellen & Speichern",
             "step1": {
-                "title": "Willkommen in der tropischen Familie",
-                "description": "Ihre Reise zu einer besonderen Verbindung beginnt jetzt. Lassen Sie uns einige Informationen bestätigen.",
-                "nameLabel": "Ihr Anzeigename",
-                "ageLabel": "Ihr Alter",
-                "genderLabel": "Ihr Geschlecht",
-                "male": "Mann",
-                "female": "Frau",
-                "everyone": "Alle",
-                "matchGenderLabel": "Profile von ... anzeigen"
+                "photo_title": "Wählen Sie Ihre besten Fotos",
+                "photo_desc": "Fügen Sie bis zu 5 Fotos hinzu. Das erste wird Ihr Hauptfoto sein.",
+                "add_photo": "Foto hinzufügen"
+            },
+            "step2": {
+                "bio_title": "Schreiben Sie eine kurze Biografie",
+                "bio_desc": "Erzählen Sie etwas über sich. Was macht Sie einzigartig?",
+                "bio_placeholder": "Liebhaber der bahianischen Kultur, suche gute Gespräche und eine gute Acarajé..."
+            },
+            "step3": {
+                "info_title": "Grundlegende Informationen",
+                "info_desc": "Helfen Sie anderen, Sie besser kennenzulernen."
+            },
+            "step4": {
+                "interests_title": "Wählen Sie Ihre Interessen",
+                "interests_desc": "Wählen Sie einige Dinge aus, die Ihnen gefallen."
+            },
+            "complete": {
+                "title": "Alles bereit!",
+                "desc": "Ihr Profil ist vollständig. Jetzt können Sie die Suche nach Ihrer perfekten Übereinstimmung beginnen.",
+                "start_browsing": "Profile durchsuchen"
             }
         }
     },

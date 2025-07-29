@@ -186,19 +186,34 @@
             ]
         },
         "onboarding": {
+            "title": "Crie Seu Perfil",
+            "description": "Vamos configurar seu perfil de paquera para começar.",
             "step": "Passo",
             "next": "Próximo",
             "back": "Voltar",
+            "finish": "Finalizar e Salvar",
             "step1": {
-                "title": "Bem-vindo(a) à Família Tropical",
-                "description": "Sua jornada para uma conexão especial começa agora. Vamos confirmar algumas informações.",
-                "nameLabel": "Seu nome de exibição",
-                "ageLabel": "Sua idade",
-                "genderLabel": "Seu gênero",
-                "male": "Homem",
-                "female": "Mulher",
-                "everyone": "Todos",
-                "matchGenderLabel": "Mostrar perfis de"
+                "photo_title": "Escolha suas melhores fotos",
+                "photo_desc": "Adicione até 5 fotos. A primeira será a sua principal.",
+                "add_photo": "Adicionar Foto"
+            },
+            "step2": {
+                "bio_title": "Escreva uma bio curta",
+                "bio_desc": "Conte um pouco sobre você. O que te faz único(a)?",
+                "bio_placeholder": "Amante da cultura baiana, procurando boas conversas e um bom acarajé..."
+            },
+            "step3": {
+                "info_title": "Informações Básicas",
+                "info_desc": "Ajude os outros a te conhecerem melhor."
+            },
+            "step4": {
+                "interests_title": "Selecione Seus Interesses",
+                "interests_desc": "Escolha algumas coisas que você gosta."
+            },
+            "complete": {
+                "title": "Tudo Pronto!",
+                "desc": "Seu perfil está completo. Agora você pode começar a procurar seu par perfeito.",
+                "start_browsing": "Começar a Ver Perfis"
             }
         }
     },

@@ -184,19 +184,34 @@
             ]
         },
         "onboarding": {
+            "title": "Crea Tu Perfil",
+            "description": "Vamos a configurar tu perfil de citas para empezar.",
             "step": "Paso",
             "next": "Siguiente",
             "back": "Atrás",
+            "finish": "Finalizar y Guardar",
             "step1": {
-                "title": "Bienvenido a la Familia Tropical",
-                "description": "Tu viaje hacia una conexión especial comienza ahora. Confirmemos algunos datos.",
-                "nameLabel": "Tu nombre de usuario",
-                "ageLabel": "Tu edad",
-                "genderLabel": "Tu género",
-                "male": "Hombre",
-                "female": "Mujer",
-                "everyone": "Todos",
-                "matchGenderLabel": "Mostrar perfiles de"
+                "photo_title": "Elige tus mejores fotos",
+                "photo_desc": "Añade hasta 5 fotos. La primera será tu foto principal.",
+                "add_photo": "Añadir Foto"
+            },
+            "step2": {
+                "bio_title": "Escribe una breve biografía",
+                "bio_desc": "Cuéntanos un poco sobre ti. ¿Qué te hace único/a?",
+                "bio_placeholder": "Amante de la cultura bahiana, en busca de buenas conversaciones y un buen acarajé..."
+            },
+            "step3": {
+                "info_title": "Información Básica",
+                "info_desc": "Ayuda a otros a conocerte mejor."
+            },
+            "step4": {
+                "interests_title": "Selecciona Tus Intereses",
+                "interests_desc": "Elige algunas cosas que te gusten."
+            },
+            "complete": {
+                "title": "¡Todo Listo!",
+                "desc": "Tu perfil está completo. Ahora puedes empezar a buscar tu pareja perfecta.",
+                "start_browsing": "Empezar a Ver Perfiles"
             }
         }
     },

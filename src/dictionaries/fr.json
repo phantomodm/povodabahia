@@ -184,19 +184,34 @@
             ]
         },
         "onboarding": {
+            "title": "Créez Votre Profil",
+            "description": "Mettons en place votre profil de rencontre pour commencer.",
             "step": "Étape",
             "next": "Suivant",
             "back": "Retour",
+            "finish": "Terminer et Enregistrer",
             "step1": {
-                "title": "Bienvenue dans la Famille Tropicale",
-                "description": "Votre voyage vers une connexion spéciale commence maintenant. Confirmons quelques informations.",
-                "nameLabel": "Votre nom d'affichage",
-                "ageLabel": "Votre âge",
-                "genderLabel": "Votre genre",
-                "male": "Homme",
-                "female": "Femme",
-                "everyone": "Tout le monde",
-                "matchGenderLabel": "Me montrer les profils de"
+                "photo_title": "Choisissez vos meilleures photos",
+                "photo_desc": "Ajoutez jusqu'à 5 photos. La première sera votre photo principale.",
+                "add_photo": "Ajouter une photo"
+            },
+            "step2": {
+                "bio_title": "Rédigez une courte biographie",
+                "bio_desc": "Parlez-nous un peu de vous. Qu'est-ce qui vous rend unique ?",
+                "bio_placeholder": "Amoureux de la culture bahianaise, à la recherche de bonnes conversations et d'un bon acarajé..."
+            },
+            "step3": {
+                "info_title": "Informations de Base",
+                "info_desc": "Aidez les autres à mieux vous connaître."
+            },
+            "step4": {
+                "interests_title": "Sélectionnez Vos Intérêts",
+                "interests_desc": "Choisissez quelques activités que vous aimez."
+            },
+            "complete": {
+                "title": "Tout est Prêt !",
+                "desc": "Votre profil est complet. Vous pouvez maintenant commencer à chercher votre partenaire idéal(e).",
+                "start_browsing": "Commencer à Parcourir les Profils"
             }
         }
     },

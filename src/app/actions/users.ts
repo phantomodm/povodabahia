@@ -33,8 +33,14 @@ export async function getUserProfile(uid: string) {
 }
 
 const UpdateProfileSchema = z.object({
-  name: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
+  name: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.').optional(),
   bio: z.string().max(200, 'A bio não pode exceder 200 caracteres.').optional(),
+  age: z.coerce.number().min(18, "Você deve ter pelo menos 18 anos.").optional(),
+  gender: z.string().optional(),
+  interestedIn: z.string().optional(),
+  datingBio: z.string().max(500, "Sua bio de paquera não pode exceder 500 caracteres.").optional(),
+  interests: z.array(z.string()).optional(),
+  photos: z.array(z.string().url()).optional(),
 });
 
 /**
@@ -48,9 +54,18 @@ export async function updateUserProfile(formData: FormData) {
     return { error: 'Usuário não autenticado.' };
   }
 
+  const interests = formData.getAll('interests').map(String);
+  const photos = formData.getAll('photos').map(String);
+  
   const parsed = UpdateProfileSchema.safeParse({
-    name: formData.get('name'),
-    bio: formData.get('bio'),
+    name: formData.get('name') || undefined,
+    bio: formData.get('bio') || undefined,
+    age: formData.get('age') || undefined,
+    gender: formData.get('gender') || undefined,
+    interestedIn: formData.get('interestedIn') || undefined,
+    datingBio: formData.get('datingBio') || undefined,
+    interests: interests.length > 0 ? interests : undefined,
+    photos: photos.length > 0 ? photos : undefined
   });
 
   if (!parsed.success) {
@@ -59,15 +74,20 @@ export async function updateUserProfile(formData: FormData) {
 
   try {
     const userRef = db.collection('users').doc(user.uid);
-    await userRef.set(
-      {
-        name: parsed.data.name,
-        bio: parsed.data.bio,
-      },
-      { merge: true }
-    );
+    
+    const dataToUpdate: Record<string, any> = {};
+    for (const [key, value] of Object.entries(parsed.data)) {
+        if (value !== undefined) {
+            dataToUpdate[key] = value;
+        }
+    }
+
+    if (Object.keys(dataToUpdate).length > 0) {
+        await userRef.set(dataToUpdate, { merge: true });
+    }
 
     revalidatePath('/[lang]/profile');
+    revalidatePath('/[lang]/dating/onboarding');
     return { success: true };
   } catch (error) {
     console.error('Error updating user profile:', error);

@@ -5,148 +5,211 @@ import { useState, useTransition } from "react";
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { X, Heart, Undo2, LoaderCircle, Info } from "lucide-react";
+import { LoaderCircle, ArrowLeft, ArrowRight, Camera, Sparkles } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
-import { likeUser, getPotentialMatches } from "@/app/actions/dating";
+import { updateUserProfile } from "@/app/actions/users";
 import { useToast } from "./ui/use-toast";
-import { useEffect } from "react";
-import { Skeleton } from "./ui/skeleton";
+import { Textarea } from "./ui/textarea";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import { Badge } from "./ui/badge";
 
-type DatingOnboardingProps = {
-    dictionary: Awaited<ReturnType<typeof getDictionary>>;
-}
+const TOTAL_STEPS = 4;
 
-type UserProfile = {
-    id: string;
-    name: string;
-    age: number;
-    bio: string;
-    photos: string[];
-    interests: string[];
-}
+const ALL_INTERESTS = [
+    "Praia", "Música ao Vivo", "Culinária", "Arte e Cultura", "Dança", "Esportes",
+    "Trilhas", "Fotografia", "Cinema", "Viajar", "Leitura", "Tecnologia"
+];
 
-export function DatingOnboarding({ dictionary }: DatingOnboardingProps) {
-    const [profiles, setProfiles] = useState<UserProfile[]>([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
+export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
+    const [step, setStep] = useState(1);
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
-    const t = dictionary.dating;
+    const t = dictionary.dating.onboarding;
 
-    useEffect(() => {
-        const fetchProfiles = async () => {
-            setIsLoading(true);
-            const result = await getPotentialMatches();
-            if (result.data) {
-                // For prototype, we'll create some fake user data if none exists
-                const augmentedData = result.data.map((user: any) => ({
-                    id: user.id,
-                    name: user.name || 'Usuário Misterioso',
-                    age: user.age || Math.floor(Math.random() * 15) + 20,
-                    bio: user.bio || 'Amante da cultura baiana, procurando boas conversas e um bom acarajé.',
-                    photos: user.photos || ['https://placehold.co/600x800'],
-                    interests: user.interests || ['Praia', 'Música ao vivo', 'Culinária']
-                }))
-                setProfiles(augmentedData);
-            }
-            setIsLoading(false);
-        };
-        fetchProfiles();
-    }, []);
-
-    const handleAction = (action: 'like' | 'pass') => {
-        if (currentIndex >= profiles.length) return;
-
-        if (action === 'like') {
-            startTransition(async () => {
-                const likedUserId = profiles[currentIndex].id;
-                const result = await likeUser(likedUserId);
-                if (result.success && result.isMatch) {
-                    toast({
-                        title: "🎉 É um Match!",
-                        description: `Você e ${result.matchName} se curtiram!`,
-                        className: "bg-primary text-primary-foreground"
-                    });
-                }
-            });
-        }
-        
-        setCurrentIndex(prev => prev + 1);
+    const [formData, setFormData] = useState({
+        photos: [] as string[],
+        datingBio: "",
+        age: 18,
+        gender: "female",
+        interestedIn: "male",
+        interests: [] as string[],
+    });
+    
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | { name: string; value: string }) => {
+        const { name, value } = 'target' in e ? e.target : e;
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const currentProfile = !isLoading && profiles.length > 0 && currentIndex < profiles.length 
-        ? profiles[currentIndex] 
-        : null;
+    const handleInterestToggle = (interest: string) => {
+        setFormData(prev => {
+            const newInterests = prev.interests.includes(interest)
+                ? prev.interests.filter(i => i !== interest)
+                : [...prev.interests, interest];
+            return { ...prev, interests: newInterests };
+        });
+    };
+    
+    const handlePhotoUpload = () => {
+        // This is a placeholder for a real file upload integration.
+        // In a real app, this would open a file dialog and upload to a service like Firebase Storage.
+        if (formData.photos.length >= 5) {
+            toast({ title: "Limite de fotos atingido.", variant: "destructive" });
+            return;
+        }
+        const placeholderUrl = `https://placehold.co/600x800?text=${formData.photos.length + 1}`;
+        setFormData(prev => ({ ...prev, photos: [...prev.photos, placeholderUrl] }));
+        toast({ title: "Foto adicionada!" });
+    };
 
-    if (isLoading) {
-        return (
-            <div className="p-4 max-w-sm mx-auto space-y-4">
-                <Skeleton className="w-full aspect-[9/16] rounded-xl" />
-                <Skeleton className="h-16 w-full" />
-            </div>
-        )
-    }
+    const handleSubmit = () => {
+        startTransition(async () => {
+            const formPayload = new FormData();
+            Object.entries(formData).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                    value.forEach(item => formPayload.append(key, item));
+                } else {
+                    formPayload.append(key, String(value));
+                }
+            });
+
+            const result = await updateUserProfile(formPayload);
+            if (result.error) {
+                toast({ title: "Erro ao salvar perfil", description: result.error, variant: "destructive" });
+            } else {
+                toast({ title: "Perfil salvo com sucesso!", description: "Você está pronto para encontrar conexões!" });
+                setStep(step + 1); // Move to a "completed" view
+            }
+        });
+    };
+
+    const nextStep = () => setStep(s => Math.min(s + 1, TOTAL_STEPS));
+    const prevStep = () => setStep(s => Math.max(1, s - 1));
+
+    const renderStep = () => {
+        switch (step) {
+            case 1:
+                return (
+                     <CardContent className="space-y-4">
+                        <h3 className="font-semibold text-center">{t.step1.photo_title}</h3>
+                        <p className="text-center text-sm text-muted-foreground">{t.step1.photo_desc}</p>
+                        <div className="grid grid-cols-3 gap-2">
+                           {formData.photos.map(photo => (
+                               <Image key={photo} src={photo} alt="User photo" width={100} height={150} className="rounded-md object-cover aspect-[2/3]"/>
+                           ))}
+                           {formData.photos.length < 5 && (
+                                <button type="button" onClick={handlePhotoUpload} className="flex flex-col items-center justify-center aspect-[2/3] border-2 border-dashed rounded-md hover:bg-muted">
+                                    <Camera className="w-8 h-8 text-muted-foreground"/>
+                                    <span className="text-xs text-muted-foreground">{t.step1.add_photo}</span>
+                                </button>
+                           )}
+                        </div>
+                    </CardContent>
+                );
+            case 2:
+                 return (
+                     <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="datingBio">{t.step2.bio_title}</Label>
+                             <p className="text-sm text-muted-foreground">{t.step2.bio_desc}</p>
+                            <Textarea id="datingBio" name="datingBio" value={formData.datingBio} onChange={handleInputChange} rows={6} placeholder={t.step2.bio_placeholder}/>
+                        </div>
+                    </CardContent>
+                );
+            case 3:
+                 return (
+                    <CardContent className="space-y-6">
+                        <div className="space-y-2">
+                            <Label htmlFor="age">{t.step3.info_title}</Label>
+                            <p className="text-sm text-muted-foreground">{t.step3.info_desc}</p>
+                        </div>
+                        <div className="space-y-2">
+                           <Label htmlFor="age">Sua idade</Label>
+                           <Input type="number" id="age" name="age" value={formData.age} onChange={handleInputChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Seu Gênero</Label>
+                            <RadioGroup name="gender" value={formData.gender} onValueChange={(value) => handleInputChange({name: 'gender', value})}>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="male" /><Label htmlFor="male">Homem</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="female" /><Label htmlFor="female">Mulher</Label></div>
+                            </RadioGroup>
+                        </div>
+                        <div className="space-y-2">
+                             <Label>Mostrar perfis de:</Label>
+                            <RadioGroup name="interestedIn" value={formData.interestedIn} onValueChange={(value) => handleInputChange({name: 'interestedIn', value})}>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="int-male" /><Label htmlFor="int-male">Homens</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="int-female" /><Label htmlFor="int-female">Mulheres</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="everyone" id="int-everyone" /><Label htmlFor="int-everyone">Todos</Label></div>
+                            </RadioGroup>
+                        </div>
+                     </CardContent>
+                );
+            case 4:
+                return (
+                    <CardContent className="space-y-4">
+                       <h3 className="font-semibold text-center">{t.step4.interests_title}</h3>
+                       <p className="text-center text-sm text-muted-foreground">{t.step4.interests_desc}</p>
+                       <div className="flex flex-wrap gap-2 justify-center">
+                            {ALL_INTERESTS.map(interest => (
+                                <Badge 
+                                    key={interest}
+                                    variant={formData.interests.includes(interest) ? "default" : "secondary"}
+                                    onClick={() => handleInterestToggle(interest)}
+                                    className="cursor-pointer text-base py-1 px-3"
+                                >
+                                    {interest}
+                                </Badge>
+                            ))}
+                       </div>
+                    </CardContent>
+                );
+            default:
+                return (
+                     <CardContent className="text-center space-y-4">
+                        <Sparkles className="w-16 h-16 text-primary mx-auto" />
+                        <h3 className="font-semibold text-2xl">{t.complete.title}</h3>
+                        <p className="text-muted-foreground">{t.complete.desc}</p>
+                        <Button asChild>
+                           <a href="../dating">Começar a ver perfis</a>
+                        </Button>
+                    </CardContent>
+                );
+        }
+    };
+
 
     return (
-        <div className="p-4 max-w-sm mx-auto flex flex-col items-center gap-6">
-            <div className="w-full aspect-[9/16] relative">
-                {currentProfile ? (
-                     <Card className="w-full h-full rounded-xl overflow-hidden shadow-2xl">
-                        <Image 
-                            src={currentProfile.photos[0]}
-                            alt={currentProfile.name}
-                            width={600}
-                            height={800}
-                            className="w-full h-full object-cover"
-                            priority
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                        <div className="absolute bottom-0 left-0 p-4 text-white">
-                            <h3 className="text-3xl font-bold font-headline">{currentProfile.name}, {currentProfile.age}</h3>
-                            <p className="text-base mt-1">{currentProfile.bio}</p>
-                        </div>
-                    </Card>
-                ) : (
-                    <Card className="w-full h-full rounded-xl flex flex-col items-center justify-center text-center p-4">
-                        <CardHeader>
-                            <Info className="w-16 h-16 text-primary mx-auto" />
-                            <CardTitle>Fim da Fila</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <CardDescription>Você viu todos os perfis disponíveis. Volte mais tarde para ver novos rostos!</CardDescription>
-                        </CardContent>
-                    </Card>
-                )}
-            </div>
+        <div className="p-4 max-w-lg mx-auto">
+             <Card>
+                <CardHeader className="items-center">
+                    <CardTitle className="font-headline text-2xl text-primary">{t.title}</CardTitle>
+                    <CardDescription>{t.description}</CardDescription>
+                </CardHeader>
+                
+                {renderStep()}
 
-            <div className="flex items-center justify-center gap-4">
-                 <Button 
-                    variant="outline" 
-                    size="icon" 
-                    className="w-16 h-16 rounded-full border-2 border-yellow-500 text-yellow-500 hover:bg-yellow-500/10 hover:text-yellow-600"
-                    disabled={isPending || !currentProfile}
-                    >
-                    <Undo2 className="w-8 h-8"/>
-                </Button>
-                 <Button 
-                    variant="outline" 
-                    size="icon" 
-                    className="w-20 h-20 rounded-full border-2 border-red-500 text-red-500 hover:bg-red-500/10 hover:text-red-600"
-                    onClick={() => handleAction('pass')}
-                    disabled={isPending || !currentProfile}
-                    >
-                    <X className="w-12 h-12"/>
-                </Button>
-                <Button 
-                    variant="outline" 
-                    size="icon" 
-                    className="w-20 h-20 rounded-full border-2 border-green-500 text-green-500 hover:bg-green-500/10 hover:text-green-600"
-                    onClick={() => handleAction('like')}
-                    disabled={isPending || !currentProfile}
-                    >
-                    {isPending ? <LoaderCircle className="w-12 h-12 animate-spin" /> : <Heart className="w-12 h-12"/>}
-                </Button>
-            </div>
+                {step <= TOTAL_STEPS && (
+                    <CardFooter className="flex justify-between">
+                        <Button variant="outline" onClick={prevStep} disabled={step === 1}>
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            {t.back}
+                        </Button>
+                        
+                        {step < TOTAL_STEPS ? (
+                            <Button onClick={nextStep}>
+                                {t.next}
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        ) : (
+                            <Button onClick={handleSubmit} disabled={isPending}>
+                                 {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                {t.finish}
+                            </Button>
+                        )}
+                    </CardFooter>
+                )}
+            </Card>
         </div>
     );
 }

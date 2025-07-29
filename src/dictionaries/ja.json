@@ -184,19 +184,34 @@
             ]
         },
         "onboarding": {
+            "title": "プロフィールを作成",
+            "description": "始めるために、出会い系プロフィールを設定しましょう。",
             "step": "ステップ",
             "next": "次へ",
             "back": "戻る",
+            "finish": "完了して保存",
             "step1": {
-                "title": "トロピカルファミリーへようこそ",
-                "description": "特別なつながりへの旅が今始まります。いくつかの情報を確認しましょう。",
-                "nameLabel": "表示名",
-                "ageLabel": "年齢",
-                "genderLabel": "性別",
-                "male": "男性",
-                "female": "女性",
-                "everyone": "全員",
-                "matchGenderLabel": "プロフィールを表示"
+                "photo_title": "最高の写真を選択",
+                "photo_desc": "最大5枚の写真を追加します。最初の写真がメインになります。",
+                "add_photo": "写真を追加"
+            },
+            "step2": {
+                "bio_title": "短い自己紹介を書く",
+                "bio_desc": "あなた自身について少し教えてください。あなたのユニークな点は何ですか？",
+                "bio_placeholder": "バイーア文化の愛好家で、良い会話と美味しいアカラジェを探しています..."
+            },
+            "step3": {
+                "info_title": "基本情報",
+                "info_desc": "他の人があなたをよりよく知るのを手伝ってください。"
+            },
+            "step4": {
+                "interests_title": "興味を選択",
+                "interests_desc": "あなたが楽しむものをいくつか選んでください。"
+            },
+            "complete": {
+                "title": "準備完了！",
+                "desc": "プロフィールが完成しました。今すぐ完璧な相手を探し始めることができます。",
+                "start_browsing": "プロフィール閲覧を開始"
             }
         }
     },
