@@ -47,7 +47,7 @@ export default async function SellerDashboardPage({ params: { lang } }: { params
                         <span className="text-muted-foreground">R$</span>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">R$ 12,345.67</div>
+                        <div className="text-2xl font-bold">R$ 12.345,67</div>
                         <p className="text-xs text-muted-foreground">+12.5% {t.dashboard.kpis.last_month}</p>
                     </CardContent>
                 </Card>

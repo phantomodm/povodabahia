@@ -1,8 +1,9 @@
 
 "use client"
 
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts"
+import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, TooltipProps } from "recharts"
 import type { getDictionary } from "@/lib/get-dictionary";
+import { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 
 
 const data = [
@@ -24,6 +25,38 @@ type SalesChartProps = {
     dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }
 
+const CustomTooltip = ({ active, payload, label, dictionary }: TooltipProps<ValueType, NameType> & { dictionary: SalesChartProps['dictionary'] }) => {
+  if (active && payload && payload.length) {
+    const t = dictionary.seller_dashboard.sales_chart;
+    const value = payload[0].value as number;
+    return (
+      <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col space-y-1">
+            <span className="text-[0.70rem] uppercase text-muted-foreground">
+              {t.sales}
+            </span>
+            <span className="font-bold text-muted-foreground">
+              {label}
+            </span>
+          </div>
+          <div className="flex flex-col space-y-1">
+             <span className="text-[0.70rem] uppercase text-muted-foreground">
+              Total
+            </span>
+            <span className="font-bold">
+               {`R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+
 export function SalesChart({ dictionary }: SalesChartProps) {
   const t = dictionary.seller_dashboard.sales_chart;
   return (
@@ -42,17 +75,11 @@ export function SalesChart({ dictionary }: SalesChartProps) {
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `R$${value/1000}k`}
+                tickFormatter={(value) => `R$${Number(value) / 1000}k`}
             />
             <Tooltip
-                contentStyle={{ 
-                    backgroundColor: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))',
-                    borderRadius: 'var(--radius)',
-                }}
-                 labelStyle={{ color: 'hsl(var(--foreground))' }}
-                 itemStyle={{ color: 'hsl(var(--primary))' }}
-                 formatter={(value, name) => [`R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, t.sales]}
+                cursor={{ strokeDasharray: '3 3' }}
+                content={<CustomTooltip dictionary={dictionary} />}
             />
             <Line
                 type="monotone"
