@@ -202,7 +202,17 @@
             },
             "step3": {
                 "info_title": "Basic Information",
-                "info_desc": "Help others get to know you better."
+                "info_desc": "Help others get to know you better.",
+                "username_label": "Dating Username",
+                "username_placeholder": "Ex: axelover, happysalvadorian",
+                "age_label": "Your Age",
+                "gender_label": "Your Gender",
+                "gender_male": "Man",
+                "gender_female": "Woman",
+                "interested_in_label": "Show me profiles of:",
+                "interested_in_male": "Men",
+                "interested_in_female": "Women",
+                "interested_in_everyone": "Everyone"
             },
             "step4": {
                 "interests_title": "Select Your Interests",

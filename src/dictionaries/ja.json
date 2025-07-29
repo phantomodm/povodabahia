@@ -202,7 +202,17 @@
             },
             "step3": {
                 "info_title": "基本情報",
-                "info_desc": "他の人があなたをよりよく知るのを手伝ってください。"
+                "info_desc": "他の人があなたをよりよく知るのを手伝ってください。",
+                "username_label": "出会い系ユーザー名",
+                "username_placeholder": "例: アシェ好き、幸せなサルバドール人",
+                "age_label": "あなたの年齢",
+                "gender_label": "あなたの性別",
+                "gender_male": "男性",
+                "gender_female": "女性",
+                "interested_in_label": "表示するプロフィール:",
+                "interested_in_male": "男性",
+                "interested_in_female": "女性",
+                "interested_in_everyone": "全員"
             },
             "step4": {
                 "interests_title": "興味を選択",

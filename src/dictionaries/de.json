@@ -202,7 +202,17 @@
             },
             "step3": {
                 "info_title": "Grundlegende Informationen",
-                "info_desc": "Helfen Sie anderen, Sie besser kennenzulernen."
+                "info_desc": "Helfen Sie anderen, Sie besser kennenzulernen.",
+                "username_label": "Dating-Benutzername",
+                "username_placeholder": "Z.B. axeliebhaber, glücklicherbahianer",
+                "age_label": "Ihr Alter",
+                "gender_label": "Ihr Geschlecht",
+                "gender_male": "Mann",
+                "gender_female": "Frau",
+                "interested_in_label": "Zeige mir Profile von:",
+                "interested_in_male": "Männern",
+                "interested_in_female": "Frauen",
+                "interested_in_everyone": "Allen"
             },
             "step4": {
                 "interests_title": "Wählen Sie Ihre Interessen",

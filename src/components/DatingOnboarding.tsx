@@ -34,6 +34,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
         age: 18,
         gender: "female",
         interestedIn: "male",
+        datingUsername: "",
         interests: [] as string[],
     });
     
@@ -125,22 +126,26 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                             <p className="text-sm text-muted-foreground">{t.step3.info_desc}</p>
                         </div>
                         <div className="space-y-2">
-                           <Label htmlFor="age">Sua idade</Label>
+                           <Label htmlFor="datingUsername">{t.step3.username_label}</Label>
+                           <Input type="text" id="datingUsername" name="datingUsername" value={formData.datingUsername} onChange={handleInputChange} placeholder={t.step3.username_placeholder} />
+                        </div>
+                        <div className="space-y-2">
+                           <Label htmlFor="age">{t.step3.age_label}</Label>
                            <Input type="number" id="age" name="age" value={formData.age} onChange={handleInputChange} />
                         </div>
                         <div className="space-y-2">
-                            <Label>Seu Gênero</Label>
+                            <Label>{t.step3.gender_label}</Label>
                             <RadioGroup name="gender" value={formData.gender} onValueChange={(value) => handleInputChange({name: 'gender', value})}>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="male" /><Label htmlFor="male">Homem</Label></div>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="female" /><Label htmlFor="female">Mulher</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="male" /><Label htmlFor="male">{t.step3.gender_male}</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="female" /><Label htmlFor="female">{t.step3.gender_female}</Label></div>
                             </RadioGroup>
                         </div>
                         <div className="space-y-2">
-                             <Label>Mostrar perfis de:</Label>
+                             <Label>{t.step3.interested_in_label}</Label>
                             <RadioGroup name="interestedIn" value={formData.interestedIn} onValueChange={(value) => handleInputChange({name: 'interestedIn', value})}>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="int-male" /><Label htmlFor="int-male">Homens</Label></div>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="int-female" /><Label htmlFor="int-female">Mulheres</Label></div>
-                                <div className="flex items-center space-x-2"><RadioGroupItem value="everyone" id="int-everyone" /><Label htmlFor="int-everyone">Todos</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="male" id="int-male" /><Label htmlFor="int-male">{t.step3.interested_in_male}</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="female" id="int-female" /><Label htmlFor="int-female">{t.step3.interested_in_female}</Label></div>
+                                <div className="flex items-center space-x-2"><RadioGroupItem value="everyone" id="int-everyone" /><Label htmlFor="int-everyone">{t.step3.interested_in_everyone}</Label></div>
                             </RadioGroup>
                         </div>
                      </CardContent>

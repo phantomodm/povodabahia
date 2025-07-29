@@ -38,6 +38,7 @@ const UpdateProfileSchema = z.object({
   age: z.coerce.number().min(18, "Você deve ter pelo menos 18 anos.").optional(),
   gender: z.string().optional(),
   interestedIn: z.string().optional(),
+  datingUsername: z.string().min(3, "O nome de usuário de paquera deve ter pelo menos 3 caracteres.").optional(),
   datingBio: z.string().max(500, "Sua bio de paquera não pode exceder 500 caracteres.").optional(),
   interests: z.array(z.string()).optional(),
   photos: z.array(z.string().url()).optional(),
@@ -63,6 +64,7 @@ export async function updateUserProfile(formData: FormData) {
     age: formData.get('age') || undefined,
     gender: formData.get('gender') || undefined,
     interestedIn: formData.get('interestedIn') || undefined,
+    datingUsername: formData.get('datingUsername') || undefined,
     datingBio: formData.get('datingBio') || undefined,
     interests: interests.length > 0 ? interests : undefined,
     photos: photos.length > 0 ? photos : undefined

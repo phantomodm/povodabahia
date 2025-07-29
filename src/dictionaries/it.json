@@ -202,7 +202,17 @@
             },
             "step3": {
                 "info_title": "Informazioni di Base",
-                "info_desc": "Aiuta gli altri a conoscerti meglio."
+                "info_desc": "Aiuta gli altri a conoscerti meglio.",
+                "username_label": "Nome Utente per Incontri",
+                "username_placeholder": "Es: amanteaxe, bahianofelice",
+                "age_label": "La tua età",
+                "gender_label": "Il tuo Genere",
+                "gender_male": "Uomo",
+                "gender_female": "Donna",
+                "interested_in_label": "Mostrami profili di:",
+                "interested_in_male": "Uomini",
+                "interested_in_female": "Donne",
+                "interested_in_everyone": "Tutti"
             },
             "step4": {
                 "interests_title": "Seleziona i Tuoi Interessi",

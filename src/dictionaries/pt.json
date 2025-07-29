@@ -204,7 +204,17 @@
             },
             "step3": {
                 "info_title": "Informações Básicas",
-                "info_desc": "Ajude os outros a te conhecerem melhor."
+                "info_desc": "Ajude os outros a te conhecerem melhor.",
+                "username_label": "Nome de Usuário para Paquera",
+                "username_placeholder": "Ex: axezeiro, soteropolitano_feliz",
+                "age_label": "Sua idade",
+                "gender_label": "Seu Gênero",
+                "gender_male": "Homem",
+                "gender_female": "Mulher",
+                "interested_in_label": "Mostrar perfis de:",
+                "interested_in_male": "Homens",
+                "interested_in_female": "Mulheres",
+                "interested_in_everyone": "Todos"
             },
             "step4": {
                 "interests_title": "Selecione Seus Interesses",

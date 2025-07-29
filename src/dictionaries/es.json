@@ -197,12 +197,22 @@
             },
             "step2": {
                 "bio_title": "Escribe una breve biografía",
-                "bio_desc": "Cuéntanos un poco sobre ti. ¿Qué te hace único/a?",
+                "bio_desc": "¿Cuéntanos un poco sobre ti. ¿Qué te hace único/a?",
                 "bio_placeholder": "Amante de la cultura bahiana, en busca de buenas conversaciones y un buen acarajé..."
             },
             "step3": {
                 "info_title": "Información Básica",
-                "info_desc": "Ayuda a otros a conocerte mejor."
+                "info_desc": "Ayuda a otros a conocerte mejor.",
+                "username_label": "Nombre de Usuario para Citas",
+                "username_placeholder": "Ej: amantedelaxe, soteropolitanofeliz",
+                "age_label": "Tu edad",
+                "gender_label": "Tu Género",
+                "gender_male": "Hombre",
+                "gender_female": "Mujer",
+                "interested_in_label": "Mostrar perfiles de:",
+                "interested_in_male": "Hombres",
+                "interested_in_female": "Mujeres",
+                "interested_in_everyone": "Todos"
             },
             "step4": {
                 "interests_title": "Selecciona Tus Intereses",
