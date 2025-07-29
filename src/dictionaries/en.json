@@ -297,5 +297,12 @@
             "title": "Access Denied",
             "description": "You do not have permission to view this page. Please contact support if you believe this is an error."
         }
+    },
+    "profile_menu": {
+        "my_account": "My Account",
+        "edit_profile": "Edit Profile",
+        "my_orders": "My Orders",
+        "manage_subscription": "Manage Subscription",
+        "logout": "Log Out"
     }
 }

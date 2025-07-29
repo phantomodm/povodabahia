@@ -297,5 +297,12 @@
             "title": "Acceso Denegado",
             "description": "No tienes permiso para ver esta página. Por favor, contacta con el soporte si crees que esto es un error."
         }
+    },
+    "profile_menu": {
+        "my_account": "Mi Cuenta",
+        "edit_profile": "Editar Perfil",
+        "my_orders": "Mis Pedidos",
+        "manage_subscription": "Gestionar Suscripción",
+        "logout": "Cerrar Sesión"
     }
 }

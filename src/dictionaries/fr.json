@@ -297,5 +297,12 @@
             "title": "Accès refusé",
             "description": "Vous n'avez pas la permission de voir cette page. Veuillez contacter le support si vous pensez qu'il s'agit d'une erreur."
         }
+    },
+    "profile_menu": {
+        "my_account": "Mon Compte",
+        "edit_profile": "Modifier le Profil",
+        "my_orders": "Mes Commandes",
+        "manage_subscription": "Gérer l'Abonnement",
+        "logout": "Se Déconnecter"
     }
 }

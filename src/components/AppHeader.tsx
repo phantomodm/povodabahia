@@ -45,6 +45,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   
   const tNav = dictionary.nav;
   const tHeader = dictionary.header;
+  const tProfileMenu = dictionary.profile_menu;
+
 
   const menuItems = [
       { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
@@ -191,26 +193,28 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                      </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+                    <DropdownMenuLabel>{tProfileMenu.my_account}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href={`/${lang}/profile`}>
+                            <User className="mr-2 h-4 w-4" />
+                            {tProfileMenu.edit_profile}
+                        </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                         <Link href={`/${lang}/profile/orders`}>
                             <ShoppingBag className="mr-2 h-4 w-4" />
-                            Meus Pedidos
+                            {tProfileMenu.my_orders}
                         </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <User className="mr-2 h-4 w-4" />
-                        Perfil
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleManageSubscription}>
                         <CreditCard className="mr-2 h-4 w-4" />
-                        Gerenciar Assinatura
+                        {tProfileMenu.manage_subscription}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={signOut}>
                         <LogOut className="mr-2 h-4 w-4" />
-                        Sair
+                        {tProfileMenu.logout}
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

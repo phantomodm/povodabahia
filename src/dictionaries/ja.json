@@ -297,5 +297,12 @@
             "title": "アクセスが拒否されました",
             "description": "このページを表示する権限がありません。これがエラーであると思われる場合は、サポートにお問い合わせください。"
         }
+    },
+    "profile_menu": {
+        "my_account": "マイアカウント",
+        "edit_profile": "プロフィールを編集",
+        "my_orders": "注文履歴",
+        "manage_subscription": "購読を管理",
+        "logout": "ログアウト"
     }
 }

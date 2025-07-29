@@ -299,5 +299,12 @@
             "title": "Acesso Negado",
             "description": "Você não tem permissão para visualizar esta página. Entre em contato com o suporte se acreditar que isso é um erro."
         }
+    },
+    "profile_menu": {
+        "my_account": "Minha Conta",
+        "edit_profile": "Editar Perfil",
+        "my_orders": "Meus Pedidos",
+        "manage_subscription": "Gerenciar Assinatura",
+        "logout": "Sair"
     }
 }

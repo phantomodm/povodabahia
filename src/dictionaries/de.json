@@ -297,5 +297,12 @@
             "title": "Zugriff verweigert",
             "description": "Sie haben keine Berechtigung, diese Seite anzuzeigen. Bitte wenden Sie sich an den Support, wenn Sie glauben, dass dies ein Fehler ist."
         }
+    },
+    "profile_menu": {
+        "my_account": "Mein Konto",
+        "edit_profile": "Profil bearbeiten",
+        "my_orders": "Meine Bestellungen",
+        "manage_subscription": "Abonnement verwalten",
+        "logout": "Abmelden"
     }
 }

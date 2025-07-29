@@ -297,5 +297,12 @@
             "title": "Accesso negato",
             "description": "Non hai il permesso di visualizzare questa pagina. Contatta il supporto se ritieni che si tratti di un errore."
         }
+    },
+    "profile_menu": {
+        "my_account": "Il Mio Account",
+        "edit_profile": "Modifica Profilo",
+        "my_orders": "I Miei Ordini",
+        "manage_subscription": "Gestisci Abbonamento",
+        "logout": "Esci"
     }
 }
