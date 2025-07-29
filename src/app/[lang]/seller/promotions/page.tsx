@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Megaphone, PlusCircle, Check, ChevronsUpDown } from "lucide-react";
+import { Megaphone, PlusCircle } from "lucide-react";
 import { createPromotion } from "@/app/actions/promotions";
 import {
   Dialog,
@@ -25,22 +25,13 @@ import { useEffect, useState } from 'react';
 import type { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { cn } from "@/lib/utils";
-
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
-const INTEREST_OPTIONS = PRODUCT_CATEGORIES.map(cat => ({ value: cat.toLowerCase(), label: cat }));
 
 
 function CreatePromotionDialog({ products, dictionary }: { products: any[], dictionary: any }) {
-    const [open, setOpen] = useState(false);
-    const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-    
     const t = dictionary.seller_promotions;
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog>
             <DialogTrigger asChild>
                 <Button>
                     <PlusCircle className="mr-2 h-5 w-5"/>
@@ -67,79 +58,6 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="targetingCategory">{t.dialog.placement_category_label}</Label>
-                            <Select name="targetingCategory">
-                                <SelectTrigger>
-                                    <SelectValue placeholder={t.dialog.placement_category_placeholder} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">{t.dialog.placement_category_all}</SelectItem>
-                                    {PRODUCT_CATEGORIES.map((category) => (
-                                        <SelectItem key={category} value={category}>{category}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Interest Targeting */}
-                        <div className="space-y-2">
-                            <Label>{t.dialog.interest_targeting_label}</Label>
-                            <input type="hidden" name="targetingInterests" value={selectedInterests.join(',')} />
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        className="w-full justify-between"
-                                    >
-                                        <span className="truncate">
-                                            {selectedInterests.length > 0 ? `${selectedInterests.length} ${t.dialog.interests_selected}` : t.dialog.interest_placeholder}
-                                        </span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-full p-0">
-                                    <Command>
-                                        <CommandInput placeholder={t.dialog.interest_search_placeholder} />
-                                        <CommandList>
-                                            <CommandEmpty>{t.dialog.interest_none_found}</CommandEmpty>
-                                            <CommandGroup>
-                                                {INTEREST_OPTIONS.map((option) => (
-                                                    <CommandItem
-                                                        key={option.value}
-                                                        value={option.value}
-                                                        onSelect={(currentValue) => {
-                                                            setSelectedInterests(prev => 
-                                                                prev.includes(currentValue)
-                                                                    ? prev.filter(item => item !== currentValue)
-                                                                    : [...prev, currentValue]
-                                                            );
-                                                        }}
-                                                    >
-                                                        <Check
-                                                            className={cn(
-                                                                "mr-2 h-4 w-4",
-                                                                selectedInterests.includes(option.value) ? "opacity-100" : "opacity-0"
-                                                            )}
-                                                        />
-                                                        {option.label}
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandGroup>
-                                        </CommandList>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                            <div className="flex flex-wrap gap-1 pt-1">
-                                {selectedInterests.map(interest => (
-                                    <Badge key={interest} variant="secondary">
-                                        {INTEREST_OPTIONS.find(o => o.value === interest)?.label || interest}
-                                    </Badge>
-                                ))}
-                            </div>
-                        </div>
-
                         <div className="space-y-2">
                             <Label htmlFor="dailyBudget">{t.dialog.daily_budget_label}</Label>
                             <Input id="dailyBudget" name="dailyBudget" type="number" step="1" min="5" placeholder="Ex: 20.00" required />

@@ -60,7 +60,7 @@
     },
     "food": {
         "title": "Delivery",
-        "description": "Lo mejor de la cocina local, entregado en tu puerta.",
+        "description": "Encuentra los mejores profesionales cerca de ti.",
         "searchPlaceholder": "Buscar restaurantes o platos...",
         "filters": {
             "sort": "Ordenar por",
@@ -282,17 +282,9 @@
         },
         "dialog": {
             "title": "Nueva Promoción Destacada",
-            "description": "Selecciona un producto, define el presupuesto, la duración y la segmentación de la campaña.",
+            "description": "Selecciona un producto, define el presupuesto y la duración de la campaña.",
             "product_label": "Producto",
             "product_placeholder": "Selecciona un producto para promocionar",
-            "placement_category_label": "Categoría de Ubicación (Opcional)",
-            "placement_category_placeholder": "Todas las Categorías",
-            "placement_category_all": "Todas las Categorías",
-            "interest_targeting_label": "Segmentación por Intereses (Opcional)",
-            "interest_placeholder": "Selecciona intereses...",
-            "interests_selected": "intereses seleccionados",
-            "interest_search_placeholder": "Buscar interés...",
-            "interest_none_found": "No se encontró ningún interés.",
             "daily_budget_label": "Presupuesto Diario (R$)",
             "start_date_label": "Fecha de Inicio",
             "end_date_label": "Fecha de Finalización",
