@@ -23,6 +23,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState, useTransition, useMemo } from "react";
@@ -105,6 +119,71 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
     )
 }
 
+function MarketplaceSearch({ products, lang, dictionary }: { products: any[], lang: Locale, dictionary: any }) {
+    const router = useRouter();
+    const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState("");
+    
+    const t = dictionary.market;
+
+    const filteredProducts = useMemo(() => {
+        if (!search) return [];
+        return products.filter(p =>
+            p.name.toLowerCase().includes(search.toLowerCase()) ||
+            p.description.toLowerCase().includes(search.toLowerCase())
+        ).slice(0, 10); // Limit to 10 suggestions
+    }, [products, search]);
+
+    const handleSelect = (productId: string) => {
+        router.push(`/${lang}/market/${productId}`);
+        setOpen(false);
+    };
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t.searchPlaceholder}
+                        className="pl-10 h-12 text-base"
+                    />
+                </div>
+            </PopoverTrigger>
+            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+                <Command>
+                    <CommandInput placeholder={t.searchPlaceholder} value={search} onValueChange={setSearch} />
+                    <CommandList>
+                        <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
+                        <CommandGroup>
+                            {filteredProducts.map((product) => (
+                                <CommandItem
+                                    key={product.id}
+                                    value={product.name}
+                                    onSelect={() => handleSelect(product.id)}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <Image
+                                            src={product.imageUrl || "https://placehold.co/100x100"}
+                                            alt={product.name}
+                                            width={32}
+                                            height={32}
+                                            className="w-8 h-8 object-cover rounded-sm"
+                                        />
+                                        <span>{product.name}</span>
+                                    </div>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
+    );
+}
+
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
@@ -114,7 +193,6 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     const [promotions, setPromotions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
-    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         const fetchData = async () => {
@@ -133,22 +211,9 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     }, [lang]);
 
     const filteredProducts = useMemo(() => {
-        let result = products;
-
-        if (activeCategory) {
-            result = result.filter(p => p.category === activeCategory);
-        }
-
-        if (searchTerm) {
-            result = result.filter(p => 
-                p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                p.description.toLowerCase().includes(searchTerm.toLowerCase())
-            );
-        }
-
-        return result;
-    }, [products, activeCategory, searchTerm]);
-
+        if (!activeCategory) return products;
+        return products.filter(p => p.category === activeCategory);
+    }, [products, activeCategory]);
 
     const promotedProductIds = new Set(promotions.map(p => p.productId));
   
@@ -159,12 +224,8 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 return promotion ? { ...p, promotion: promotion } : p;
             })
             .filter((p: any) => p.promotion)
-            .filter((p: any) => {
-                const categoryMatch = !activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory;
-                const searchMatch = !searchTerm || p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.description.toLowerCase().includes(searchTerm.toLowerCase());
-                return categoryMatch && searchMatch;
-            });
-    }, [products, promotions, activeCategory, searchTerm]);
+            .filter((p: any) => !activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory);
+    }, [products, promotions, activeCategory]);
 
 
     const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
@@ -204,16 +265,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 <CreateProductDialog dictionary={dictionary} />
             </div>
 
-
-            <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input 
-                placeholder={t.searchPlaceholder} 
-                className="pl-10 h-12 text-base"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-             />
-            </div>
+            <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
 
             <div className="flex gap-2 overflow-x-auto pb-2">
                 <Button variant={activeCategory === null ? 'default' : 'outline'} onClick={() => setActiveCategory(null)}>Todos</Button>
@@ -300,12 +352,14 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
                     <Inbox className="w-16 h-16" />
                     <p className="font-bold text-xl">Nenhum produto encontrado</p>
-                    <p>Tente ajustar seus filtros ou termo de busca.</p>
+                    <p>Tente ajustar seus filtros.</p>
                 </div>
             )}
         </div>
         </MainLayout>
     );
 }
+
+    
 
     
