@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check } from "lucide-react";
+import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -12,14 +12,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useEffect, useState, useMemo } from "react";
 import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
 import { useCart, CartItem } from "@/hooks/use-cart.tsx";
 import { useToast } from "@/hooks/use-toast";
+import { Textarea } from "./ui/textarea";
+import { createReview } from "@/app/actions/reviews";
 
 type ProductOption = {
   name: string;
@@ -31,6 +33,89 @@ type Variant = {
   inventory: number;
   sku: string;
   options: Record<string, string>;
+}
+
+type Review = {
+  id: string;
+  authorName: string;
+  authorAvatar: string;
+  rating: number;
+  comment: string;
+  createdAt: any; // Firestore timestamp
+}
+
+
+const StarRating = ({ rating, size = "md" }: { rating: number, size?: "sm" | "md" | "lg" }) => {
+    const starClasses = {
+        sm: "w-4 h-4",
+        md: "w-5 h-5",
+        lg: "w-6 h-6",
+    }
+    return (
+        <div className="flex items-center gap-0.5">
+            {[...Array(5)].map((_, i) => (
+                <Star
+                    key={i}
+                    className={cn(
+                        starClasses[size],
+                        i < Math.round(rating) ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground'
+                    )}
+                />
+            ))}
+        </div>
+    );
+};
+
+const ReviewForm = ({ productId }: { productId: string }) => {
+    const { user } = useAuth();
+    const [rating, setRating] = useState(0);
+    const { toast } = useToast();
+
+    if (!user) {
+        return <p className="text-sm text-muted-foreground">Você precisa estar logado para deixar uma avaliação.</p>
+    }
+
+    const handleFormSubmit = async (formData: FormData) => {
+        if (rating === 0) {
+            toast({ title: "Por favor, selecione uma nota.", variant: "destructive" });
+            return;
+        }
+        formData.append('rating', rating.toString());
+        const result = await createReview(formData);
+        if (result.error) {
+            toast({ title: "Erro ao avaliar", description: result.error, variant: "destructive" });
+        } else {
+            toast({ title: "Avaliação enviada!", description: "Obrigado pelo seu feedback." });
+        }
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Deixe sua Avaliação</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <form action={handleFormSubmit} className="space-y-4">
+                    <input type="hidden" name="productId" value={productId} />
+                    <div className="flex items-center gap-2">
+                        <p className="font-semibold">Sua nota:</p>
+                        <div className="flex">
+                            {[...Array(5)].map((_, i) => (
+                                <button key={i} type="button" onClick={() => setRating(i + 1)}>
+                                    <Star className={cn("w-6 h-6", i < rating ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground')}/>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <Textarea name="comment" placeholder="Escreva seu comentário aqui..." rows={4} />
+                    <Button type="submit" className="bg-accent hover:bg-accent/90">
+                        <Send className="mr-2 h-4 w-4" />
+                        Enviar Avaliação
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+    )
 }
 
 const renderOptionSelector = (
@@ -89,6 +174,7 @@ const renderOptionSelector = (
 
 export function ProductDetailClient({ lang, productId, dictionary }: { lang: Locale, productId: string, dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
   const [product, setProduct] = useState<any>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
@@ -98,12 +184,13 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
   
   useEffect(() => {
     if (productId) {
-      const fetchProduct = async () => {
+      const fetchProductAndReviews = async () => {
         setLoading(true);
         const docRef = doc(db, "products", productId);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const productData = { id: docSnap.id, ...docSnap.data() };
+        const productSnap = await getDoc(docRef);
+
+        if (productSnap.exists()) {
+          const productData = { id: productSnap.id, ...productSnap.data() };
           setProduct(productData);
           
           if (productData.options) {
@@ -116,18 +203,25 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
           
           if (user) {
               trackUserActivity(user.uid, "VIEW_PRODUCT", { 
-                  productId: docSnap.id,
+                  productId: productSnap.id,
                   productName: productData.name,
                   productCategory: productData.category
               });
           }
+          
+          // Fetch reviews
+          const reviewsQuery = query(collection(db, "products", productId, "reviews"), orderBy("createdAt", "desc"), limit(10));
+          const reviewsSnap = await getDocs(reviewsQuery);
+          const fetchedReviews = reviewsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Review));
+          setReviews(fetchedReviews);
+
 
         } else {
           console.log("No such document!");
         }
         setLoading(false);
       };
-      fetchProduct();
+      fetchProductAndReviews();
     }
   }, [productId, user]);
 
@@ -225,8 +319,8 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                 <h1 className="text-2xl font-bold font-body">{product.name}</h1>
                 <div className="flex items-center text-muted-foreground text-sm gap-2 mt-1">
                     <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 text-yellow-500" />
-                        <span>4.8 (42 {t.reviews})</span>
+                       <StarRating rating={product.averageRating} size="sm" />
+                       <span className="ml-1">({product.ratingCount || 0} {t.reviews})</span>
                     </div>
                 </div>
                  <p className="text-3xl font-bold text-primary mt-2">R$ {Number(selectedVariant?.price || product.price).toFixed(2)}</p>
@@ -236,6 +330,22 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
               renderOptionSelector(option, selectedOptions, handleOptionSelect)
             )}
 
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 border rounded-md p-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.max(1, q-1))}><MinusCircle className="h-5 w-5"/></Button>
+                  <span className="font-bold text-lg w-8 text-center">{quantity}</span>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => q+1)}><PlusCircle className="h-5 w-5"/></Button>
+              </div>
+              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant} onClick={handleAddToCart}>
+                <ShoppingCart className="mr-2 h-6 w-6" />
+                {selectedVariant ? t.addToCart : "Selecione uma opção"}
+              </Button>
+            </div>
+
+            <div>
+                <h2 className="font-bold text-lg mb-2">{t.descriptionTitle}</h2>
+                <p className="text-muted-foreground whitespace-pre-line">{product.description}</p>
+            </div>
 
             <Card>
                 <CardContent className="p-4 flex items-center gap-3">
@@ -253,23 +363,34 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                     <Button variant="outline" className="ml-auto">{t.viewShop}</Button>
                 </CardContent>
             </Card>
-            
-            <div>
-                <h2 className="font-bold text-lg mb-2">{t.descriptionTitle}</h2>
-                <p className="text-muted-foreground whitespace-pre-line">{product.description}</p>
+
+            <div className="space-y-4">
+                <h2 className="font-bold text-lg">Avaliações ({product.ratingCount || 0})</h2>
+                {reviews.length > 0 ? (
+                    reviews.map(review => (
+                        <Card key={review.id}>
+                            <CardContent className="p-4">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={review.authorAvatar} />
+                                        <AvatarFallback>{review.authorName.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <p className="font-semibold">{review.authorName}</p>
+                                    <div className="ml-auto">
+                                        <StarRating rating={review.rating} size="sm" />
+                                    </div>
+                                </div>
+                                <p className="text-muted-foreground text-sm">{review.comment}</p>
+                            </CardContent>
+                        </Card>
+                    ))
+                ) : (
+                    <p className="text-sm text-muted-foreground">Este produto ainda não tem avaliações.</p>
+                )}
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 border rounded-md p-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.max(1, q-1))}><MinusCircle className="h-5 w-5"/></Button>
-                  <span className="font-bold text-lg w-8 text-center">{quantity}</span>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => q+1)}><PlusCircle className="h-5 w-5"/></Button>
-              </div>
-              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant} onClick={handleAddToCart}>
-                <ShoppingCart className="mr-2 h-6 w-6" />
-                {selectedVariant ? t.addToCart : "Selecione uma opção"}
-              </Button>
-            </div>
+            <ReviewForm productId={productId} />
+
         </div>
       </div>
       <div className="pb-20"></div>

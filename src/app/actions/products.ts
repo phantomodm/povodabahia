@@ -63,8 +63,10 @@ export async function createProduct(formData: FormData) {
       onSale: false,
       salePrice: null,
       saleDateStart: null,
-
-saleDateEnd: null,
+      saleDateEnd: null,
+      // Add rating fields
+      ratingCount: 0,
+      averageRating: 0,
     });
     revalidatePath("/[lang]/market");
     revalidatePath("/[lang]/seller/products");

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -53,7 +53,7 @@ function DeleteButton({ id }: { id: string }) {
       disabled={isPending}
       className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 rounded-full h-7 w-7"
     >
-      <Trash2 className="w-4 h-4 text-white" />
+      {isPending ? <LoaderCircle className="w-4 h-4 text-white animate-spin" /> : <Trash2 className="w-4 h-4 text-white" />}
     </Button>
   );
 }
@@ -228,8 +228,14 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                             <p className="font-bold text-base leading-tight truncate">{product.name}</p>
                                             <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
                                         </CardContent>
-                                        <CardFooter className="p-3 pt-0">
+                                        <CardFooter className="p-3 pt-0 flex-col items-start">
                                             <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
+                                            {product.ratingCount > 0 && (
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                                                    <Star className="w-3 h-3 text-yellow-500" />
+                                                    <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
+                                                </div>
+                                            )}
                                         </CardFooter>
                                     </Card>
                                 </Link>
@@ -262,8 +268,14 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                         <p className="font-bold text-base leading-tight">{product.name}</p>
                         <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
                         </CardContent>
-                        <CardFooter className="p-3 pt-0">
-                            <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
+                        <CardFooter className="p-3 pt-0 flex-col items-start">
+                             <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
+                             {product.ratingCount > 0 && (
+                                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                                    <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                                    <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
+                                </div>
+                            )}
                         </CardFooter>
                     </Card>
                     </Link>
