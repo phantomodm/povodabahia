@@ -5,12 +5,15 @@ import { db } from "@/lib/firebase-admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
+import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
+import { getUserProfile } from "./users";
 
 const PromotionSchema = z.object({
   productId: z.string().min(1, "Por favor, selecione um produto."),
   dailyBudget: z.coerce.number().positive("O orçamento diário deve ser positivo."),
   startDate: z.coerce.date({ required_error: "A data de início é obrigatória." }),
   endDate: z.coerce.date({ required_error: "A data de término é obrigatória." }),
+  targetingCategory: z.string().optional(),
 }).refine(data => data.endDate > data.startDate, {
   message: "A data de término deve ser posterior à data de início.",
   path: ["endDate"],
@@ -22,6 +25,7 @@ export async function createPromotion(formData: FormData) {
     dailyBudget: formData.get("dailyBudget"),
     startDate: new Date(formData.get("startDate") as string),
     endDate: new Date(formData.get("endDate") as string),
+    targetingCategory: formData.get("targetingCategory") || undefined,
   }
 
   const parsed = PromotionSchema.safeParse(data);
@@ -33,11 +37,9 @@ export async function createPromotion(formData: FormData) {
   try {
     const docRef = await db.collection("promotions").add({
       ...parsed.data,
-      // In a real app, author info would come from the logged-in user
       sellerId: "Artesanato da Ilha", 
       status: "active",
       createdAt: new Date(),
-      // Add analytics fields
       impressions: 0,
       clicks: 0,
     });
@@ -53,12 +55,40 @@ export async function createPromotion(formData: FormData) {
 }
 
 export async function getPromotions() {
+    const user = await getAuthenticatedUser();
+    const userProfile = user ? await getUserProfile(user.uid) : null;
+    const userInterests = userProfile?.interests || [];
+
     try {
-        const promotionsSnapshot = await db.collection("promotions")
-            .where("status", "==", "active")
-            // Add a filter for date eventually
-            .orderBy("createdAt", "desc")
-            .get();
+        let promotionsSnapshot;
+        
+        // 1. Try to get targeted promotions first
+        if (userInterests.length > 0) {
+            promotionsSnapshot = await db.collection("promotions")
+                .where("status", "==", "active")
+                .where("targetingCategory", "in", userInterests)
+                // Add date filtering in a real app
+                .orderBy("createdAt", "desc")
+                .get();
+        }
+
+        // 2. If no targeted promotions found, get generic promotions
+        if (!promotionsSnapshot || promotionsSnapshot.empty) {
+             promotionsSnapshot = await db.collection("promotions")
+                .where("status", "==", "active")
+                .where("targetingCategory", "==", null) // Get promotions without specific targeting
+                .orderBy("createdAt", "desc")
+                .get();
+        }
+
+        // 3. Fallback to any active promotion if still nothing
+         if (promotionsSnapshot.empty) {
+             promotionsSnapshot = await db.collection("promotions")
+                .where("status", "==", "active")
+                .orderBy("createdAt", "desc")
+                .limit(5) // Limit to avoid showing too many
+                .get();
+        }
             
         if (promotionsSnapshot.empty) {
             return [];
@@ -72,7 +102,6 @@ export async function getPromotions() {
             
             const productData = productDoc.exists ? productDoc.data() : null;
 
-            // Track an impression for each promotion fetched
             const promoRef = db.collection("promotions").doc(promoDoc.id);
             promotionUpdates.push(promoRef.update({ impressions: FieldValue.increment(1) }));
             

@@ -26,6 +26,7 @@ import type { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
 
+const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
 function CreatePromotionDialog({ products, dictionary }: { products: any[], dictionary: any }) {
     const t = dictionary.seller_promotions;
@@ -71,6 +72,20 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                                 <Label htmlFor="endDate">{t.dialog.end_date_label}</Label>
                                 <Input id="endDate" name="endDate" type="date" required />
                             </div>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="targetingCategory">Categoria de Interesse (Opcional)</Label>
+                            <Select name="targetingCategory">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Segmentar para um interesse específico" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="null">Nenhuma (Geral)</SelectItem>
+                                    {PRODUCT_CATEGORIES.map((category) => (
+                                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
                     <DialogFooter>
@@ -159,7 +174,8 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                                 <TableHead>{t.table_headers.product}</TableHead>
                                 <TableHead>{t.table_headers.status}</TableHead>
                                 <TableHead>{t.table_headers.period}</TableHead>
-                                <TableHead className="text-right">{t.table_headers.budget}</TableHead>
+                                <TableHead>{t.table_headers.budget}</TableHead>
+                                <TableHead>Público</TableHead>
                                 <TableHead className="text-right">{t.table_headers.impressions}</TableHead>
                                 <TableHead className="text-right">{t.table_headers.clicks}</TableHead>
                                 <TableHead className="text-right">{t.table_headers.ctr}</TableHead>
@@ -174,13 +190,18 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                                         {format(promo.startDate.toDate(), 'dd/MM/yyyy')} - {format(promo.endDate.toDate(), 'dd/MM/yyyy')}
                                     </TableCell>
                                     <TableCell className="text-right">R$ {promo.dailyBudget.toFixed(2)}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={promo.targetingCategory ? "default" : "secondary"}>
+                                            {promo.targetingCategory || "Geral"}
+                                        </Badge>
+                                    </TableCell>
                                     <TableCell className="text-right">{promo.impressions}</TableCell>
                                     <TableCell className="text-right">{promo.clicks}</TableCell>
                                     <TableCell className="text-right">{promo.ctr}</TableCell>
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
+                                    <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
                                         {t.no_promotions}
                                     </TableCell>
                                 </TableRow>
