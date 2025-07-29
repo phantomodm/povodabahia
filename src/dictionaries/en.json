@@ -56,7 +56,8 @@
         "food": "Delivery",
         "market": "Bahian Showcase",
         "services": "Services Directory",
-        "dating": "Tropical Encounter"
+        "dating": "Tropical Encounter",
+        "profile": "My Profile"
     },
     "food": {
         "title": "Delivery",

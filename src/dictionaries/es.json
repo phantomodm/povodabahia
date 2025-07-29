@@ -56,7 +56,8 @@
         "food": "Delivery",
         "market": "Vitrina Baiana",
         "services": "Directorio de Servicios",
-        "dating": "Encuentro Tropical"
+        "dating": "Encuentro Tropical",
+        "profile": "Mi Perfil"
     },
     "food": {
         "title": "Delivery",

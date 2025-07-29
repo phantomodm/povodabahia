@@ -56,7 +56,8 @@
         "food": "Lieferung",
         "market": "Vitrine Baiana",
         "services": "Dienstleistungsverzeichnis",
-        "dating": "Tropisches Treffen"
+        "dating": "Tropisches Treffen",
+        "profile": "Mein Profil"
     },
     "food": {
         "title": "Lieferung",

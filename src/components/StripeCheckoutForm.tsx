@@ -1,7 +1,7 @@
 
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useState, useTransition } from 'react';
 import {
   PaymentElement,
   useStripe,
@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Separator } from './ui/separator';
 import { ShoppingBag, MapPin, Trash2 } from 'lucide-react';
 import Image from 'next/image';
+import { createOrder } from '@/app/actions/orders';
 
 type StripeCheckoutFormProps = {
   cart?: Cart;
@@ -27,7 +28,7 @@ type StripeCheckoutFormProps = {
 export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, totalAmount = 0 }: StripeCheckoutFormProps) {
   const stripe = useStripe();
   const elements = useElements();
-  const { removeItem, clearCart } = useCart();
+  const { cart: cartData, removeItem, clearCart } = useCart();
 
   const [message, setMessage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -44,7 +45,7 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
 
     setIsProcessing(true);
 
-    const { error } = await stripe.confirmPayment({
+    const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
         return_url: `${window.location.origin}/`,
@@ -54,12 +55,16 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
 
     if (error) {
       setMessage(error.message || "An unexpected error occurred.");
-    } else {
+    } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         setMessage('Payment succeeded! 🎉');
-        setPaymentSucceeded(true);
-        if (!isSubscription) {
+        
+        if (!isSubscription && cartData.items.length > 0) {
+            // Save the order to the database
+            await createOrder(cartData.items, paymentIntent.id, finalTotal);
             clearCart();
         }
+        
+        setPaymentSucceeded(true);
     }
 
     setIsProcessing(false);

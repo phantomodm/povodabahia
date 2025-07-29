@@ -56,7 +56,8 @@
         "food": "Livraison",
         "market": "Vitrine Bahianaise",
         "services": "Annuaire des services",
-        "dating": "Rencontre Tropicale"
+        "dating": "Rencontre Tropicale",
+        "profile": "Mon Profil"
     },
     "food": {
         "title": "Livraison",

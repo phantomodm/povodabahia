@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -86,6 +86,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.market;
       case 'services':
         return tHeader.services;
+       case 'profile':
+        return tHeader.profile;
       case 'login':
         return "Login";
       case 'checkout':
@@ -191,6 +193,12 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href={`/${lang}/profile/orders`}>
+                            <ShoppingBag className="mr-2 h-4 w-4" />
+                            Meus Pedidos
+                        </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem>
                         <User className="mr-2 h-4 w-4" />
                         Perfil
