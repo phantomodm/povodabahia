@@ -42,7 +42,8 @@
         "profile": "Perfil",
         "marketplace": "Mercado",
         "dating": "Citas",
-        "likes": "Me Gusta"
+        "likes": "Me Gusta",
+        "tourism": "Turismo"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -57,7 +58,8 @@
         "market": "Vitrina Baiana",
         "services": "Directorio de Servicios",
         "dating": "Encuentro Tropical",
-        "profile": "Mi Perfil"
+        "profile": "Mi Perfil",
+        "tourism": "Turismo"
     },
     "food": {
         "title": "Delivery",
@@ -329,5 +331,32 @@
         "my_orders": "Mis Pedidos",
         "manage_subscription": "Gestionar Suscripción",
         "logout": "Cerrar Sesión"
+    },
+    "tourism": {
+        "title": "Explora Salvador",
+        "description": "Descubre los tesoros históricos y culturales de Bahía.",
+        "history": "Historia",
+        "locations": {
+            "pelourinho": {
+                "title": "Pelourinho",
+                "description": "El corazón histórico de Salvador, conocido por su colorida arquitectura colonial, calles empedradas y vibrante cultura.",
+                "history": "Pelourinho fue el centro de la ciudad durante el período colonial y un lugar de comercio de esclavos. Hoy en día, es Patrimonio de la Humanidad por la UNESCO, lleno de música, arte e historia."
+            },
+            "elevador_lacerda": {
+                "title": "Elevador Lacerda",
+                "description": "Un icónico ascensor Art Déco que conecta la Ciudad Baja (Cidade Baixa) con la Ciudad Alta (Cidade Alta), ofreciendo vistas panorámicas de la Bahía de Todos los Santos.",
+                "history": "Inaugurado en 1873, el Elevador Lacerda fue el primer ascensor urbano del mundo. Fue construido para facilitar el transporte de mercancías y personas entre el puerto y el centro de la ciudad."
+            },
+            "farol_da_barra": {
+                "title": "Farol da Barra",
+                "description": "Un faro histórico situado en el Fuerte de Santo Antônio da Barra, que marca uno de los atardeceres más famosos de la ciudad.",
+                "history": "El fuerte original fue construido en 1534, y el faro se añadió en el siglo XVII, convirtiéndolo en uno de los más antiguos de América. También alberga el Museo Náutico de Bahía."
+            },
+            "mercado_modelo": {
+                "title": "Mercado Modelo",
+                "description": "Un bullicioso mercado de artesanías frente a la Bahía de Todos los Santos, que ofrece una amplia variedad de arte local, recuerdos y comida.",
+                "history": "Construido en 1912, el mercado fue originalmente el principal centro de abastecimiento de la ciudad. Después de varios incendios, fue reconstruido y reutilizado como un centro de la cultura y la artesanía bahiana."
+            }
+        }
     }
 }

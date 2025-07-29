@@ -42,7 +42,8 @@
         "profile": "Profil",
         "marketplace": "Marktplatz",
         "dating": "Dating",
-        "likes": "Likes"
+        "likes": "Likes",
+        "tourism": "Tourismus"
     },
     "header": {
         "title": "Leute von Bahia",
@@ -57,7 +58,8 @@
         "market": "Vitrine Baiana",
         "services": "Dienstleistungsverzeichnis",
         "dating": "Tropisches Treffen",
-        "profile": "Mein Profil"
+        "profile": "Mein Profil",
+        "tourism": "Tourismus"
     },
     "food": {
         "title": "Lieferung",
@@ -329,5 +331,32 @@
         "my_orders": "Meine Bestellungen",
         "manage_subscription": "Abonnement verwalten",
         "logout": "Abmelden"
+    },
+    "tourism": {
+        "title": "Erkunden Sie Salvador",
+        "description": "Entdecken Sie die historischen und kulturellen Schätze von Bahia.",
+        "history": "Geschichte",
+        "locations": {
+            "pelourinho": {
+                "title": "Pelourinho",
+                "description": "Das historische Herz von Salvador, bekannt für seine bunte Kolonialarchitektur, Kopfsteinpflasterstraßen und lebendige Kultur.",
+                "history": "Pelourinho war das Zentrum der Stadt während der Kolonialzeit und ein Ort des Sklavenhandels. Heute ist es ein UNESCO-Weltkulturerbe, voller Musik, Kunst und Geschichte."
+            },
+            "elevador_lacerda": {
+                "title": "Elevador Lacerda",
+                "description": "Ein ikonischer Art-Déco-Aufzug, der die Unterstadt (Cidade Baixa) mit der Oberstadt (Cidade Alta) verbindet und einen Panoramablick auf die Allerheiligenbucht bietet.",
+                "history": "Der 1873 eingeweihte Elevador Lacerda war der erste städtische Aufzug der Welt. Er wurde gebaut, um den Transport von Gütern und Personen zwischen dem Hafen und dem Stadtzentrum zu erleichtern."
+            },
+            "farol_da_barra": {
+                "title": "Farol da Barra",
+                "description": "Ein historischer Leuchtturm in der Festung Santo Antônio da Barra, der einen der berühmtesten Sonnenuntergänge der Stadt markiert.",
+                "history": "Die ursprüngliche Festung wurde 1534 erbaut, und der Leuchtturm wurde im 17. Jahrhundert hinzugefügt, was ihn zu einem der ältesten Leuchttürme Amerikas macht. Er beherbergt auch das Nautische Museum von Bahia."
+            },
+            "mercado_modelo": {
+                "title": "Mercado Modelo",
+                "description": "Ein belebter Kunsthandwerksmarkt gegenüber der Allerheiligenbucht, der eine große Vielfalt an lokalen Kunstwerken, Souvenirs und Lebensmitteln anbietet.",
+                "history": "Der 1912 erbaute Markt war ursprünglich das wichtigste Versorgungszentrum der Stadt. Nach mehreren Bränden wurde er zu einem Zentrum für bahianische Kultur und Kunsthandwerk umgebaut."
+            }
+        }
     }
 }

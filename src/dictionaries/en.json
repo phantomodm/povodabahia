@@ -42,7 +42,8 @@
         "profile": "Profile",
         "marketplace": "Market",
         "dating": "Dating",
-        "likes": "Likes"
+        "likes": "Likes",
+        "tourism": "Tourism"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -57,7 +58,8 @@
         "market": "Bahian Showcase",
         "services": "Services Directory",
         "dating": "Tropical Encounter",
-        "profile": "My Profile"
+        "profile": "My Profile",
+        "tourism": "Tourism"
     },
     "food": {
         "title": "Delivery",
@@ -329,5 +331,32 @@
         "my_orders": "My Orders",
         "manage_subscription": "Manage Subscription",
         "logout": "Log Out"
+    },
+    "tourism": {
+        "title": "Explore Salvador",
+        "description": "Discover the historical and cultural treasures of Bahia.",
+        "history": "History",
+        "locations": {
+            "pelourinho": {
+                "title": "Pelourinho",
+                "description": "The historic heart of Salvador, known for its colorful colonial architecture, cobblestone streets, and vibrant culture.",
+                "history": "Pelourinho was the city's center during the colonial period and a site of the slave trade. Today, it is a UNESCO World Heritage site, bustling with music, art, and history."
+            },
+            "elevador_lacerda": {
+                "title": "Lacerda Elevator",
+                "description": "An iconic Art Deco elevator that connects the Lower City (Cidade Baixa) to the Upper City (Cidade Alta), offering panoramic views of the Bay of All Saints.",
+                "history": "Inaugurated in 1873, the Lacerda Elevator was the first urban elevator in the world. It was built to facilitate the transport of goods and people between the port and the city center."
+            },
+            "farol_da_barra": {
+                "title": "Farol da Barra",
+                "description": "A historic lighthouse located in the Santo Antônio da Barra Fort, marking one of the city's most famous sunset spots.",
+                "history": "The original fort was built in 1534, and the lighthouse was added in the 17th century, making it one of the oldest in the Americas. It also houses the Nautical Museum of Bahia."
+            },
+            "mercado_modelo": {
+                "title": "Mercado Modelo",
+                "description": "A bustling handicraft market facing the Bay of All Saints, offering a wide variety of local art, souvenirs, and food.",
+                "history": "Built in 1912, the market was originally the city's main supply center. After several fires, it was rebuilt and repurposed as a hub for Bahian culture and crafts."
+            }
+        }
     }
 }

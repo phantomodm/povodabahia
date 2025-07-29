@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -10,7 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -50,6 +51,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
   const menuItems = [
       { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
+      { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
       { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/dating`, label: tNav.dating, icon: Heart },
@@ -90,6 +92,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.services;
        case 'profile':
         return tHeader.profile;
+      case 'tourism':
+        return tHeader.tourism;
       case 'login':
         return "Login";
       case 'checkout':

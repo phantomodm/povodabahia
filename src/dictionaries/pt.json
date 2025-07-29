@@ -42,7 +42,8 @@
         "profile": "Perfil",
         "marketplace": "Vitrine",
         "dating": "Paquera",
-        "likes": "Curtidas"
+        "likes": "Curtidas",
+        "tourism": "Turismo"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -57,7 +58,8 @@
         "market": "Vitrine Baiana",
         "services": "Guia de Serviços",
         "dating": "Encontro Tropical",
-        "profile": "Meu Perfil"
+        "profile": "Meu Perfil",
+        "tourism": "Turismo"
     },
     "food": {
         "title": "Delivery",
@@ -331,5 +333,32 @@
         "my_orders": "Meus Pedidos",
         "manage_subscription": "Gerenciar Assinatura",
         "logout": "Sair"
+    },
+    "tourism": {
+        "title": "Explore Salvador",
+        "description": "Descubra os tesouros históricos e culturais da Bahia.",
+        "history": "História",
+        "locations": {
+            "pelourinho": {
+                "title": "Pelourinho",
+                "description": "O coração histórico de Salvador, conhecido por sua arquitetura colonial colorida, ruas de paralelepípedos e cultura vibrante.",
+                "history": "O Pelourinho foi o centro da cidade durante o período colonial e um local de comércio de escravos. Hoje, é um Patrimônio Mundial da UNESCO, pulsando com música, arte e história."
+            },
+            "elevador_lacerda": {
+                "title": "Elevador Lacerda",
+                "description": "Um icônico elevador Art Déco que conecta a Cidade Baixa à Cidade Alta, oferecendo vistas panorâmicas da Baía de Todos os Santos.",
+                "history": "Inaugurado em 1873, o Elevador Lacerda foi o primeiro elevador urbano do mundo. Foi construído para facilitar o transporte de mercadorias e pessoas entre o porto e o centro da cidade."
+            },
+            "farol_da_barra": {
+                "title": "Farol da Barra",
+                "description": "Um farol histórico localizado no Forte de Santo Antônio da Barra, marcando um dos pontos de pôr do sol mais famosos da cidade.",
+                "history": "O forte original foi construído em 1534, e o farol foi adicionado no século XVII, tornando-o um dos mais antigos das Américas. Ele também abriga o Museu Náutico da Bahia."
+            },
+            "mercado_modelo": {
+                "title": "Mercado Modelo",
+                "description": "Um agitado mercado de artesanato em frente à Baía de Todos os Santos, oferecendo uma grande variedade de arte local, lembranças e comida.",
+                "history": "Construído em 1912, o mercado era originalmente o principal centro de abastecimento da cidade. Após vários incêndios, foi reconstruído e reaproveitado como um polo de cultura e artesanato baiano."
+            }
+        }
     }
 }

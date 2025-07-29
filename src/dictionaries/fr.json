@@ -42,7 +42,8 @@
         "profile": "Profil",
         "marketplace": "Marché",
         "dating": "Rencontres",
-        "likes": "J'aime"
+        "likes": "J'aime",
+        "tourism": "Tourisme"
     },
     "header": {
         "title": "Les gens de Bahia",
@@ -57,7 +58,8 @@
         "market": "Vitrine Bahianaise",
         "services": "Annuaire des services",
         "dating": "Rencontre Tropicale",
-        "profile": "Mon Profil"
+        "profile": "Mon Profil",
+        "tourism": "Tourisme"
     },
     "food": {
         "title": "Livraison",
@@ -329,5 +331,32 @@
         "my_orders": "Mes Commandes",
         "manage_subscription": "Gérer l'Abonnement",
         "logout": "Se Déconnecter"
+    },
+    "tourism": {
+        "title": "Explorez Salvador",
+        "description": "Découvrez les trésors historiques et culturels de Bahia.",
+        "history": "Histoire",
+        "locations": {
+            "pelourinho": {
+                "title": "Pelourinho",
+                "description": "Le cœur historique de Salvador, connu pour son architecture coloniale colorée, ses rues pavées et sa culture vibrante.",
+                "history": "Le Pelourinho était le centre de la ville à l'époque coloniale et un site de la traite des esclaves. Aujourd'hui, c'est un site du patrimoine mondial de l'UNESCO, animé par la musique, l'art et l'histoire."
+            },
+            "elevador_lacerda": {
+                "title": "Ascenseur Lacerda",
+                "description": "Un ascenseur Art déco emblématique qui relie la Ville Basse (Cidade Baixa) à la Ville Haute (Cidade Alta), offrant une vue panoramique sur la Baie de Tous les Saints.",
+                "history": "Inauguré en 1873, l'ascenseur Lacerda a été le premier ascenseur urbain au monde. Il a été construit pour faciliter le transport des marchandises et des personnes entre le port et le centre-ville."
+            },
+            "farol_da_barra": {
+                "title": "Farol da Barra",
+                "description": "Un phare historique situé dans le fort de Santo Antônio da Barra, marquant l'un des couchers de soleil les plus célèbres de la ville.",
+                "history": "Le fort d'origine a été construit en 1534, et le phare a été ajouté au 17ème siècle, ce qui en fait l'un des plus anciens des Amériques. Il abrite également le musée nautique de Bahia."
+            },
+            "mercado_modelo": {
+                "title": "Mercado Modelo",
+                "description": "Un marché artisanal animé face à la Baie de Tous les Saints, proposant une grande variété d'art local, de souvenirs et de nourriture.",
+                "history": "Construit en 1912, le marché était à l'origine le principal centre d'approvisionnement de la ville. Après plusieurs incendies, il a été reconstruit et reconverti en un centre de la culture et de l'artisanat bahianais."
+            }
+        }
     }
 }
