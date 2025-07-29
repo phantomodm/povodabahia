@@ -67,8 +67,8 @@
   "devDependencies": {
     "@types/lodash": "^4.17.4",
     "@types/negotiator": "^0.6.3",
-    "@types/node": "^20",
     "@types/papaparse": "^5.3.14",
+    "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "genkit-cli": "^1.14.1",
