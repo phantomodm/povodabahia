@@ -151,13 +151,14 @@
         "subscriptionTerms": "Ao assinar, você concorda com nossos Termos de Uso. Cobrança mensal.",
         "essentialPlan": {
             "title": "Plano Conexão Essencial",
-            "price": "R$ 5,00 /mês",
+            "price": "Grátis",
+            "action": "Continuar Grátis",
             "features": [
                 "Crie e edite seu perfil com fotos (limite de 5), biografia e interesses básicos.",
                 "Veja perfis de outros membros na sua região.",
                 "Curta ou descarte até 50 perfis diariamente.",
                 "Receba notificações de matches mútuos.",
-                "Converse por texto com seus matches.",
+                "Converse por texto com seus matches (limite de 5 mensagens).",
                 "Veja a lista de perfis que você já curtiu.",
                 "Acesso a uma lista básica de sugestões de locais para encontros.",
                 "Recursos de segurança padrão (dicas, denúncia, bloqueio)."
@@ -167,6 +168,7 @@
             "title": "Plano Tropical Premium",
             "price": "R$ 15,00 /mês",
             "popular": "Mais Popular",
+            "action": "Assinar Premium",
             "features": [
                 "Tudo do Plano Essencial, MAIS:",
                 "Curtidas e descartes ilimitados.",

@@ -49,7 +49,7 @@ const Plan = ({
       </div>
     </CardContent>
     <div className="p-6 pt-0">
-       <Link href={`/${lang}/dating/onboarding`} className="w-full">
+       <Link href={`/${lang}/dating/subscribe`} className="w-full">
         <Button size="lg" className={cn("w-full h-12 text-lg", isPremium ? "bg-primary hover:bg-primary/90" : "bg-accent hover:bg-accent/90")}>
               {plan.action}
         </Button>
@@ -66,14 +66,14 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
     title: t.essentialPlan.title,
     price: t.essentialPlan.price,
     features: t.essentialPlan.features,
-    action: t.subscribeButton
+    action: t.essentialPlan.action
   };
 
   const premiumPlan = {
     title: t.premiumPlan.title,
     price: t.premiumPlan.price,
     features: t.premiumPlan.features,
-    action: t.subscribeButton,
+    action: t.premiumPlan.action,
     popular: t.premiumPlan.popular
   };
 
@@ -101,3 +101,4 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
     </MainLayout>
   );
 }
+

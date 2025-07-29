@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -28,6 +28,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useCart } from "@/hooks/use-cart.tsx";
 import { Badge } from "./ui/badge";
+import { manageSubscription } from "@/app/actions/stripe";
 
 
 type AppHeaderProps = {
@@ -91,6 +92,17 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
           return dictionary.checkout.title;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
+    }
+  }
+
+  const handleManageSubscription = async () => {
+    const { url, error } = await manageSubscription();
+    if (error) {
+        console.error(error);
+        return;
+    }
+    if (url) {
+        window.location.href = url;
     }
   }
 
@@ -179,8 +191,14 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>Perfil</DropdownMenuItem>
-                    <DropdownMenuItem>Assinaturas</DropdownMenuItem>
+                    <DropdownMenuItem>
+                        <User className="mr-2 h-4 w-4" />
+                        Perfil
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleManageSubscription}>
+                        <CreditCard className="mr-2 h-4 w-4" />
+                        Gerenciar Assinatura
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={signOut}>
                         <LogOut className="mr-2 h-4 w-4" />
