@@ -8,4 +8,3 @@ import '@/ai/flows/process-product.ts';
 import '@/ai/flows/infer-user-interests.ts';
 import '@/ai/flows/calculate-shipping.ts';
 import '@/ai/flows/generate-speech.ts';
-
