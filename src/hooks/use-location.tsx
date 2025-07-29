@@ -1,20 +1,21 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 type LocationState = {
-  radius: number;
-  setRadius: (radius: number) => void;
+  location: string;
+  setLocation: (location: string) => void;
 };
 
 const LocationContext = createContext<LocationState | undefined>(undefined);
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
-  const [radius, setRadius] = useState(10);
+  const [location, setLocation] = useState('Pelourinho, Salvador, BA');
 
   const value = {
-    radius,
-    setRadius,
+    location,
+    setLocation,
   };
 
   return (

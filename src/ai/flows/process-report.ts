@@ -15,6 +15,7 @@ import { moderateContent, ModerateContentOutput } from './moderate-content';
 
 const ProcessReportInputSchema = z.object({
   reportContent: z.string().describe('The raw, user-submitted content of the news report.'),
+  location: z.string().optional().describe('The location where the report is relevant, e.g., "Pelourinho, Salvador". This will be used to contextualize the news.'),
 });
 export type ProcessReportInput = z.infer<typeof ProcessReportInputSchema>;
 
@@ -43,6 +44,10 @@ const reportEnhancerPrompt = ai.definePrompt({
     })},
     prompt: `You are a helpful assistant for a community news app in Salvador, Brazil.
 Your task is to analyze the following user-submitted report and generate a journalistic title, a one-sentence summary, a category, and an English text-to-image prompt.
+
+{{#if location}}
+The report is specifically about the **{{{location}}}** area. Use this to make the title and summary more specific.
+{{/if}}
 
 Report Content:
 {{{reportContent}}}

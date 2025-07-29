@@ -10,6 +10,7 @@ import { CheckCircle2, XCircle, Send, LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { ModerateContentOutput } from "@/ai/flows/moderate-content";
+import { useLocation } from "@/hooks/use-location";
 
 type ModerationState = {
   result: ModerateContentOutput | null;
@@ -22,6 +23,7 @@ const initialState: ModerationState = {
 };
 
 async function handleModerateContent(
+  location: string,
   prevState: ModerationState,
   formData: FormData
 ): Promise<ModerationState> {
@@ -30,6 +32,8 @@ async function handleModerateContent(
     return { ...initialState, error: "O conteúdo não pode estar vazio." };
   }
   try {
+    // In a real app, you might have separate flows. Here we piggy-back on moderateContent
+    // but a better name might be 'processContent'
     const result = await moderateContent({ text: content });
     return { result, error: null };
   } catch (e: any) {
@@ -44,13 +48,14 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full md:w-auto">
       {pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-      Moderar Conteúdo
+      Analisar Conteúdo
     </Button>
   );
 }
 
 export function ModerationTool() {
-  const [state, formAction] = useFormState(handleModerateContent, initialState);
+  const { location } = useLocation();
+  const [state, formAction] = useFormState(handleModerateContent.bind(null, location), initialState);
   const { toast } = useToast();
 
   useEffect(() => {

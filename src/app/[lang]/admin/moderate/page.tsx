@@ -14,32 +14,32 @@ const LocationSettings = dynamic(() => import('@/components/LocationSettings').t
 
 export default function AdminModeratePage() {
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-2xl">Moderação de Conteúdo com IA</CardTitle>
-          <CardDescription>
-            Use esta ferramenta para analisar textos de fóruns e notícias geradas por usuários para garantir que sigam as diretrizes da comunidade.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ModerationTool />
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-2xl">Configuração de Localização</CardTitle>
-          <CardDescription>
-            Ajuste o raio de serviço para negócios e eventos locais.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <LocationProvider>
-            <LocationSettings />
-          </LocationProvider>
-        </CardContent>
-      </Card>
-    </div>
+    <LocationProvider>
+        <div className="space-y-8">
+            <Card>
+                <CardHeader>
+                <CardTitle className="font-headline text-2xl">Moderação e Geração de Conteúdo com IA</CardTitle>
+                <CardDescription>
+                    Use esta ferramenta para analisar textos e gerar notícias. O conteúdo será contextualizado com base na localização definida abaixo.
+                </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ModerationTool />
+                </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader>
+                <CardTitle className="font-headline text-2xl">Configuração de Localização</CardTitle>
+                <CardDescription>
+                    Defina uma localização para contextualizar o conteúdo gerado.
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-4">
+                    <LocationSettings />
+                </CardContent>
+            </Card>
+        </div>
+    </LocationProvider>
   );
 }

@@ -3,24 +3,23 @@
 
 import { useLocation } from "@/hooks/use-location";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
+import { Input } from "./ui/input";
 
 export function LocationSettings() {
-  const { radius, setRadius } = useLocation();
+  const { location, setLocation } = useLocation();
 
   return (
-    <div className="space-y-4">
-      <Label htmlFor="radius-slider">Raio de Serviço (km)</Label>
-      <div className="flex items-center gap-4">
-        <Slider
-          id="radius-slider"
-          value={[radius]}
-          max={50}
-          step={1}
-          onValueChange={(value) => setRadius(value[0])}
-        />
-        <span className="font-mono text-lg w-12 text-center">{radius}km</span>
-      </div>
+    <div className="space-y-2">
+      <Label htmlFor="location-input">Localização (ex: Pelourinho, Salvador)</Label>
+      <Input
+        id="location-input"
+        value={location}
+        placeholder="Digite uma localização..."
+        onChange={(e) => setLocation(e.target.value)}
+      />
+       <p className="text-xs text-muted-foreground">
+        Esta localização será usada para dar contexto à IA ao gerar conteúdo.
+      </p>
     </div>
   );
 }
