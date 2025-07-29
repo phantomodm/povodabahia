@@ -3,7 +3,7 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getQuestionById, createAnswer } from "@/app/actions/forum";
+import { getQuestionById, createAnswer, upvoteAnswer, downvoteAnswer } from "@/app/actions/forum";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -84,13 +84,21 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
                         <CardContent>
                             <p className="whitespace-pre-wrap">{answer.content}</p>
                         </CardContent>
-                        <CardFooter className="gap-4">
-                             <Button variant="outline" size="sm" className="gap-2">
-                                <ThumbsUp className="h-4 w-4" /> {answer.upvotes}
-                            </Button>
-                             <Button variant="outline" size="sm" className="gap-2">
-                                <ThumbsDown className="h-4 w-4" /> {answer.downvotes}
-                            </Button>
+                        <CardFooter className="gap-2">
+                            <form action={upvoteAnswer}>
+                                <input type="hidden" name="questionId" value={questionId} />
+                                <input type="hidden" name="answerId" value={answer.id} />
+                                <Button variant="outline" size="sm" className="gap-2" type="submit">
+                                    <ThumbsUp className="h-4 w-4" /> {answer.upvotes}
+                                </Button>
+                            </form>
+                             <form action={downvoteAnswer}>
+                                <input type="hidden" name="questionId" value={questionId} />
+                                <input type="hidden" name="answerId" value={answer.id} />
+                                <Button variant="outline" size="sm" className="gap-2" type="submit">
+                                    <ThumbsDown className="h-4 w-4" /> {answer.downvotes}
+                                </Button>
+                            </form>
                         </CardFooter>
                     </Card>
                 )

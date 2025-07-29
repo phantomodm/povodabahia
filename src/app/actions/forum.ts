@@ -126,5 +126,42 @@ export async function createAnswer(formData: FormData) {
         console.error("Error creating answer: ", error);
         return { error: "Falha ao publicar resposta." };
     }
+}
 
+const VoteSchema = z.object({
+  questionId: z.string().min(1),
+  answerId: z.string().min(1),
+});
+
+async function handleVote(formData: FormData, voteType: 'upvotes' | 'downvotes') {
+  const parsed = VoteSchema.safeParse({
+    questionId: formData.get("questionId"),
+    answerId: formData.get("answerId"),
+  });
+
+  if (!parsed.success) {
+    return { error: "ID da pergunta ou resposta inválido." };
+  }
+
+  const { questionId, answerId } = parsed.data;
+
+  try {
+    const answerRef = db.collection("questions").doc(questionId).collection("answers").doc(answerId);
+    await answerRef.update({
+      [voteType]: FieldValue.increment(1)
+    });
+    revalidatePath(`/[lang]/forum/${questionId}`);
+    return { success: true };
+  } catch (error) {
+    console.error(`Error ${voteType} answer:`, error);
+    return { error: `Falha ao registrar voto.` };
+  }
+}
+
+export async function upvoteAnswer(formData: FormData) {
+  return handleVote(formData, 'upvotes');
+}
+
+export async function downvoteAnswer(formData: FormData) {
+  return handleVote(formData, 'downvotes');
 }
