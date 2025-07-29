@@ -18,8 +18,9 @@ export async function getUserProfile(uid: string) {
     if (docSnap.exists) {
       return { id: docSnap.id, ...docSnap.data() };
     } else {
-      // User profile might not have been created yet if they have no activity.
-      return null;
+      // User profile might not have been created yet.
+      // For now, we can assume a 'free' tier.
+      return { id: uid, subscriptionTier: 'free' };
     }
   } catch (error) {
     console.error("Error getting user profile:", error);
@@ -27,3 +28,4 @@ export async function getUserProfile(uid: string) {
     return null;
   }
 }
+

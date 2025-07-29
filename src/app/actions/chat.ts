@@ -4,56 +4,81 @@
 import { db } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
+import { getUserProfile } from "./users";
+
+const DATING_CHAT_MESSAGE_LIMIT = 5;
 
 /**
- * Creates a composite chat ID from two user IDs.
- * The IDs are sorted alphabetically to ensure consistency,
- * so getChatId(user1, user2) === getChatId(user2, user1).
+ * Creates a composite chat ID from two user IDs for Dating.
+ * The IDs are sorted alphabetically to ensure consistency.
  * @param userId1 The ID of the first user.
  * @param userId2 The ID of the second user.
  * @returns A consistent, unique chat ID.
  */
-function getChatId(userId1: string, userId2: string): string {
+function getDatingChatId(userId1: string, userId2: string): string {
   return [userId1, userId2].sort().join('_');
 }
 
 
 /**
- * Sends a message from one user to another in a specific chat.
+ * Creates a composite chat ID from two user IDs for Services.
+ * @param userId1 The ID of the first user.
+ * @param userId2 The ID of the second user.
+ * @returns A consistent, unique chat ID.
+ */
+function getServiceChatId(userId1: string, userId2: string): string {
+  return [userId1, userId2].sort().join('_');
+}
+
+
+/**
+ * Sends a message from one user to another in a specific chat, with subscription checks.
  * @param senderId The ID of the user sending the message.
  * @param receiverId The ID of the user receiving the message.
  * @param content The text content of the message.
+ * @param chatType The type of chat ('dating' or 'service').
  */
-export async function sendMessage(senderId: string, receiverId: string, content: string) {
+export async function sendMessage(senderId: string, receiverId: string, content: string, chatType: 'dating' | 'service') {
     if (!senderId || !receiverId || !content.trim()) {
         return { error: "Invalid message data." };
     }
 
-    const chatId = getChatId(senderId, receiverId);
-    const chatRef = db.collection("service_chats").doc(chatId);
+    const chatId = chatType === 'dating' ? getDatingChatId(senderId, receiverId) : getServiceChatId(senderId, receiverId);
+    const collectionPath = chatType === 'dating' ? "dating_chats" : "service_chats";
+
+    const chatRef = db.collection(collectionPath).doc(chatId);
     const messagesRef = chatRef.collection("messages");
 
     try {
+        // --- Subscription Limit Check for Dating ---
+        if (chatType === 'dating') {
+            const userProfile = await getUserProfile(senderId);
+            const isPremium = userProfile?.subscriptionTier === 'premium';
+
+            if (!isPremium) {
+                const messagesSnapshot = await messagesRef.where('senderId', '==', senderId).get();
+                if (messagesSnapshot.size >= DATING_CHAT_MESSAGE_LIMIT) {
+                    return { error: "Você atingiu o limite de mensagens para este chat. Faça um upgrade para continuar a conversa." };
+                }
+            }
+        }
+        // --- End Subscription Check ---
+
         await messagesRef.add({
             senderId,
             content,
             timestamp: FieldValue.serverTimestamp(),
         });
         
-        // Optionally update the main chat doc with the last message info
         await chatRef.set({
             lastMessage: content,
             lastMessageTimestamp: FieldValue.serverTimestamp(),
             participants: [senderId, receiverId]
         }, { merge: true });
 
-        // Revalidate the chat page path
-        // Note: Dynamic path revalidation is complex. This might not work as expected
-        // on its own without more configuration. Real-time listeners on the client
-        // are the primary way the UI will update.
-        revalidatePath(`/[lang]/services/chat/${receiverId}`);
-        revalidatePath(`/[lang]/services/chat/${senderId}`);
-
+        // Revalidate the chat page path for both participants
+        revalidatePath(`/[lang]/${collectionPath.replace('_chats', '')}/chat/${receiverId}`);
+        revalidatePath(`/[lang]/${collectionPath.replace('_chats', '')}/chat/${senderId}`);
 
         return { success: true };
 
@@ -62,3 +87,4 @@ export async function sendMessage(senderId: string, receiverId: string, content:
         return { error: "Failed to send message." };
     }
 }
+
