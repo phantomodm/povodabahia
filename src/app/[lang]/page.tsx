@@ -10,6 +10,7 @@ import { SlidersHorizontal, Search, ArrowRight } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
+import { AppSearch } from "@/components/AppSearch";
 
 const services = [
   { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
@@ -64,10 +65,7 @@ export default async function Home({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="relative flex-grow">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" />
-          </div>
+           <AppSearch lang={lang} dictionary={dictionary} />
           <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
             <SlidersHorizontal className="h-5 w-5" />
           </Button>
