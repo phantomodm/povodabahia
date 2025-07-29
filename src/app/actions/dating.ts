@@ -1,6 +1,8 @@
+
 'use server';
 
 import { db } from '@/lib/firebase-admin';
+import admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
@@ -18,6 +20,10 @@ export async function likeUser(likedUserId: string) {
     return { error: 'User not authenticated.' };
   }
   const currentUserId = currentUser.uid;
+
+  if (currentUserId === likedUserId) {
+    return { error: "You can't like yourself." };
+  }
 
   const likedUserRef = db.collection('users').doc(likedUserId);
   const currentUserRef = db.collection('users').doc(currentUserId);
@@ -50,6 +56,10 @@ export async function likeUser(likedUserId: string) {
           createdAt: FieldValue.serverTimestamp(),
           lastMessage: `Vocês deram match! Comece a conversa.`,
           lastMessageTimestamp: FieldValue.serverTimestamp(),
+          participantDetails: {
+            [currentUserId]: { name: currentUser.name || currentUser.email, avatar: currentUser.picture || '' },
+            [likedUserId]: { name: likedUserProfile?.name || 'Alguém', avatar: likedUserProfile?.photos?.[0] || '' }
+          }
         });
         
         return { isMatch: true, matchName: likedUserProfile?.name || 'Alguém' };
@@ -93,6 +103,11 @@ export async function getUsersWhoLikedMe() {
         }
 
         const likerIds = likesSnapshot.docs.map(doc => doc.id);
+        
+        if (likerIds.length === 0) {
+            return { data: [] };
+        }
+
         const userDocs = await db.collection('users').where(admin.firestore.FieldPath.documentId(), 'in', likerIds).get();
 
         const usersData = userDocs.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -101,5 +116,29 @@ export async function getUsersWhoLikedMe() {
     } catch (error) {
         console.error('Error fetching users who liked me:', error);
         return { error: 'Failed to fetch likes.' };
+    }
+}
+
+
+export async function getPotentialMatches() {
+    const currentUser = await getAuthenticatedUser();
+    if (!currentUser) {
+        return { error: 'User not authenticated.' };
+    }
+
+    try {
+        // In a real app, this would be a complex query with filtering based on preferences,
+        // location, and excluding users already interacted with.
+        // For this prototype, we'll fetch a few random users.
+        const snapshot = await db.collection('users').limit(10).get();
+        const potentialMatches = snapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            // Exclude the current user from their own match list
+            .filter(user => user.id !== currentUser.uid);
+
+        return { data: potentialMatches };
+    } catch (error) {
+        console.error('Error getting potential matches:', error);
+        return { error: 'Failed to fetch potential matches.' };
     }
 }
