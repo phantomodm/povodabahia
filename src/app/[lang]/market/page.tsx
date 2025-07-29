@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -56,6 +56,55 @@ function DeleteButton({ id }: { id: string }) {
     </Button>
   );
 }
+
+function CreateProductDialog({ dictionary }: { dictionary: any }) {
+    const [isPending, startTransition] = useTransition();
+    const t = dictionary.market;
+
+    const handleSubmit = (formData: FormData) => {
+        startTransition(async () => {
+            await createProduct(formData);
+        });
+    }
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="bg-accent hover:bg-accent/90">
+                    <PlusCircle className="mr-2 h-5 w-5" />
+                    Vender Produto
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
+                    <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
+                </DialogHeader>
+                <form action={handleSubmit} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nome do Produto</Label>
+                        <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required disabled={isPending}/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="price">Preço (R$)</Label>
+                        <Input id="price" name="price" placeholder="Ex: 75.00" type="number" step="0.01" required disabled={isPending} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="description">Breve Descrição</Label>
+                        <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required disabled={isPending} />
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
+                            {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                            Publicar Produto
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
@@ -130,39 +179,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 </h1>
                 <p className="text-muted-foreground">{t.description}</p>
                 </div>
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button className="bg-accent hover:bg-accent/90">
-                            <PlusCircle className="mr-2 h-5 w-5" />
-                            Vender Produto
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
-                            <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
-                        </DialogHeader>
-                        <form action={createProduct} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="name">Nome do Produto</Label>
-                                <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required/>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="price">Preço (R$)</Label>
-                                <Input id="price" name="price" placeholder="Ex: 75.00" type="number" step="0.01" required />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="description">Breve Descrição</Label>
-                                <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required />
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit" className="bg-accent hover:bg-accent/90">
-                                    Publicar Produto
-                                </Button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
+                <CreateProductDialog dictionary={dictionary} />
             </div>
 
 
@@ -252,5 +269,5 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             </div>
         </div>
         </MainLayout>
-    
-    
+    );
+}
