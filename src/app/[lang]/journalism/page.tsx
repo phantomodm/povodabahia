@@ -1,10 +1,12 @@
 
+'use client';
+
 import { MainLayout } from "@/components/MainLayout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2 } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -24,9 +26,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { SponsoredContent } from "@/components/SponsoredContent";
+import { useState, useEffect, useTransition } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { generateSpeech } from "@/ai/flows/generate-speech";
 
-
-// A temporary component to show a delete button and handle the action
 function DeleteButton({ id }: { id: string }) {
   return (
     <form action={async () => {
@@ -40,11 +43,74 @@ function DeleteButton({ id }: { id: string }) {
   )
 }
 
-export default async function JournalismPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
-  const reports = await getReports();
-  const promotions = await getPromotions();
+function AudioPlayer({ textToSpeak }: { textToSpeak: string }) {
+    const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const handlePlay = async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+            const result = await generateSpeech({ text: textToSpeak });
+            setAudioDataUri(result.audioDataUri);
+        } catch (err) {
+            setError("Não foi possível gerar o áudio.");
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+    if (audioDataUri) {
+        return <audio controls autoPlay src={audioDataUri} className="w-full h-10" />;
+    }
+
+    return (
+        <Button onClick={handlePlay} disabled={isLoading} variant="ghost" className="flex items-center gap-2 hover:text-accent">
+            {isLoading ? <LoaderCircle className="w-5 h-5 animate-spin"/> : <Volume2 className="w-5 h-5"/>}
+            Ouvir
+        </Button>
+    );
+}
+
+export default function JournalismPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const [reports, setReports] = useState<any[]>([]);
+  const [promotions, setPromotions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      const [dict, reportsData, promotionsData] = await Promise.all([
+        getDictionary(lang),
+        getReports(),
+        getPromotions()
+      ]);
+      setDictionary(dict);
+      setReports(reportsData);
+      setPromotions(promotionsData);
+      setLoading(false);
+    }
+    fetchData();
+  }, [lang]);
+
+
   const firstPromotion = promotions.length > 0 ? promotions[0] : null;
+  
+  if (loading || !dictionary) {
+    return (
+      <MainLayout lang={lang} dictionary={dictionary!}>
+        <AppHeader lang={lang} dictionary={dictionary!} />
+        <div className="p-4 max-w-2xl mx-auto space-y-4">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+        </div>
+      </MainLayout>
+    )
+  }
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -120,9 +186,7 @@ export default async function JournalismPage({ params: { lang } }: { params: { l
                 </CardContent>
                 <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
                     <div className="flex gap-2">
-                      <Button variant="ghost" className="flex items-center gap-2 hover:text-green-500">
-                          <Handshake className="w-5 h-5"/> {report.corroborations}
-                      </Button>
+                      <AudioPlayer textToSpeak={report.summary} />
                       <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
                           <MessageCircle className="w-5 h-5"/> {report.comments}
                       </Button>

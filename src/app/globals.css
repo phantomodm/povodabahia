@@ -81,4 +81,8 @@
   body {
     @apply bg-background text-foreground;
   }
+  audio {
+    -webkit-filter: invert(90%);
+    filter: invert(90%);
+  }
 }
