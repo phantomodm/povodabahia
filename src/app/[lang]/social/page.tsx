@@ -9,9 +9,10 @@ import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getPosts, createPost, deletePost } from "@/app/actions/social";
+import { getPosts, createPost, deletePost, createComment } from "@/app/actions/social";
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Separator } from "@/components/ui/separator";
 
 function DeleteButton({ id }: { id: string }) {
   return (
@@ -24,6 +25,28 @@ function DeleteButton({ id }: { id: string }) {
       </Button>
     </form>
   )
+}
+
+function CommentForm({ postId }: { postId: string }) {
+    return (
+        <form action={createComment} className="flex items-start gap-2 pt-4">
+            <Avatar className="h-8 w-8">
+                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" />
+                <AvatarFallback>EU</AvatarFallback>
+            </Avatar>
+            <Textarea
+                name="commentContent"
+                placeholder="Adicione um comentário..."
+                className="flex-grow bg-muted border-none"
+                rows={1}
+                required
+            />
+            <input type="hidden" name="postId" value={postId} />
+            <Button type="submit" size="icon" className="h-9 w-9 bg-accent hover:bg-accent/90">
+                <Send className="h-4 w-4" />
+            </Button>
+        </form>
+    )
 }
 
 export default async function SocialPage({ params: { lang } }: { params: { lang: Locale }}) {
@@ -87,19 +110,6 @@ export default async function SocialPage({ params: { lang } }: { params: { lang:
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
                   <p className="whitespace-pre-wrap">{post.content}</p>
-                  {/* Image placeholder for future implementation */}
-                  {/* {post.image && (
-                    <div className="mt-4 rounded-lg overflow-hidden border">
-                      <Image
-                        src={post.image}
-                        alt="Post image"
-                        width={600}
-                        height={400}
-                        className="w-full h-auto object-cover"
-                        data-ai-hint={post.hint}
-                      />
-                    </div>
-                  )} */}
                 </CardContent>
                 <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
                     <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500">
@@ -112,6 +122,29 @@ export default async function SocialPage({ params: { lang } }: { params: { lang:
                       <Share2 className="w-5 h-5"/> Compartilhar
                     </Button>
                 </CardFooter>
+                 {post.comments && post.comments.length > 0 && (
+                    <>
+                        <Separator />
+                        <div className="p-4 space-y-4">
+                            {post.comments.map((comment: any) => (
+                                <div key={comment.id} className="flex items-start gap-3">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={comment.authorAvatar} />
+                                        <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="bg-muted rounded-lg p-3 flex-grow">
+                                        <p className="font-bold text-sm">{comment.authorName}</p>
+                                        <p className="text-sm">{comment.content}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                 )}
+                <Separator />
+                <div className="p-4">
+                    <CommentForm postId={post.id} />
+                </div>
               </Card>
             )
           })}

@@ -33,7 +33,7 @@ export async function createPost(formData: FormData) {
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: parsed.data.content,
       likes: 0,
-      comments: 0,
+      comments: 0, // Initialize comment count
       createdAt: FieldValue.serverTimestamp(),
     });
 
@@ -46,21 +46,82 @@ export async function createPost(formData: FormData) {
   }
 }
 
+const CommentSchema = z.object({
+  postId: z.string().min(1),
+  commentContent: z.string().min(1, "O comentário não pode estar vazio."),
+});
+
+export async function createComment(formData: FormData) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return { error: "Você precisa estar logado para comentar." };
+  }
+
+  const parsed = CommentSchema.safeParse({
+    postId: formData.get("postId"),
+    commentContent: formData.get("commentContent"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0].message };
+  }
+
+  try {
+    const postRef = db.collection("posts").doc(parsed.data.postId);
+    const commentRef = postRef.collection("comments").doc();
+
+    await db.runTransaction(async (transaction) => {
+        transaction.set(commentRef, {
+            authorId: user.uid,
+            authorName: user.name || "Usuário Anônimo",
+            authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+            content: parsed.data.commentContent,
+            createdAt: FieldValue.serverTimestamp(),
+        });
+        transaction.update(postRef, { comments: FieldValue.increment(1) });
+    });
+    
+    revalidatePath("/[lang]/social");
+    revalidatePath("/[lang]/timeline");
+    return { success: true };
+
+  } catch (error) {
+    console.error("Error creating comment:", error);
+    return { error: "Falha ao criar o comentário." };
+  }
+}
+
 export async function getPosts() {
     try {
         const snapshot = await db.collection("posts").orderBy("createdAt", "desc").get();
         if (snapshot.empty) {
             return [];
         }
-        return snapshot.docs.map(doc => {
+
+        const posts = await Promise.all(snapshot.docs.map(async (doc) => {
             const data = doc.data();
+            
+            // Fetch comments for each post
+            const commentsSnapshot = await doc.ref.collection("comments").orderBy("createdAt", "asc").get();
+            const comments = commentsSnapshot.docs.map(commentDoc => {
+                const commentData = commentDoc.data();
+                return {
+                    id: commentDoc.id,
+                    ...commentData,
+                    createdAt: commentData.createdAt?.toDate ? commentData.createdAt.toDate().toISOString() : new Date().toISOString(),
+                }
+            });
+
             return { 
                 id: doc.id, 
                 ...data,
-                // Convert Firestore Timestamp to a serializable format (ISO string)
                 createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+                comments: comments || [],
             }
-        });
+        }));
+
+        return posts;
+
     } catch (error) {
         console.error("Error getting posts:", error);
         return [];
