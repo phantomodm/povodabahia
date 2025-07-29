@@ -29,6 +29,7 @@ import { useEffect, useState, useTransition, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { MarketplaceSearch } from "@/components/MarketplaceSearch";
+import { cn } from "@/lib/utils";
 
 
 function DeleteButton({ id }: { id: string }) {
@@ -107,6 +108,64 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
 }
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
+
+const ProductCard = ({ product, lang }: { product: any, lang: Locale }) => {
+    const isCurrentlyOnSale = product.onSale && product.salePrice;
+
+    return (
+         <Link href={`/${lang}/market/${product.id}`} className="group">
+            <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                <CardHeader className="p-0 relative">
+                    <Image
+                        src={product.imageUrl || "https://placehold.co/600x400"}
+                        alt={product.name}
+                        width={600}
+                        height={300}
+                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute top-2 left-2 flex flex-col gap-1">
+                        <Badge variant="secondary">{product.category}</Badge>
+                         {isCurrentlyOnSale && (
+                            <Badge variant="destructive">OFERTA</Badge>
+                        )}
+                    </div>
+                    {product.promotion ? (
+                        <Badge variant="destructive" className="absolute top-2 right-2 flex items-center gap-1">
+                            <Zap className="w-3 h-3"/> Destaque
+                        </Badge>
+                    ) : (
+                        <DeleteButton id={product.id} />
+                    )}
+                </CardHeader>
+                <CardContent className="p-3 flex-grow">
+                    <p className="font-bold text-base leading-tight">{product.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                </CardContent>
+                <CardFooter className="p-3 pt-0 flex-col items-start">
+                    <div className="flex items-baseline gap-2">
+                        <p className={cn(
+                            "font-bold text-primary",
+                            isCurrentlyOnSale ? "text-lg" : "text-lg"
+                        )}>
+                            R$ {Number(isCurrentlyOnSale ? product.salePrice : product.price).toFixed(2)}
+                        </p>
+                        {isCurrentlyOnSale && (
+                            <p className="text-sm text-muted-foreground line-through">
+                                R$ {product.price.toFixed(2)}
+                            </p>
+                        )}
+                    </div>
+                    {product.ratingCount > 0 && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                            <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                            <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
+                        </div>
+                    )}
+                </CardFooter>
+            </Card>
+        </Link>
+    )
+}
 
 export default function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
@@ -209,36 +268,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                 'use server';
                                 await trackClick(product.promotion.id);
                             }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
-                                <Link href={`/${lang}/market/${product.id}`} className="block h-full" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
-                                    <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                                        <CardHeader className="p-0 relative">
-                                        <Image
-                                            src={product.imageUrl || "https://placehold.co/600x400"}
-                                            alt={product.name}
-                                            width={600}
-                                            height={300}
-                                            className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                                        />
-                                        <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
-                                            <Zap className="w-3 h-3"/> Destaque
-                                        </Badge>
-                                        <DeleteButton id={product.id} />
-                                        </CardHeader>
-                                        <CardContent className="p-3 flex-grow">
-                                            <p className="font-bold text-base leading-tight truncate">{product.name}</p>
-                                            <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                                        </CardContent>
-                                        <CardFooter className="p-3 pt-0 flex-col items-start">
-                                            <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
-                                            {product.ratingCount > 0 && (
-                                                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                                                    <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                                                    <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
-                                                </div>
-                                            )}
-                                        </CardFooter>
-                                    </Card>
-                                </Link>
+                                <ProductCard product={product} lang={lang} />
                             </form>
                         ))}
                     </div>
@@ -251,34 +281,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             {regularProducts.length > 0 ? (
                 <div className="grid grid-cols-2 gap-4">
                 {regularProducts.map((product: any) => (
-                    <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
-                    <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                        <CardHeader className="p-0 relative">
-                        <Image
-                            src={product.imageUrl || "https://placehold.co/600x400"}
-                            alt={product.name}
-                            width={600}
-                            height={300}
-                            className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
-                        <DeleteButton id={product.id} />
-                        </CardHeader>
-                        <CardContent className="p-3 flex-grow">
-                        <p className="font-bold text-base leading-tight">{product.name}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                        </CardContent>
-                        <CardFooter className="p-3 pt-0 flex-col items-start">
-                             <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
-                             {product.ratingCount > 0 && (
-                                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                                    <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                                    <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
-                                </div>
-                            )}
-                        </CardFooter>
-                    </Card>
-                    </Link>
+                   <ProductCard key={product.id} product={product} lang={lang} />
                 ))}
                 </div>
             ) : (

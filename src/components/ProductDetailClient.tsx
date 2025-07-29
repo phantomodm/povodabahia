@@ -22,6 +22,7 @@ import { useCart, CartItem } from "@/hooks/use-cart.tsx";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "./ui/textarea";
 import { createReview } from "@/app/actions/reviews";
+import { Badge } from "./ui/badge";
 
 type ProductOption = {
   name: string;
@@ -240,15 +241,24 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
     });
 
   }, [product, selectedOptions]);
+  
+  const isCurrentlyOnSale = useMemo(() => {
+    if (!product?.onSale || !product.salePrice) return false;
+    // In a real app, you'd also check saleDateStart and saleDateEnd against the current date.
+    // For this prototype, we'll just check if onSale is true.
+    return true;
+  }, [product]);
 
   const handleAddToCart = () => {
       if (!product || !selectedVariant) return;
+      
+      const priceToUse = isCurrentlyOnSale ? product.salePrice : selectedVariant.price;
 
       const itemToAdd: CartItem = {
           id: `${product.id}-${selectedVariant.sku}`,
           productId: product.id,
           name: product.name,
-          price: selectedVariant.price,
+          price: priceToUse,
           quantity: quantity,
           imageUrl: product.imageUrl,
           variant: selectedVariant.options,
@@ -317,6 +327,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
         <div className="p-4 space-y-6">
             <div>
+                {isCurrentlyOnSale && <Badge variant="destructive" className="mb-2">OFERTA</Badge>}
                 <h1 className="text-2xl font-bold font-body">{product.name}</h1>
                 <div className="flex items-center text-muted-foreground text-sm gap-2 mt-1">
                     <div className="flex items-center gap-1">
@@ -324,7 +335,19 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                        <span className="ml-1">({product.ratingCount || 0} {t.reviews})</span>
                     </div>
                 </div>
-                 <p className="text-3xl font-bold text-primary mt-2">R$ {Number(selectedVariant?.price || product.price).toFixed(2)}</p>
+                 <div className="mt-2 flex items-baseline gap-2">
+                    <p className={cn(
+                        "font-bold text-primary",
+                        isCurrentlyOnSale ? "text-3xl" : "text-3xl"
+                    )}>
+                        R$ {Number(isCurrentlyOnSale ? product.salePrice : selectedVariant?.price || product.price).toFixed(2)}
+                    </p>
+                    {isCurrentlyOnSale && (
+                        <p className="text-lg font-medium text-muted-foreground line-through">
+                             R$ {Number(selectedVariant?.price || product.price).toFixed(2)}
+                        </p>
+                    )}
+                 </div>
             </div>
             
             {product.options?.map((option: ProductOption) =>
