@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 
@@ -114,6 +114,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     const [promotions, setPromotions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         const fetchData = async () => {
@@ -131,18 +132,39 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
         fetchData();
     }, [lang]);
 
-    const filteredProducts = activeCategory
-        ? products.filter(p => p.category === activeCategory)
-        : products;
+    const filteredProducts = useMemo(() => {
+        let result = products;
+
+        if (activeCategory) {
+            result = result.filter(p => p.category === activeCategory);
+        }
+
+        if (searchTerm) {
+            result = result.filter(p => 
+                p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                p.description.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+        }
+
+        return result;
+    }, [products, activeCategory, searchTerm]);
+
 
     const promotedProductIds = new Set(promotions.map(p => p.productId));
   
-    const promotedProducts = products
-        .map((p: any) => {
-            const promotion = promotions.find(promo => promo.productId === p.id);
-            return promotion ? { ...p, promotion: promotion } : p;
-        })
-        .filter((p: any) => p.promotion && (!activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory));
+    const promotedProducts = useMemo(() => {
+        return products
+            .map((p: any) => {
+                const promotion = promotions.find(promo => promo.productId === p.id);
+                return promotion ? { ...p, promotion: promotion } : p;
+            })
+            .filter((p: any) => p.promotion)
+            .filter((p: any) => {
+                const categoryMatch = !activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory;
+                const searchMatch = !searchTerm || p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.description.toLowerCase().includes(searchTerm.toLowerCase());
+                return categoryMatch && searchMatch;
+            });
+    }, [products, promotions, activeCategory, searchTerm]);
 
 
     const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
@@ -185,7 +207,12 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
 
             <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" />
+            <Input 
+                placeholder={t.searchPlaceholder} 
+                className="pl-10 h-12 text-base"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+             />
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-2">
@@ -241,33 +268,44 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
 
 
             <h2 className="text-2xl font-headline">{activeCategory || "Todos os Produtos"}</h2>
-            <div className="grid grid-cols-2 gap-4">
-            {regularProducts.map((product: any) => (
-                <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
-                <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                    <CardHeader className="p-0 relative">
-                    <Image
-                        src={product.imageUrl || "https://placehold.co/600x400"}
-                        alt={product.name}
-                        width={600}
-                        height={300}
-                        className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
-                    <DeleteButton id={product.id} />
-                    </CardHeader>
-                    <CardContent className="p-3 flex-grow">
-                    <p className="font-bold text-base leading-tight">{product.name}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
-                    </CardContent>
-                    <CardFooter className="p-3 pt-0">
-                        <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
-                    </CardFooter>
-                </Card>
-                </Link>
-            ))}
-            </div>
+
+            {regularProducts.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4">
+                {regularProducts.map((product: any) => (
+                    <Link key={product.id} href={`/${lang}/market/${product.id}`} className="group">
+                    <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
+                        <CardHeader className="p-0 relative">
+                        <Image
+                            src={product.imageUrl || "https://placehold.co/600x400"}
+                            alt={product.name}
+                            width={600}
+                            height={300}
+                            className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <Badge variant="secondary" className="absolute top-2 left-2">{product.category}</Badge>
+                        <DeleteButton id={product.id} />
+                        </CardHeader>
+                        <CardContent className="p-3 flex-grow">
+                        <p className="font-bold text-base leading-tight">{product.name}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{product.seller}</p>
+                        </CardContent>
+                        <CardFooter className="p-3 pt-0">
+                            <p className="font-bold text-primary text-lg">R$ {product.price.toFixed(2)}</p>
+                        </CardFooter>
+                    </Card>
+                    </Link>
+                ))}
+                </div>
+            ) : (
+                <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                    <Inbox className="w-16 h-16" />
+                    <p className="font-bold text-xl">Nenhum produto encontrado</p>
+                    <p>Tente ajustar seus filtros ou termo de busca.</p>
+                </div>
+            )}
         </div>
         </MainLayout>
     );
 }
+
+    
