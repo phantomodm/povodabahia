@@ -4,16 +4,19 @@
 import { db } from "@/lib/firebase-admin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { FieldValue } from "firebase-admin/firestore";
 
 const QuestionSchema = z.object({
   title: z.string().min(10, "O título precisa ter pelo menos 10 caracteres."),
   category: z.string().min(3, "A categoria precisa ter pelo menos 3 caracteres."),
+  content: z.string().optional(),
 });
 
 export async function createQuestion(formData: FormData) {
   const parsed = QuestionSchema.safeParse({
     title: formData.get("title"),
     category: formData.get("category"),
+    content: formData.get("content"),
   });
 
   if (!parsed.success) {
@@ -25,6 +28,7 @@ export async function createQuestion(formData: FormData) {
       ...parsed.data,
       // In a real app, author info would come from the logged-in user
       author: "Usuário Anônimo",
+      authorAvatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
       answers: 0,
       createdAt: new Date(),
     });
@@ -47,4 +51,80 @@ export async function getQuestions() {
         console.error("Error getting questions: ", error);
         return [];
     }
+}
+
+
+export async function getQuestionById(id: string) {
+    try {
+        const questionRef = db.collection("questions").doc(id);
+        const questionSnap = await questionRef.get();
+
+        if (!questionSnap.exists) {
+            return null;
+        }
+
+        const answersSnap = await questionRef.collection("answers").orderBy("createdAt", "asc").get();
+        const answers = answersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+        return {
+            id: questionSnap.id,
+            ...questionSnap.data(),
+            answers: answers
+        };
+
+    } catch (error) {
+        console.error(`Error getting question by id ${id}:`, error);
+        return null;
+    }
+}
+
+
+const AnswerSchema = z.object({
+    questionId: z.string().min(1),
+    answerContent: z.string().min(10, "A resposta precisa ter pelo menos 10 caracteres."),
+});
+
+
+export async function createAnswer(formData: FormData) {
+    const parsed = AnswerSchema.safeParse({
+        questionId: formData.get("questionId"),
+        answerContent: formData.get("answerContent"),
+    });
+
+    if (!parsed.success) {
+        return { error: parsed.error.errors[0].message };
+    }
+    
+    const { questionId, answerContent } = parsed.data;
+
+    try {
+        const questionRef = db.collection("questions").doc(questionId);
+
+        await db.runTransaction(async (transaction) => {
+            const questionDoc = await transaction.get(questionRef);
+            if (!questionDoc.exists) {
+                throw new Error("A pergunta não existe!");
+            }
+
+            const newAnswerRef = questionRef.collection("answers").doc();
+            transaction.set(newAnswerRef, {
+                content: answerContent,
+                author: "Usuário Anônimo",
+                authorAvatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
+                createdAt: new Date(),
+                upvotes: 0,
+                downvotes: 0,
+            });
+
+            transaction.update(questionRef, { answers: FieldValue.increment(1) });
+        });
+
+        revalidatePath(`/[lang]/forum/${questionId}`);
+        return { success: true };
+
+    } catch (error) {
+        console.error("Error creating answer: ", error);
+        return { error: "Falha ao publicar resposta." };
+    }
+
 }

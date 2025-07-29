@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import Link from "next/link";
 
 export default async function ForumPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
@@ -55,6 +56,10 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
                             <Label htmlFor="category">Categoria</Label>
                             <Input id="category" name="category" placeholder="Ex: Dicas Locais, Serviços" required />
                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="content">Detalhes da Pergunta (Opcional)</Label>
+                            <Textarea id="content" name="content" placeholder="Forneça mais detalhes sobre a sua dúvida..." rows={4}/>
+                        </div>
                         <DialogFooter>
                             <Button type="submit" className="bg-accent hover:bg-accent/90">
                                 Publicar Pergunta
@@ -67,22 +72,24 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
         
         <div className="space-y-4">
             {questions.map((q: any) => (
-                <Card key={q.id} className="hover:border-primary/50 transition-colors cursor-pointer">
-                    <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                            <div>
-                                <Badge variant="secondary" className="mb-2">{q.category}</Badge>
-                                <h3 className="font-bold text-lg">{q.title}</h3>
-                                <p className="text-sm text-muted-foreground">por {q.author}</p>
+                <Link key={q.id} href={`/${lang}/forum/${q.id}`} className="block">
+                    <Card className="hover:border-primary/50 transition-colors cursor-pointer">
+                        <CardContent className="p-4">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <Badge variant="secondary" className="mb-2">{q.category}</Badge>
+                                    <h3 className="font-bold text-lg">{q.title}</h3>
+                                    <p className="text-sm text-muted-foreground">por {q.author}</p>
+                                </div>
+                                <div className="flex flex-col items-center gap-1 text-muted-foreground flex-shrink-0 ml-4">
+                                <MessageCircle className="h-6 w-6" />
+                                <span className="font-bold text-lg">{q.answers}</span>
+                                <span className="text-xs">respostas</span>
+                                </div>
                             </div>
-                            <div className="flex flex-col items-center gap-1 text-muted-foreground flex-shrink-0 ml-4">
-                               <MessageCircle className="h-6 w-6" />
-                               <span className="font-bold text-lg">{q.answers}</span>
-                               <span className="text-xs">respostas</span>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
+                </Link>
             ))}
         </div>
       </div>
