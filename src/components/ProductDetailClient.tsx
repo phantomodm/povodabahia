@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "./ui/textarea";
 import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
+import { ShippingCalculator } from "./ShippingCalculator";
 
 type ProductOption = {
   name: string;
@@ -370,6 +371,8 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                 <h2 className="font-bold text-lg mb-2">{t.descriptionTitle}</h2>
                 <p className="text-muted-foreground whitespace-pre-line">{product.description}</p>
             </div>
+
+            <ShippingCalculator />
 
             <Card>
                 <CardContent className="p-4 flex items-center gap-3">
