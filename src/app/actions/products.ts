@@ -173,3 +173,56 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
     return { error: errorMessage };
   }
 }
+
+export async function updateSale(formData: FormData) {
+  const productId = formData.get('productId') as string;
+  const salePriceStr = formData.get('salePrice') as string;
+  const saleDateEndStr = formData.get('saleDateEnd') as string;
+
+  if (!productId) {
+    return { error: "ID do produto é obrigatório." };
+  }
+
+  const salePrice = salePriceStr ? parseFloat(salePriceStr) : null;
+  const saleDateEnd = saleDateEndStr ? new Date(saleDateEndStr) : null;
+
+  try {
+    const productRef = db.collection("products").doc(productId);
+
+    if (salePrice && salePrice > 0) {
+        // Set or update a sale
+        const productDoc = await productRef.get();
+        const productData = productDoc.data();
+        if (!productData) {
+            return { error: "Produto não encontrado." };
+        }
+        if (salePrice >= productData.price) {
+            return { error: "O preço de promoção deve ser menor que o preço original." };
+        }
+
+        await productRef.update({
+            onSale: true,
+            salePrice: salePrice,
+            saleDateStart: new Date(), // Start the sale now
+            saleDateEnd: saleDateEnd,
+        });
+    } else {
+        // Remove the sale by passing an empty salePrice
+        await productRef.update({
+            onSale: false,
+            salePrice: null,
+            saleDateStart: null,
+            saleDateEnd: null,
+        });
+    }
+
+    revalidatePath(`/[lang]/market/${productId}`);
+    revalidatePath("/[lang]/market");
+    revalidatePath("/[lang]/seller/settings");
+    
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating sale:", error);
+    return { error: "Falha ao atualizar a promoção." };
+  }
+}
