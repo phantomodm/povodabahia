@@ -47,6 +47,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/dating`, label: tNav.dating, icon: Heart },
+      { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
       { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
@@ -127,7 +128,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                             "flex items-center gap-3 rounded-md p-3 text-lg transition-colors",
                             isActive
                             ? "bg-primary/10 text-primary font-bold"
-                            : "text-muted-foreground hover:bg-muted/50"
+                            : "text-muted-foreground hover:bg-muted/50",
+                            item.className
                         )}
                         >
                         <item.icon className="h-6 w-6" />

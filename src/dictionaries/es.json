@@ -41,7 +41,8 @@
         "menu": "Menú",
         "profile": "Perfil",
         "marketplace": "Mercado",
-        "dating": "Citas"
+        "dating": "Citas",
+        "likes": "Me Gusta"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "Mostrar perfiles de"
             }
         }
+    },
+    "dating_likes": {
+        "title": "A Quién le Gustas",
+        "description": "Mira todas las personas que se interesaron por tu perfil. Exclusivo para suscriptores Premium.",
+        "noLikesYet": "Nadie le ha dado 'me gusta' a tu perfil todavía. ¡Mantente activo para aumentar tus posibilidades!"
     },
     "dating_chat": {
         "startCall": "Iniciar videollamada",

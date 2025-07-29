@@ -41,7 +41,8 @@
         "menu": "Menu",
         "profile": "Profilo",
         "marketplace": "Mercato",
-        "dating": "Incontri"
+        "dating": "Incontri",
+        "likes": "Mi Piace"
     },
     "header": {
         "title": "Gente di Bahia",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "Mostrami profili di"
             }
         }
+    },
+    "dating_likes": {
+        "title": "A Chi Piaci",
+        "description": "Vedi tutte le persone interessate al tuo profilo. Esclusivo per gli abbonati Premium.",
+        "noLikesYet": "Nessuno ha ancora messo 'mi piace' al tuo profilo. Continua a essere attivo per aumentare le tue possibilità!"
     },
     "dating_chat": {
         "startCall": "Avvia videochiamata",

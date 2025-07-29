@@ -41,7 +41,8 @@
         "menu": "Menu",
         "profile": "Profil",
         "marketplace": "Marché",
-        "dating": "Rencontres"
+        "dating": "Rencontres",
+        "likes": "J'aime"
     },
     "header": {
         "title": "Les gens de Bahia",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "Me montrer les profils de"
             }
         }
+    },
+    "dating_likes": {
+        "title": "Qui Vous a Aimé(e)",
+        "description": "Voyez toutes les personnes qui se sont intéressées à votre profil. Exclusif pour les abonnés Premium.",
+        "noLikesYet": "Personne n'a encore aimé votre profil. Restez actif pour augmenter vos chances !"
     },
     "dating_chat": {
         "startCall": "Démarrer l'appel vidéo",

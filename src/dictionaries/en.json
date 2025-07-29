@@ -41,7 +41,8 @@
         "menu": "Menu",
         "profile": "Profile",
         "marketplace": "Market",
-        "dating": "Dating"
+        "dating": "Dating",
+        "likes": "Likes"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "Show me profiles of"
             }
         }
+    },
+    "dating_likes": {
+        "title": "Who Liked You",
+        "description": "See all the people who are interested in your profile. Exclusive for Premium subscribers.",
+        "noLikesYet": "No one has liked your profile yet. Keep active to increase your chances!"
     },
      "dating_chat": {
         "startCall": "Start Video Call",

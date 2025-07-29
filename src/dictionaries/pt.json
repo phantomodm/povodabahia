@@ -41,7 +41,8 @@
         "menu": "Menu",
         "profile": "Perfil",
         "marketplace": "Vitrine",
-        "dating": "Paquera"
+        "dating": "Paquera",
+        "likes": "Curtidas"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "Mostrar perfis de"
             }
         }
+    },
+    "dating_likes": {
+        "title": "Quem Curtiu Você",
+        "description": "Veja todas as pessoas que se interessaram pelo seu perfil. Exclusivo para assinantes Premium.",
+        "noLikesYet": "Ninguém curtiu seu perfil ainda. Continue ativo para aumentar suas chances!"
     },
     "dating_chat": {
         "startCall": "Iniciar Chamada de Vídeo",

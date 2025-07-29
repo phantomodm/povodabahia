@@ -41,7 +41,8 @@
         "menu": "メニュー",
         "profile": "プロフィール",
         "marketplace": "市場",
-        "dating": "出会い"
+        "dating": "出会い",
+        "likes": "いいね"
     },
     "header": {
         "title": "バイーアの人々",
@@ -197,6 +198,11 @@
                 "matchGenderLabel": "プロフィールを表示"
             }
         }
+    },
+    "dating_likes": {
+        "title": "あなたに「いいね！」した人",
+        "description": "あなたのプロフィールに興味を持ったすべての人を確認できます。プレミアム会員限定です。",
+        "noLikesYet": "まだ誰もあなたのプロフィールに「いいね！」していません。チャンスを増やすためにアクティブでいましょう！"
     },
     "dating_chat": {
         "startCall": "ビデオ通話を開始",
