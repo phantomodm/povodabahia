@@ -48,7 +48,7 @@ export async function getQuestions() {
         }
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-        console.error("Error getting questions: ", error);
+        console.error("Error getting questions: ", (error as Error).message);
         return [];
     }
 }
