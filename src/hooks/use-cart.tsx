@@ -43,14 +43,16 @@ const getInitialCart = (): Cart => {
 }
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<Cart>(getInitialCart);
+  const [cart, setCart] = useState<Cart>({ items: [], deliveryFee: 5.00 });
   const [loading, setLoading] = useState(true);
 
+  // Effect to load cart from localStorage on initial client-side render
   useEffect(() => {
     setCart(getInitialCart());
     setLoading(false);
   }, []);
 
+  // Effect to persist cart to localStorage whenever it changes
   useEffect(() => {
     if(!loading) {
         try {
