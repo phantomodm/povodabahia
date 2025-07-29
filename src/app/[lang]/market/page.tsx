@@ -252,5 +252,5 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             </div>
         </div>
         </MainLayout>
-    );
-}
+    
+    
