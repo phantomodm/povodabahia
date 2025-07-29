@@ -5,21 +5,12 @@ import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { MapPin, CreditCard, ShoppingBag, MoreHorizontal } from "lucide-react";
+import { MapPin, CreditCard, ShoppingBag, MoreHorizontal, Trash2 } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "./ui/badge";
-
-type CartItem = {
-    id: string;
-    name: string;
-    price: number;
-    quantity: number;
-}
-
-type Cart = {
-    items: CartItem[];
-    deliveryFee: number;
-}
+import { useCart } from "@/hooks/use-cart";
+import type { CartItem, Cart } from "@/hooks/use-cart";
+import Image from "next/image";
 
 type CheckoutProps = {
   cart: Cart;
@@ -28,6 +19,7 @@ type CheckoutProps = {
 
 export function Checkout({ cart, dictionary }: CheckoutProps) {
   const t = dictionary.checkout;
+  const { removeItem } = useCart();
   
   const subtotal = useMemo(() => {
     return cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -69,11 +61,25 @@ export function Checkout({ cart, dictionary }: CheckoutProps) {
         <CardContent className="space-y-3">
           {cart.items.map(item => (
             <div key={item.id} className="flex justify-between items-center text-sm">
-                <div className="flex items-center">
-                    <Badge variant="secondary" className="mr-3">{item.quantity}x</Badge>
-                    <p>{item.name}</p>
+                <div className="flex items-center gap-3">
+                    <Image 
+                        src={item.imageUrl || "https://placehold.co/100x100"}
+                        alt={item.name}
+                        width={64}
+                        height={64}
+                        className="w-16 h-16 object-cover rounded-md border"
+                    />
+                    <div>
+                        <p className="font-bold">{item.name}</p>
+                        <p className="text-muted-foreground">{item.quantity} x {formatCurrency(item.price)}</p>
+                    </div>
                 </div>
-              <p className="font-mono">{formatCurrency(item.price * item.quantity)}</p>
+                <div className="flex items-center gap-2">
+                    <p className="font-mono">{formatCurrency(item.price * item.quantity)}</p>
+                    <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)}>
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                </div>
             </div>
           ))}
           <Separator />
@@ -110,6 +116,8 @@ export function Checkout({ cart, dictionary }: CheckoutProps) {
             </div>
         </CardContent>
       </Card>
+
+      <div className="pb-20"></div>
 
       <div className="fixed bottom-16 left-0 right-0 p-4 bg-background border-t">
         <Button className="w-full h-12 text-lg bg-accent hover:bg-accent/90">

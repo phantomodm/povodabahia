@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
+import { useCart, CartItem } from "@/hooks/use-cart";
+import { useToast } from "@/hooks/use-toast";
 
 type ProductOption = {
   name: string;
@@ -88,8 +90,11 @@ const renderOptionSelector = (
 export function ProductDetailClient({ lang, productId, dictionary }: { lang: Locale, productId: string, dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const { user } = useAuth();
+  const { addItem } = useCart();
+  const { toast } = useToast();
   
   useEffect(() => {
     if (productId) {
@@ -101,7 +106,6 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
           const productData = { id: docSnap.id, ...docSnap.data() };
           setProduct(productData);
           
-          // Pre-select the first available option for each type
           if (productData.options) {
             const initialSelections: Record<string, string> = {};
             productData.options.forEach((option: ProductOption) => {
@@ -110,7 +114,6 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             setSelectedOptions(initialSelections);
           }
           
-          // Track activity if a user is logged in
           if (user) {
               trackUserActivity(user.uid, "VIEW_PRODUCT", { 
                   productId: docSnap.id,
@@ -121,7 +124,6 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
         } else {
           console.log("No such document!");
-          // Handle not found case
         }
         setLoading(false);
       };
@@ -143,6 +145,26 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
     });
 
   }, [product, selectedOptions]);
+
+  const handleAddToCart = () => {
+      if (!product || !selectedVariant) return;
+
+      const itemToAdd: CartItem = {
+          id: `${product.id}-${selectedVariant.sku}`,
+          productId: product.id,
+          name: product.name,
+          price: selectedVariant.price,
+          quantity: quantity,
+          imageUrl: product.imageUrl,
+          variant: selectedVariant.options,
+      };
+
+      addItem(itemToAdd);
+      toast({
+          title: "Produto Adicionado!",
+          description: `${quantity}x ${product.name} foi adicionado ao seu carrinho.`,
+      })
+  }
 
 
   if (loading) {
@@ -237,11 +259,11 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 border rounded-md p-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8"><MinusCircle className="h-5 w-5"/></Button>
-                  <span className="font-bold text-lg w-8 text-center">1</span>
-                  <Button variant="ghost" size="icon" className="h-8 w-8"><PlusCircle className="h-5 w-5"/></Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => Math.max(1, q-1))}><MinusCircle className="h-5 w-5"/></Button>
+                  <span className="font-bold text-lg w-8 text-center">{quantity}</span>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => q+1)}><PlusCircle className="h-5 w-5"/></Button>
               </div>
-              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant}>
+              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant} onClick={handleAddToCart}>
                 <ShoppingCart className="mr-2 h-6 w-6" />
                 {selectedVariant ? t.addToCart : "Selecione uma opção"}
               </Button>

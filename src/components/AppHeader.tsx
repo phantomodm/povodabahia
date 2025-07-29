@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -26,6 +26,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { useCart } from "@/hooks/use-cart";
+import { Badge } from "./ui/badge";
 
 
 type AppHeaderProps = {
@@ -38,6 +40,7 @@ type AppHeaderProps = {
 export function AppHeader({ title, showBackButton = false, lang, dictionary }: AppHeaderProps) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
+  const { cart } = useCart();
   
   const tNav = dictionary.nav;
   const tHeader = dictionary.header;
@@ -84,6 +87,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.services;
       case 'login':
         return "Login";
+      case 'checkout':
+          return dictionary.checkout.title;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }
@@ -97,6 +102,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
     }
     return pageTitle;
   }
+
+  const totalCartItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <header className="p-4 flex justify-between items-center sticky top-0 bg-background/80 backdrop-blur-sm z-10 border-b">
@@ -147,8 +154,18 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         {renderTitle()}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <LocaleSwitcher />
+         <Button asChild variant="ghost" size="icon" className="relative">
+            <Link href={`/${lang}/checkout`}>
+                <ShoppingCart className="h-6 w-6" />
+                {totalCartItems > 0 && (
+                     <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                        {totalCartItems}
+                    </Badge>
+                )}
+            </Link>
+        </Button>
         {user ? (
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
