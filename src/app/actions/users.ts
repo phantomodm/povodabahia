@@ -28,4 +28,3 @@ export async function getUserProfile(uid: string) {
     return null;
   }
 }
-

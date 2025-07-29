@@ -270,10 +270,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             </div>
         </div>
       </div>
-      <div className="fixed bottom-16 left-0 right-0 p-2 bg-background/80 backdrop-blur-sm border-t flex gap-2">
-            <Button variant="outline" size="icon" className="h-12 w-12"><Heart/></Button>
-            <Button variant="outline" className="flex-grow h-12"><MessageSquare className="mr-2"/> {t.chatWithSeller}</Button>
-      </div>
+      <div className="pb-20"></div>
     </MainLayout>
   );
 }
