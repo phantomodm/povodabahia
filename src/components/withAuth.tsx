@@ -4,6 +4,7 @@ import { getDictionary } from '@/lib/get-dictionary';
 import AccessDenied from './AccessDenied';
 import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 // Define the props that the wrapped component will receive
 type WrappedComponentProps = {
@@ -14,24 +15,45 @@ type WrappedComponentProps = {
 
 // Define the props that the HOC receives from its parent
 type HOCProps = {
-    dictionary: Awaited<ReturnType<typeof getDictionary>>;
     lang: Locale;
     children?: React.ReactNode;
 };
 
+/**
+ * A Higher-Order Component to protect routes based on a simulated 'seller' role.
+ * In a real app, this would check the user's roles/permissions from their profile.
+ */
 const withAuth = <P extends object>(
-  WrappedComponent: ComponentType<P & WrappedComponentProps>
+  WrappedComponent: ComponentType<P>
 ) => {
-  const WithAuthComponent = (props: P & HOCProps) => {
-    const { dictionary, lang, ...rest } = props;
+  const WithAuthComponent = (props: Omit<P, keyof WrappedComponentProps> & HOCProps) => {
+    const { lang, ...rest } = props;
+    const { user, loading } = useAuth();
+    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
 
-    // In a real app, you would have logic here to check for an authenticated user session
-    // For this prototype, we use an environment variable to simulate access control
-    const isDevelopment = process.env.NEXT_PUBLIC_APP_MODE === 'development';
-    const hasPermission = isDevelopment;
+    useEffect(() => {
+        const fetchDictionary = async () => {
+            const dict = await getDictionary(lang);
+            setDictionary(dict);
+        };
+        fetchDictionary();
+    }, [lang]);
+    
+    // In a real app, you would have more complex logic here to check for an authenticated user's role.
+    // For this prototype, we'll just check if the user is logged in.
+    const hasPermission = !!user;
 
-    if (!dictionary) {
-      return <div>Loading...</div>; // Or a proper loading state
+    if (loading || !dictionary) {
+        return (
+             <div className="flex flex-col min-h-screen">
+                <header className="p-4 border-b">
+                    <Skeleton className="h-10 w-full" />
+                </header>
+                <main className="flex-1 p-4">
+                    <Skeleton className="h-[calc(100vh-150px)] w-full" />
+                </main>
+            </div>
+        );
     }
 
     if (!hasPermission) {
@@ -39,7 +61,7 @@ const withAuth = <P extends object>(
     }
 
     // Pass the required props to the wrapped component
-    const componentProps = { ...rest, dictionary, lang } as P & WrappedComponentProps;
+    const componentProps = { ...rest, dictionary, lang } as P;
 
     return <WrappedComponent {...componentProps} />;
   };

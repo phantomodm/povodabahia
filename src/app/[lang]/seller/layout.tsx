@@ -2,25 +2,11 @@
 'use client';
 
 import { SellerSidebar } from "@/components/SellerSidebar";
-import AccessDenied from "@/components/AccessDenied";
 import { Locale } from "@/i18n-config";
-import { getDictionary } from "@/lib/get-dictionary";
-import { useEffect, useState } from "react";
 import withAuth from "@/components/withAuth";
 
 
-function SellerLayout({ children, lang }: { children: React.ReactNode, lang: Locale }) {
-    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
-
-    useEffect(() => {
-        const fetchDictionary = async () => {
-            const dict = await getDictionary(lang);
-            setDictionary(dict);
-        };
-        fetchDictionary();
-    }, [lang]);
-
-
+function SellerLayout({ children, lang, dictionary }: { children: React.ReactNode, lang: Locale, dictionary: any }) {
     if (!dictionary) {
         return <div>Loading...</div>; // Or a proper loading state
     }
@@ -34,12 +20,5 @@ function SellerLayout({ children, lang }: { children: React.ReactNode, lang: Loc
       )
 }
 
-// We wrap the authorized layout with withAuth HOC
-const AuthenticatedSellerLayout = withAuth(SellerLayout);
-
-
-// This is the main export which is a server component that fetches the dictionary
-export default function Layout({ children, params: { lang } }: { children: React.ReactNode, params: { lang: Locale }}) {
-    // The dictionary is fetched in the client component now
-    return <AuthenticatedSellerLayout lang={lang}>{children}</AuthenticatedSellerLayout>
-}
+// We wrap the authorized layout with withAuth HOC to protect the seller section
+export default withAuth(SellerLayout);
