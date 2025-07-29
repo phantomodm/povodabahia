@@ -33,7 +33,7 @@ export async function createPost(formData: FormData) {
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: parsed.data.content,
       likes: 0,
-      comments: 0, // Initialize comment count
+      commentsCount: 0, // Initialize comment count
       createdAt: FieldValue.serverTimestamp(),
     });
 
@@ -78,7 +78,7 @@ export async function createComment(formData: FormData) {
             content: parsed.data.commentContent,
             createdAt: FieldValue.serverTimestamp(),
         });
-        transaction.update(postRef, { comments: FieldValue.increment(1) });
+        transaction.update(postRef, { commentsCount: FieldValue.increment(1) });
     });
     
     revalidatePath("/[lang]/social");
@@ -93,7 +93,7 @@ export async function createComment(formData: FormData) {
 
 export async function getPosts() {
     try {
-        const snapshot = await db.collection("posts").orderBy("createdAt", "desc").get();
+        const snapshot = await db.collection("posts").orderBy("createdAt", "desc").limit(20).get();
         if (snapshot.empty) {
             return [];
         }
@@ -102,7 +102,7 @@ export async function getPosts() {
             const data = doc.data();
             
             // Fetch comments for each post
-            const commentsSnapshot = await doc.ref.collection("comments").orderBy("createdAt", "asc").get();
+            const commentsSnapshot = await doc.ref.collection("comments").orderBy("createdAt", "asc").limit(5).get();
             const comments = commentsSnapshot.docs.map(commentDoc => {
                 const commentData = commentDoc.data();
                 return {
@@ -131,7 +131,17 @@ export async function getPosts() {
 export async function deletePost(id: string) {
     try {
         // In a real app, you'd add security rules to ensure only the post author or an admin can delete.
-        await db.collection("posts").doc(id).delete();
+        const postRef = db.collection("posts").doc(id);
+        const commentsSnapshot = await postRef.collection('comments').get();
+        
+        const batch = db.batch();
+        commentsSnapshot.docs.forEach(doc => {
+            batch.delete(doc.ref);
+        });
+        batch.delete(postRef);
+
+        await batch.commit();
+
         revalidatePath("/[lang]/social");
         revalidatePath("/[lang]/timeline");
         return { success: true };

@@ -116,7 +116,7 @@ export default async function SocialPage({ params: { lang } }: { params: { lang:
                       <Heart className="w-5 h-5"/> {post.likes}
                     </Button>
                     <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
-                      <MessageCircle className="w-5 h-5"/> {post.comments}
+                      <MessageCircle className="w-5 h-5"/> {post.comments.length}
                     </Button>
                     <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
                       <Share2 className="w-5 h-5"/> Compartilhar
