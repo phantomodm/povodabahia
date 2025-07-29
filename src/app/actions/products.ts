@@ -138,7 +138,7 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
         deletedCount++;
       } else if (action === 'update' && id) {
         const docRef = db.collection("products").doc(id);
-        const cleanData = Object.fromEntries(Object.entries(productData).filter(([_, v]) => v !== undefined));
+        const cleanData = Object.fromEntries(Object.entries(productData).filter(([_, v]) => v !== undefined && v !== null && v !== ''));
         if (Object.keys(cleanData).length > 0) {
            batch.update(docRef, cleanData);
            updatedCount++;

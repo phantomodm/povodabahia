@@ -78,7 +78,9 @@ export function ProductUploader() {
                     if (results.errors.length) {
                         setParseError(`Erro na linha ${results.errors[0].row}: ${results.errors[0].message}`);
                     } else {
-                        setProducts(results.data);
+                        // Filter out any objects that are empty (e.g. just have an empty name)
+                        const cleanData = results.data.filter((row: any) => Object.values(row).some(val => val !== ''));
+                        setProducts(cleanData);
                     }
                 },
             });
