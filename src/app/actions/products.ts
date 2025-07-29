@@ -51,6 +51,9 @@ export async function createProduct(formData: FormData) {
     const docRef = await db.collection("products").add({
       ...parsed.data,
       seller: "Artesanato da Ilha",
+      // This is a placeholder for the seller's Stripe Connect account ID.
+      // In a real app, this would come from the authenticated seller's user profile.
+      sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",
       createdAt: new Date(),
       description: processedData.enhancedDescription,
       category: processedData.category,
@@ -148,6 +151,7 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
         batch.set(docRef, {
             ...productData,
             seller: "Artesanato da Ilha",
+            sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", // Placeholder
             createdAt: FieldValue.serverTimestamp(),
         });
         createdCount++;

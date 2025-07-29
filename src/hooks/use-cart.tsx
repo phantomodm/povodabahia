@@ -2,6 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useToast } from './use-toast';
 
 export type CartItem = {
     id: string; // A unique ID for the cart item, e.g., `${productId}-${variantSku}`
@@ -11,6 +12,8 @@ export type CartItem = {
     quantity: number;
     imageUrl?: string;
     variant?: Record<string, string>;
+    seller: string;
+    sellerStripeAccountId: string;
 };
 
 export type Cart = {
@@ -45,6 +48,7 @@ const getInitialCart = (): Cart => {
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<Cart>({ items: [], deliveryFee: 5.00 });
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   // Effect to load cart from localStorage on initial client-side render
   useEffect(() => {
@@ -65,6 +69,16 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const addItem = (itemToAdd: CartItem) => {
     setCart(prevCart => {
+      // Enforce single-seller cart
+      if (prevCart.items.length > 0 && prevCart.items[0].sellerStripeAccountId !== itemToAdd.sellerStripeAccountId) {
+        toast({
+            title: "Carrinho Atualizado",
+            description: "Seu carrinho foi limpo pois só é possível comprar de um vendedor por vez.",
+            variant: "destructive"
+        });
+        return { ...prevCart, items: [itemToAdd] }; // Start a new cart with the new item
+      }
+
       const existingItemIndex = prevCart.items.findIndex(item => item.id === itemToAdd.id);
       
       if (existingItemIndex > -1) {

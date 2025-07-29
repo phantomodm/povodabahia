@@ -157,6 +157,8 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
           quantity: quantity,
           imageUrl: product.imageUrl,
           variant: selectedVariant.options,
+          seller: product.seller,
+          sellerStripeAccountId: product.sellerStripeAccountId
       };
 
       addItem(itemToAdd);
