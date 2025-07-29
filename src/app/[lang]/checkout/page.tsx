@@ -7,8 +7,8 @@ import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCart } from "@/hooks/use-cart";
-import type { Cart } from "@/hooks/use-cart";
+import { useCart } from "@/hooks/use-cart.tsx";
+import type { Cart } from "@/hooks/use-cart.tsx";
 import { useEffect, useState } from "react";
 
 const Checkout = dynamic(() => import('@/components/Checkout').then(mod => mod.Checkout), {

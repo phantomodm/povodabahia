@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { i18n } from '@/i18n-config';
 import { AuthProvider } from '@/hooks/use-auth';
-import { CartProvider } from '@/hooks/use-cart';
+import { CartProvider } from '@/hooks/use-cart.tsx';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))

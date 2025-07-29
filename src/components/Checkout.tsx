@@ -8,8 +8,8 @@ import { Separator } from "@/components/ui/separator";
 import { MapPin, CreditCard, ShoppingBag, MoreHorizontal, Trash2 } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Badge } from "./ui/badge";
-import { useCart } from "@/hooks/use-cart";
-import type { CartItem, Cart } from "@/hooks/use-cart";
+import { useCart } from "@/hooks/use-cart.tsx";
+import type { CartItem, Cart } from "@/hooks/use-cart.tsx";
 import Image from "next/image";
 
 type CheckoutProps = {

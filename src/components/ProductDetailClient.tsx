@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
-import { useCart, CartItem } from "@/hooks/use-cart";
+import { useCart, CartItem } from "@/hooks/use-cart.tsx";
 import { useToast } from "@/hooks/use-toast";
 
 type ProductOption = {
