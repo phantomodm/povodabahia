@@ -17,6 +17,8 @@ import { sendMessage } from "@/app/actions/chat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { getUserProfile } from "@/app/actions/users";
 
 type Message = {
     id: string;
@@ -37,8 +39,11 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
   const [newMessage, setNewMessage] = useState("");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [userProfile, setUserProfile] = useState<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
+  const datingFreeMessageLimit = useFeatureFlag("dating_free_message_limit");
+
   const t = dictionary.dating_chat;
   
   // In a real app, you'd fetch match details from a database
@@ -53,6 +58,15 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
   };
 
   useEffect(scrollToBottom, [messages]);
+  
+  useEffect(() => {
+    if (!user) return;
+    const fetchProfile = async () => {
+        const profile = await getUserProfile(user.uid);
+        setUserProfile(profile);
+    }
+    fetchProfile();
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -76,10 +90,15 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
 
     return () => unsubscribe(); // Cleanup listener on unmount
   }, [user, matchId]);
+  
+  const isMessageLimitReached = 
+    userProfile?.subscriptionTier !== 'premium' && 
+    messages.filter(m => m.senderId === user?.uid).length >= (datingFreeMessageLimit as number || 5);
+
 
   const handleSendMessage = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!newMessage.trim() || !user) return;
+      if (!newMessage.trim() || !user || isMessageLimitReached) return;
       
       const messageContent = newMessage;
       setNewMessage(""); // Optimistically clear input
@@ -155,14 +174,15 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
          <div ref={messagesEndRef} />
       </div>
       
-      {error && (
+      {isMessageLimitReached && (
          <div className="p-4">
             <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Limite Atingido</AlertTitle>
                 <AlertDescription>
-                    {error} 
+                    Você atingiu o limite de mensagens para este chat.
                     <Link href={`/${lang}/dating`} className="font-bold underline ml-1">Fazer upgrade</Link>
+                    {' '}para enviar mensagens ilimitadas.
                 </AlertDescription>
             </Alert>
          </div>
@@ -175,9 +195,9 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
               className="h-12"
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
-              disabled={isPending || !!error}
+              disabled={isPending || isMessageLimitReached}
             />
-            <Button type="submit" size="icon" className="h-12 w-12 bg-accent hover:bg-accent/90" disabled={isPending || !newMessage.trim() || !!error}>
+            <Button type="submit" size="icon" className="h-12 w-12 bg-accent hover:bg-accent/90" disabled={isPending || !newMessage.trim() || isMessageLimitReached}>
                 <Send className="h-6 w-6"/>
             </Button>
         </div>

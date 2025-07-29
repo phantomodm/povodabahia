@@ -2,7 +2,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier } from "firebase/auth";
-import { getRemoteConfig, fetchAndActivate, getBoolean, RemoteConfig } from "firebase/remote-config";
+import { getRemoteConfig, fetchAndActivate, getBoolean, getNumber, RemoteConfig } from "firebase/remote-config";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 
@@ -42,11 +42,12 @@ if (typeof window !== 'undefined') {
       "dating_video_chat_enabled": true,
       "dating_caminhos_conectados_enabled": true,
       "dating_premium_tier_enabled": true,
+      "dating_free_message_limit": 5, // New configurable limit
 
       // --- Services Module ---
       "services_enabled": true,
       "services_video_chat_enabled": true,
-      "services_paid_consultations_enabled": false, // New feature, disabled by default
+      "services_paid_consultations_enabled": false,
       "services_show_individual_workers_tab": true,
 
       // --- Marketplace Module ---
@@ -69,4 +70,4 @@ if (typeof window !== 'undefined') {
 }
 
 
-export { app, db, auth, remoteConfig, getBoolean, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier };
+export { app, db, auth, remoteConfig, getBoolean, getNumber, GoogleAuthProvider, FacebookAuthProvider, AppleAuthProvider, PhoneAuthProvider, RecaptchaVerifier };

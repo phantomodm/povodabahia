@@ -6,6 +6,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { getUserProfile } from "./users";
 
+// This constant should be kept in sync with the default value in Firebase Remote Config
 const DATING_CHAT_MESSAGE_LIMIT = 5;
 
 /**
@@ -56,6 +57,7 @@ export async function sendMessage(senderId: string, receiverId: string, content:
             const isPremium = userProfile?.subscriptionTier === 'premium';
 
             if (!isPremium) {
+                // The limit is checked on the server for security.
                 const messagesSnapshot = await messagesRef.where('senderId', '==', senderId).get();
                 if (messagesSnapshot.size >= DATING_CHAT_MESSAGE_LIMIT) {
                     return { error: "Você atingiu o limite de mensagens para este chat. Faça um upgrade para continuar a conversa." };
@@ -77,8 +79,10 @@ export async function sendMessage(senderId: string, receiverId: string, content:
         }, { merge: true });
 
         // Revalidate the chat page path for both participants
-        revalidatePath(`/[lang]/${collectionPath.replace('_chats', '')}/chat/${receiverId}`);
-        revalidatePath(`/[lang]/${collectionPath.replace('_chats', '')}/chat/${senderId}`);
+        const langAgnosticPath = `/[lang]/${collectionPath.replace('_chats', '')}/chat/${receiverId}`;
+        revalidatePath(langAgnosticPath);
+        revalidatePath(langAgnosticPath.replace(receiverId, senderId));
+
 
         return { success: true };
 
@@ -87,4 +91,3 @@ export async function sendMessage(senderId: string, receiverId: string, content:
         return { error: "Failed to send message." };
     }
 }
-
