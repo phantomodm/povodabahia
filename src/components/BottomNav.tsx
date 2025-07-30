@@ -14,7 +14,7 @@ export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: A
   const navItems = [
     { href: `/${lang}/`, label: t.home, icon: Home },
     { href: `/${lang}/journalism`, label: t.journalism, icon: Newspaper },
-    { href: `/${lang}/timeline`, label: t.timeline, icon: Newspaper },
+    { href: `/${lang}/social`, label: t.social, icon: MessagesSquare },
     { href: `/${lang}/market`, label: t.marketplace, icon: Store },
   ];
 

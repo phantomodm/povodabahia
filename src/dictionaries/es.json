@@ -31,7 +31,7 @@
     },
     "nav": {
         "home": "Inicio",
-        "timeline": "Cronología",
+        "social": "Social",
         "journalism": "Periodismo",
         "forum": "Foro",
         "community": "Comunidad",
@@ -47,7 +47,7 @@
     },
     "header": {
         "title": "Povo da Bahia",
-        "timeline": "Cronología Ginga",
+        "social": "Feed Social",
         "journalism": "Reportero de la Calle",
         "community": "Comunidad y Eventos",
         "forum": "Saber Compartido",

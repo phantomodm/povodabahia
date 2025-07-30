@@ -31,7 +31,7 @@
     },
     "nav": {
         "home": "Accueil",
-        "timeline": "Fil d'actualité",
+        "social": "Social",
         "journalism": "Journalisme",
         "forum": "Forum",
         "community": "Communauté",
@@ -47,7 +47,7 @@
     },
     "header": {
         "title": "Les gens de Bahia",
-        "timeline": "Fil d'actualité Ginga",
+        "social": "Fil social",
         "journalism": "Reporter de Rue",
         "community": "Communauté et événements",
         "forum": "Savoir Partagé",

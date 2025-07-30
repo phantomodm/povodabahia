@@ -31,7 +31,7 @@
     },
     "nav": {
         "home": "Home",
-        "timeline": "Timeline",
+        "social": "Social",
         "journalism": "Giornalismo",
         "forum": "Forum",
         "community": "Comunità",
@@ -47,7 +47,7 @@
     },
     "header": {
         "title": "Gente di Bahia",
-        "timeline": "Timeline Ginga",
+        "social": "Feed Sociale",
         "journalism": "Reporter di Strada",
         "community": "Comunità ed eventi",
         "forum": "Sapere Condiviso",

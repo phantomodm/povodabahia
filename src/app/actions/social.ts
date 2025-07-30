@@ -54,7 +54,6 @@ export async function createPost(formData: FormData) {
     });
 
     revalidatePath("/[lang]/social");
-    revalidatePath("/[lang]/timeline");
     return { success: true };
   } catch (error) {
     console.error("Error creating post:", error);
@@ -98,7 +97,6 @@ export async function createComment(formData: FormData) {
     });
     
     revalidatePath("/[lang]/social");
-    revalidatePath("/[lang]/timeline");
     return { success: true };
 
   } catch (error) {
@@ -159,7 +157,6 @@ export async function deletePost(id: string) {
         await batch.commit();
 
         revalidatePath("/[lang]/social");
-        revalidatePath("/[lang]/timeline");
         return { success: true };
     } catch (error) {
         console.error("Error deleting post:", error);
@@ -175,7 +172,6 @@ export async function likePost(id: string) {
             likes: FieldValue.increment(1)
         });
         revalidatePath("/[lang]/social");
-        revalidatePath("/[lang]/timeline");
         return { success: true };
     } catch (error) {
         console.error("Error liking post:", error);

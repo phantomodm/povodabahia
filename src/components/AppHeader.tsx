@@ -50,7 +50,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
 
   const menuItems = [
-      { href: `/${lang}/social`, label: tNav.timeline, icon: Newspaper },
+      { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
       { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
       { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
@@ -69,7 +69,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
     
     switch (currentPath) {
       case 'social':
-        return tHeader.timeline;
+        return tHeader.social;
       case 'forum':
         return tHeader.forum;
       case 'journalism':
@@ -98,8 +98,6 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return "Login";
       case 'checkout':
           return dictionary.checkout.title;
-      case 'timeline':
-        return tHeader.timeline;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }

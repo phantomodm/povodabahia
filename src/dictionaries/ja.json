@@ -31,7 +31,7 @@
     },
     "nav": {
         "home": "ホーム",
-        "timeline": "タイムライン",
+        "social": "ソーシャル",
         "journalism": "ジャーナリズム",
         "forum": "フォーラム",
         "community": "コミュニティ",
@@ -47,7 +47,7 @@
     },
     "header": {
         "title": "バイーアの人々",
-        "timeline": "ギンガのタイムライン",
+        "social": "ソーシャルフィード",
         "journalism": "ストリートレポーター",
         "community": "コミュニティとイベント",
         "forum": "共有知識",

@@ -31,7 +31,7 @@
     },
     "nav": {
         "home": "Start",
-        "timeline": "Timeline",
+        "social": "Sozial",
         "journalism": "Journalismus",
         "forum": "Forum",
         "community": "Gemeinschaft",
@@ -47,7 +47,7 @@
     },
     "header": {
         "title": "Leute von Bahia",
-        "timeline": "Ginga Timeline",
+        "social": "Sozialer Feed",
         "journalism": "Straßenreporter",
         "community": "Gemeinschaft & Events",
         "forum": "Geteiltes Wissen",
