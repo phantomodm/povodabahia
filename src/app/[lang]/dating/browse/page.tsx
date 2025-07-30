@@ -6,7 +6,7 @@ import { MainLayout } from "@/components/MainLayout";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { useEffect, useState, useTransition } from "react";
-import { getPotentialMatches, likeUser } from "@/app/actions/dating";
+import { getPotentialMatches, likeUser, dislikeUser } from "@/app/actions/dating";
 import { useAuth } from "@/hooks/use-auth";
 import { DatingCard } from "@/components/DatingCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,6 +50,8 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
                         className: "bg-primary text-primary-foreground",
                     })
                 }
+            } else {
+                await dislikeUser(userId);
             }
             // Move to the next card regardless of action
             setCurrentIndex(prev => prev + 1);
@@ -57,7 +59,7 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
     };
 
     const isLoading = authLoading || loadingProfiles;
-    const currentProfile = !isLoading && profiles.length > 0 ? profiles[currentIndex] : null;
+    const currentProfile = !isLoading && profiles.length > currentIndex ? profiles[currentIndex] : null;
 
     return (
         <MainLayout lang={lang} dictionary={dictionary}>
@@ -122,3 +124,5 @@ export default function DatingBrowsePage({ params: { lang } }: { params: { lang:
     
     return <DatingBrowseClient dictionary={dictionary} lang={lang} />;
 }
+
+    

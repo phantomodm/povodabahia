@@ -135,25 +135,109 @@ export async function getUsersWhoLikedMe() {
 }
 
 
+/**
+ * Fetches potential matches for the current user based on their preferences.
+ * @returns A list of potential user profiles to show in the browse/swipe interface.
+ */
 export async function getPotentialMatches() {
+  const currentUser = await getAuthenticatedUser();
+  if (!currentUser) {
+    return { error: 'User not authenticated.' };
+  }
+  const currentUserId = currentUser.uid;
+
+  try {
+    const userProfile = await getUserProfile(currentUserId);
+    if (!userProfile || !userProfile.gender || !userProfile.interestedIn) {
+      return { error: 'User profile is incomplete. Please finish onboarding.' };
+    }
+
+    // 1. Determine which gender(s) to query for
+    let queryGender: string | null = null;
+    if (userProfile.interestedIn === 'male' || userProfile.interestedIn === 'female') {
+      queryGender = userProfile.interestedIn;
+    } 
+    // If 'everyone', we don't filter by gender.
+
+    // 2. Fetch users who have already been interacted with (liked or disliked)
+    const likesSentSnapshot = await db.collection('users').doc(currentUserId).collection('likesSent').get();
+    const dislikesSentSnapshot = await db.collection('users').doc(currentUserId).collection('dislikesSent').get();
+    
+    const interactedUserIds = new Set([
+        ...likesSentSnapshot.docs.map(doc => doc.id),
+        ...dislikesSentSnapshot.docs.map(doc => doc.id),
+        currentUserId // Exclude the user themselves
+    ]);
+
+    // 3. Build the base query
+    let baseQuery: admin.firestore.Query = db.collection('users').where('datingUsername', '!=', null);
+    
+    if (queryGender) {
+        baseQuery = baseQuery.where('gender', '==', queryGender);
+    }
+
+    // 4. Fetch potential matches
+    const snapshot = await baseQuery.limit(50).get(); // Limit initial fetch for performance
+
+    if (snapshot.empty) {
+        return { data: [] };
+    }
+
+    // 5. Filter out already-interacted users and score the rest
+    const potentialMatches = snapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(user => !interactedUserIds.has(user.id))
+      .map((user: any) => {
+        // Simple scoring based on shared interests
+        const currentUserInterests = new Set(userProfile.interests || []);
+        const potentialMatchInterests = new Set(user.interests || []);
+        const sharedInterests = [...currentUserInterests].filter(interest => potentialMatchInterests.has(interest));
+        
+        let score = 0;
+        score += sharedInterests.length * 10; // 10 points for each shared interest
+
+        // In a real app, you could add more scoring logic:
+        // - Proximity score based on location
+        // - Age difference score
+        // - Profile completeness score
+
+        return { ...user, score };
+      })
+      .sort((a, b) => b.score - a.score) // Sort by highest score
+      .slice(0, 20); // Return the top 20 matches
+
+    return { data: potentialMatches };
+
+  } catch (error) {
+    console.error('Error getting potential matches:', error);
+    return { error: 'Failed to fetch potential matches.' };
+  }
+}
+
+/**
+ * Records a "dislike" from the current authenticated user to another user.
+ * @param dislikedUserId The ID of the user being disliked.
+ */
+export async function dislikeUser(dislikedUserId: string) {
     const currentUser = await getAuthenticatedUser();
     if (!currentUser) {
         return { error: 'User not authenticated.' };
     }
+    const currentUserId = currentUser.uid;
+
+    if (currentUserId === dislikedUserId) {
+        return { error: "You can't dislike yourself." };
+    }
 
     try {
-        // In a real app, this would be a complex query with filtering based on preferences,
-        // location, and excluding users already interacted with.
-        // For this prototype, we'll fetch a few random users.
-        const snapshot = await db.collection('users').where('datingUsername', '!=', null).limit(10).get();
-        const potentialMatches = snapshot.docs
-            .map(doc => ({ id: doc.id, ...doc.data() }))
-            // Exclude the current user from their own match list
-            .filter(user => user.id !== currentUser.uid);
-
-        return { data: potentialMatches };
+        const currentUserRef = db.collection('users').doc(currentUserId);
+        const dislikesSentRef = currentUserRef.collection('dislikesSent').doc(dislikedUserId);
+        await dislikesSentRef.set({ dislikedAt: FieldValue.serverTimestamp() });
+        return { success: true };
     } catch (error) {
-        console.error('Error getting potential matches:', error);
-        return { error: 'Failed to fetch potential matches.' };
+        console.error('Error disliking user:', error);
+        return { error: 'Failed to process dislike.' };
     }
 }
+
+    
