@@ -51,6 +51,37 @@ Based on the information, provide the following:
 };
 
 
+/**
+ * Dynamically configures and returns an AI instance based on the seller's profile.
+ * This allows using seller-specific API keys and providers.
+ * @param sellerId The ID of the seller.
+ * @returns A configured Genkit AI instance.
+ */
+async function getSellerAI(sellerId: string): Promise<AI> {
+    const sellerProfile = await getSellerProfile(sellerId);
+
+    // Future enhancement: Add logic here to support multiple AI providers.
+    // Example:
+    // if (sellerProfile?.openAIApiKey) {
+    //   const { openAI } = await import('@genkit-ai/openai');
+    //   return new AI({ plugins: [openAI({ apiKey: sellerProfile.openAIApiKey })] });
+    // }
+    
+    if (sellerProfile?.googleApiKey) {
+        return new AI({
+            plugins: [
+                googleAI({ apiKey: sellerProfile.googleApiKey })
+            ]
+        });
+    }
+
+    // Fallback to the default application-wide AI instance if no key is found
+    // This could be changed to throw an error to enforce seller-provided keys.
+    const { ai } = await import('@/ai/genkit');
+    return ai;
+}
+
+
 export const processProductFlow = genkit.defineFlow(
   {
     name: 'processProductFlow',
@@ -59,18 +90,8 @@ export const processProductFlow = genkit.defineFlow(
   },
   async (input) => {
     
-    const sellerProfile = await getSellerProfile(input.sellerId);
-    if (!sellerProfile?.googleApiKey) {
-        throw new Error("Seller API key is not configured. Please add a Google AI API key in the seller settings.");
-    }
-
-    // Dynamically configure Genkit with the seller's API key
-    const sellerAI = new AI({
-        plugins: [
-            googleAI({ apiKey: sellerProfile.googleApiKey })
-        ]
-    });
-
+    const sellerAI = await getSellerAI(input.sellerId);
+    
     // Define the prompt using the dynamic AI instance
     const productEnhancerPrompt = sellerAI.definePrompt(productEnhancerPromptTemplate);
     
