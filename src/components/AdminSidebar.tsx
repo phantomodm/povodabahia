@@ -37,8 +37,8 @@ export function AdminSidebar({
   const t = dictionary.admin_nav
 
   const menuItems = [
-    { id: "dashboard", icon: LayoutGrid, href: "/admin/dashboard" },
-    { id: "moderate", icon: Shield, href: "/admin/moderate" },
+    { id: "dashboard", label: t.dashboard, icon: LayoutGrid, href: "/admin/dashboard" },
+    { id: "moderate", label: t.moderate, icon: Shield, href: "/admin/moderate" },
   ]
 
   return (
@@ -66,9 +66,9 @@ export function AdminSidebar({
                 return (
                     <SidebarMenuItem key={item.id}>
                         <Link href={`/${lang}${item.href}`}>
-                            <SidebarMenuButton tooltip={t[item.id as keyof typeof t]} isActive={isActive}>
+                            <SidebarMenuButton tooltip={item.label} isActive={isActive}>
                                 <item.icon />
-                                <span className="group-data-[collapsible=icon]:hidden">{t[item.id as keyof typeof t]}</span>
+                                <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                             </SidebarMenuButton>
                         </Link>
                     </SidebarMenuItem>

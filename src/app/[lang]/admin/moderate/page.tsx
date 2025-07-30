@@ -15,7 +15,7 @@ export default function AdminModeratePage() {
                     <CardHeader>
                         <CardTitle>Ferramenta de Moderação de Conteúdo</CardTitle>
                         <CardDescription>
-                            Use a IA para analisar textos gerados por usuários em busca de violações das diretrizes da comunidade.
+                            Use a IA para analisar textos gerados por usuários (como reportagens e perguntas no fórum) em busca de violações das diretrizes da comunidade.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -27,7 +27,7 @@ export default function AdminModeratePage() {
                     <CardHeader>
                         <CardTitle>Geração Automática de Conteúdo</CardTitle>
                         <CardDescription>
-                           Use a IA para gerar conteúdo novo e envolvente para o aplicativo, como vídeos de descoberta para locais turísticos.
+                           Use a IA para gerar conteúdo novo e envolvente para o aplicativo, como vídeos de descoberta para locais turísticos, usando a localização atual como contexto.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="pt-4">
@@ -39,7 +39,7 @@ export default function AdminModeratePage() {
                     <CardHeader>
                         <CardTitle>Configuração de Localização Global</CardTitle>
                         <CardDescription>
-                            Defina uma localização para todo o aplicativo para dar contexto à IA ao gerar conteúdo ou para fins de teste.
+                            Defina manualmente uma localização para todo o aplicativo. Isso é útil para testar como o conteúdo gerado pela IA se adapta a diferentes cidades.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="pt-4">
