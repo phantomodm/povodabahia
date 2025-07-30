@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { LocationProvider } from "@/hooks/use-location";
 import { ModerationTool } from "@/components/ModerationTool";
 import { LocationSettings } from "@/components/LocationSettings";
+import { ContentGeneration } from "@/components/ContentGeneration";
 
 export default function AdminModeratePage() {
     return (
@@ -21,6 +22,19 @@ export default function AdminModeratePage() {
                         <ModerationTool />
                     </CardContent>
                 </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Geração Automática de Conteúdo</CardTitle>
+                        <CardDescription>
+                           Use a IA para gerar conteúdo novo e envolvente para o aplicativo, como vídeos de descoberta para locais turísticos.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="pt-4">
+                        <ContentGeneration />
+                    </CardContent>
+                </Card>
+
                  <Card>
                     <CardHeader>
                         <CardTitle>Configuração de Localização Global</CardTitle>
