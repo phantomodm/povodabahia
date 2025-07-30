@@ -10,3 +10,4 @@ import '@/ai/flows/calculate-shipping.ts';
 import '@/ai/flows/generate-speech.ts';
 import '@/ai/flows/generate-article.ts';
 import '@/ai/flows/infer-psychological-profile.ts';
+import '@/ai/flows/infer-user-interests.ts';
