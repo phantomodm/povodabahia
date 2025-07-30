@@ -37,13 +37,13 @@
         "community": "Community",
         "network": "Network",
         "notifications": "Notifications",
-        "admin": "Admin",
         "menu": "Menu",
         "profile": "Profile",
         "marketplace": "Market",
         "dating": "Dating",
         "likes": "Likes",
-        "tourism": "Tourism"
+        "tourism": "Tourism",
+        "seller_dashboard": "Seller Dashboard"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -53,13 +53,13 @@
         "forum": "Shared Knowledge",
         "network": "Network",
         "notifications": "Notifications",
-        "admin": "Admin Tools",
         "food": "Delivery",
         "market": "Bahian Showcase",
         "services": "Services Directory",
         "dating": "Tropical Encounter",
         "profile": "My Profile",
-        "tourism": "Tourism"
+        "tourism": "Tourism",
+        "seller_dashboard": "Seller Dashboard"
     },
     "food": {
         "title": "Delivery",
@@ -269,7 +269,7 @@
         "orders": "My Orders",
         "sales": "My Sales",
         "promotions": "Promotions",
-        "settings": "My Store",
+        "settings": "Settings",
         "subscription": "My Subscription",
         "support": "Support",
         "back_to_app": "Back to App",

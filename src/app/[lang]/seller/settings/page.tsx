@@ -1,4 +1,6 @@
 
+'use client';
+
 import { getProducts, updateSale } from "@/app/actions/products";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +10,62 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 import { format } from 'date-fns';
 import Image from "next/image";
+import { useEffect, useState, useTransition } from "react";
+import dynamic from 'next/dynamic';
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLocation } from "@/hooks/use-location";
+import { useToast } from "@/components/ui/use-toast";
+import { LoaderCircle, Sparkles, Wand2 } from "lucide-react";
+import { generateDiscoveryVideo } from "@/ai/flows/generate-discovery-video";
+import { LocationProvider } from "@/hooks/use-location";
+
+const LocationSettings = dynamic(() => import('@/components/LocationSettings').then(mod => mod.LocationSettings), {
+    loading: () => <Skeleton className="h-24 w-full" />,
+});
+
+
+function ContentGenerationSection() {
+    const { city, loading: locationLoading } = useLocation();
+    const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+
+    const handleGenerate = () => {
+        if (!city) {
+            toast({ variant: 'destructive', title: "Localização não definida", description: "Por favor, defina uma cidade para gerar o vídeo." });
+            return;
+        }
+        startTransition(async () => {
+            toast({ title: "Iniciando geração de vídeo...", description: `Buscando um local em ${city}. Isso pode levar um minuto.` });
+            try {
+                const result = await generateDiscoveryVideo({ city });
+                toast({ title: "Vídeo Gerado com Sucesso!", description: `Vídeo para ${result.locationName} foi criado e salvo.` });
+            } catch (error: any) {
+                console.error(error);
+                toast({ variant: 'destructive', title: "Erro ao Gerar Vídeo", description: error.message });
+            }
+        });
+    }
+    
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Wand2 className="w-6 h-6" />
+                    Geração de Conteúdo por IA
+                </CardTitle>
+                <CardDescription>
+                   Use a IA para descobrir um ponto turístico na cidade atual ({city || 'Não definida'}) e gerar um vídeo de marketing para ele.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button onClick={handleGenerate} disabled={locationLoading || isPending || !city}>
+                    {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    {city ? `Gerar Vídeo de ${city}` : 'Defina uma cidade'}
+                </Button>
+            </CardContent>
+        </Card>
+    )
+}
 
 function SaleForm({ product }: { product: any }) {
 
@@ -51,12 +109,25 @@ function SaleForm({ product }: { product: any }) {
     );
 }
 
+function SellerSettingsPageContent() {
+    const [products, setProducts] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
 
-export default async function SellerSettingsPage() {
-    const products = await getProducts();
+    useEffect(() => {
+        const fetchProducts = async () => {
+            const prods = await getProducts();
+            setProducts(prods);
+            setLoading(false);
+        }
+        fetchProducts();
+    }, []);
+
+    if (loading) {
+        return <Skeleton className="h-96 w-full" />
+    }
 
     return (
-        <div className="p-6">
+        <div className="p-6 space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Gerenciar Promoções de Produtos</CardTitle>
@@ -96,6 +167,28 @@ export default async function SellerSettingsPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <ContentGenerationSection />
+            
+            <Card>
+                <CardHeader>
+                    <CardTitle>Configuração de Localização da Loja</CardTitle>
+                    <CardDescription>
+                       Defina a localização da sua loja para contextualizar o conteúdo gerado pela IA.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-4">
+                    <LocationSettings />
+                </CardContent>
+            </Card>
         </div>
+    );
+}
+
+export default function SellerSettingsPage() {
+    return (
+        <LocationProvider>
+            <SellerSettingsPageContent />
+        </LocationProvider>
     )
 }

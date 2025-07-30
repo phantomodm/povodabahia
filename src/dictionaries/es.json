@@ -37,13 +37,13 @@
         "community": "Comunidad",
         "network": "Red",
         "notifications": "Avisos",
-        "admin": "Admin",
         "menu": "Menú",
         "profile": "Perfil",
         "marketplace": "Mercado",
         "dating": "Citas",
         "likes": "Me Gusta",
-        "tourism": "Turismo"
+        "tourism": "Turismo",
+        "seller_dashboard": "Panel de Vendedor"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -53,13 +53,13 @@
         "forum": "Saber Compartido",
         "network": "Red",
         "notifications": "Avisos",
-        "admin": "Herramientas de Admin",
         "food": "Delivery",
         "market": "Vitrina Baiana",
         "services": "Directorio de Servicios",
         "dating": "Encuentro Tropical",
         "profile": "Mi Perfil",
-        "tourism": "Turismo"
+        "tourism": "Turismo",
+        "seller_dashboard": "Panel de Vendedor"
     },
     "food": {
         "title": "Delivery",
@@ -269,7 +269,7 @@
         "orders": "Mis Pedidos",
         "sales": "Mis Ventas",
         "promotions": "Promociones",
-        "settings": "Mi Tienda",
+        "settings": "Ajustes",
         "subscription": "Mi Suscripción",
         "support": "Ayuda",
         "back_to_app": "Volver a la App",

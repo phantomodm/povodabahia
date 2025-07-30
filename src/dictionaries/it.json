@@ -37,13 +37,13 @@
         "community": "Comunità",
         "network": "Rete",
         "notifications": "Notifiche",
-        "admin": "Admin",
         "menu": "Menu",
         "profile": "Profilo",
         "marketplace": "Mercato",
         "dating": "Incontri",
         "likes": "Mi Piace",
-        "tourism": "Turismo"
+        "tourism": "Turismo",
+        "seller_dashboard": "Pannello Venditore"
     },
     "header": {
         "title": "Gente di Bahia",
@@ -53,13 +53,13 @@
         "forum": "Sapere Condiviso",
         "network": "Rete",
         "notifications": "Notifiche",
-        "admin": "Strumenti di amministrazione",
         "food": "Consegna",
         "market": "Vetrina Baiana",
         "services": "Elenco Servizi",
         "dating": "Incontro Tropicale",
         "profile": "Il Mio Profilo",
-        "tourism": "Turismo"
+        "tourism": "Turismo",
+        "seller_dashboard": "Pannello Venditore"
     },
     "food": {
         "title": "Consegna",
@@ -269,7 +269,7 @@
         "orders": "I Miei Ordini",
         "sales": "Le Mie Vendite",
         "promotions": "Promozioni",
-        "settings": "Il Mio Negozio",
+        "settings": "Impostazioni",
         "subscription": "Il Mio Abbonamento",
         "support": "Supporto",
         "back_to_app": "Torna all'App",

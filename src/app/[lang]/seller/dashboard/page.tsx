@@ -1,14 +1,15 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, LineChart, Package, PlusCircle, ShoppingCart, Users, MessageSquare, Megaphone, ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { PlusCircle, ArrowRight, DollarSign, Package, Newspaper, HelpCircle, Users, ShoppingCart, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAppStatistics } from "@/app/actions/stats";
+
 
 const SalesChart = dynamic(() => import('@/components/SalesChart').then(mod => mod.SalesChart), {
     loading: () => <Skeleton className="h-[350px] w-full" />,
@@ -23,8 +24,19 @@ const topProducts = [
 
 export default async function SellerDashboardPage({ params: { lang } }: { params: { lang: Locale }}) {
     const dictionary = await getDictionary(lang);
+    const stats = await getAppStatistics();
     const t = dictionary.seller_dashboard;
     
+    const statCards = [
+        { title: "Total de Usuários", value: stats.totalUsers, icon: Users, description: "Usuários registrados" },
+        { title: "Total de Produtos", value: stats.totalProducts, icon: Package, description: "Itens no marketplace" },
+        { title: "Total de Reportagens", value: stats.totalReports, icon: Newspaper, description: "Notícias da comunidade" },
+        { title: "Total de Perguntas", value: stats.totalQuestions, icon: HelpCircle, description: "Perguntas no fórum" },
+        { title: "Promoções Ativas", value: stats.activeCampaigns, icon: Megaphone, description: "Campanhas de destaque" },
+        { title: "Orçamento Diário Total", value: `R$ ${stats.totalDailyBudget.toFixed(2)}`, icon: DollarSign, description: "Gasto diário em promoções" },
+    ];
+
+
     return (
         <div className="p-4 md:p-6 space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -40,53 +52,25 @@ export default async function SellerDashboardPage({ params: { lang } }: { params
                 </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card>
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {statCards.map((stat) => (
+                    <Card key={stat.title}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{t.dashboard.kpis.total_sales}</CardTitle>
-                        <span className="text-muted-foreground">R$</span>
+                        <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                        <stat.icon className="h-5 w-5 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">R$ 12.345,67</div>
-                        <p className="text-xs text-muted-foreground">+12.5% {t.dashboard.kpis.last_month}</p>
+                        <div className="text-3xl font-bold">{stat.value}</div>
+                        <p className="text-xs text-muted-foreground">{stat.description}</p>
                     </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{t.dashboard.kpis.new_orders}</CardTitle>
-                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">+32</div>
-                        <p className="text-xs text-muted-foreground">+5 {t.dashboard.kpis.today}</p>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{t.dashboard.kpis.storefront_views}</CardTitle>
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">1,402</div>
-                         <p className="text-xs text-muted-foreground">+20.1% {t.dashboard.kpis.last_month}</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{t.dashboard.kpis.average_rating}</CardTitle>
-                        <span className="text-muted-foreground">⭐</span>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">4.9</div>
-                        <p className="text-xs text-muted-foreground">{t.dashboard.kpis.based_on_256_reviews}</p>
-                    </CardContent>
-                </Card>
+                    </Card>
+                ))}
             </div>
             
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
                 <Card className="lg:col-span-4">
                     <CardHeader>
-                        <CardTitle className="font-headline text-2xl">{t.dashboard.sales_chart.title}</CardTitle>
+                        <CardTitle className="font-headline text-2xl">{t.sales_chart.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="pl-2">
                         <SalesChart dictionary={dictionary}/>
@@ -95,8 +79,8 @@ export default async function SellerDashboardPage({ params: { lang } }: { params
 
                  <Card className="lg:col-span-3">
                     <CardHeader>
-                        <CardTitle className="font-headline text-2xl">{t.dashboard.top_products.title}</CardTitle>
-                        <CardDescription>{t.dashboard.top_products.description}</CardDescription>
+                        <CardTitle className="font-headline text-2xl">{t.top_products.title}</CardTitle>
+                        <CardDescription>{t.top_products.description}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
@@ -110,10 +94,10 @@ export default async function SellerDashboardPage({ params: { lang } }: { params
                                      </Avatar>
                                     <div className="flex-grow">
                                         <p className="font-semibold">{product.name}</p>
-                                        <p className="text-sm text-muted-foreground">{product.sales} {t.dashboard.top_products.sales}</p>
+                                        <p className="text-sm text-muted-foreground">{product.sales} {t.top_products.sales}</p>
                                     </div>
                                     <Button variant="outline" size="sm">
-                                        {t.dashboard.top_products.view} <ArrowRight className="ml-1 h-4 w-4" />
+                                        {t.top_products.view} <ArrowRight className="ml-1 h-4 w-4" />
                                     </Button>
                                 </div>
                             ))}

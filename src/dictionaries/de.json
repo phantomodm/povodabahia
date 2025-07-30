@@ -37,13 +37,13 @@
         "community": "Gemeinschaft",
         "network": "Netzwerk",
         "notifications": "Benachrichtigungen",
-        "admin": "Admin",
         "menu": "Menü",
         "profile": "Profil",
         "marketplace": "Marktplatz",
         "dating": "Dating",
         "likes": "Likes",
-        "tourism": "Tourismus"
+        "tourism": "Tourismus",
+        "seller_dashboard": "Verkäufer-Dashboard"
     },
     "header": {
         "title": "Leute von Bahia",
@@ -53,13 +53,13 @@
         "forum": "Geteiltes Wissen",
         "network": "Netzwerk",
         "notifications": "Benachrichtigungen",
-        "admin": "Admin-Werkzeuge",
         "food": "Lieferung",
         "market": "Vitrine Baiana",
         "services": "Dienstleistungsverzeichnis",
         "dating": "Tropisches Treffen",
         "profile": "Mein Profil",
-        "tourism": "Tourismus"
+        "tourism": "Tourismus",
+        "seller_dashboard": "Verkäufer-Dashboard"
     },
     "food": {
         "title": "Lieferung",
@@ -268,7 +268,7 @@
         "orders": "Meine Bestellungen",
         "sales": "Meine Verkäufe",
         "promotions": "Werbeaktionen",
-        "settings": "Mein Shop",
+        "settings": "Einstellungen",
         "subscription": "Mein Abonnement",
         "support": "Hilfe",
         "back_to_app": "Zurück zur App",

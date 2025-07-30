@@ -11,7 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye, Cog } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -56,9 +56,9 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/dating/browse`, label: tNav.dating, icon: Sparkles },
       { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
+      { href: `/${lang}/seller/dashboard`, label: tNav.seller_dashboard, icon: Cog },
       { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
-      { href: `/${lang}/admin/moderate`, label: tNav.admin, icon: Shield },
   ];
 
   const getTitle = () => {
@@ -82,8 +82,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.network;
       case 'notifications':
         return tHeader.notifications;
-      case 'admin':
-        return tHeader.admin;
+      case 'seller':
+        return tHeader.seller_dashboard;
       case 'food':
         return tHeader.food;
       case 'market':

@@ -43,7 +43,7 @@ const menuItems = [
     { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
     { id: "sales", icon: LineChart, href: "/seller/sales" },
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
-    { id: "settings", icon: Store, href: "/seller/settings" },
+    { id: "settings", icon: Settings, href: "/seller/settings" },
     { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
     { id: "support", icon: LifeBuoy, href: "/seller/support" },
 ]

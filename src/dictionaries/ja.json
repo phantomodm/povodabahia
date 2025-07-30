@@ -37,13 +37,13 @@
         "community": "コミュニティ",
         "network": "ネットワーク",
         "notifications": "お知らせ",
-        "admin": "管理者",
         "menu": "メニュー",
         "profile": "プロフィール",
         "marketplace": "市場",
         "dating": "出会い",
         "likes": "いいね",
-        "tourism": "観光"
+        "tourism": "観光",
+        "seller_dashboard": "販売者ダッシュボード"
     },
     "header": {
         "title": "バイーアの人々",
@@ -53,13 +53,13 @@
         "forum": "共有知識",
         "network": "ネットワーク",
         "notifications": "お知らせ",
-        "admin": "管理者ツール",
         "food": "配達",
         "market": "バイーアのショーケース",
         "services": "サービスディレクトリ",
         "dating": "トロピカルな出会い",
         "profile": "マイプロフィール",
-        "tourism": "観光"
+        "tourism": "観光",
+        "seller_dashboard": "販売者ダッシュボード"
     },
     "food": {
         "title": "配達",
@@ -269,7 +269,7 @@
         "orders": "マイ注文",
         "sales": "マイ売上",
         "promotions": "プロモーション",
-        "settings": "マイストア",
+        "settings": "設定",
         "subscription": "マイサブスクリプション",
         "support": "サポート",
         "back_to_app": "アプリに戻る",
