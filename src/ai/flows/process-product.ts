@@ -9,7 +9,8 @@
  * - ProcessProductOutput - The return type for the processProduct function.
  */
 
-import { genkit, AI } from 'genkit';
+import { ai } from '@/ai/genkit';
+import { AI } from 'genkit';
 import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'genkit';
 import { getSellerProfile } from '@/app/actions/sellers';
@@ -77,12 +78,11 @@ async function getSellerAI(sellerId: string): Promise<AI> {
 
     // Fallback to the default application-wide AI instance if no key is found
     // This could be changed to throw an error to enforce seller-provided keys.
-    const { ai } = await import('@/ai/genkit');
     return ai;
 }
 
 
-export const processProductFlow = genkit.defineFlow(
+const processProductFlow = ai.defineFlow(
   {
     name: 'processProductFlow',
     inputSchema: ProcessProductInputSchema,
