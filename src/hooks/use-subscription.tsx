@@ -6,7 +6,7 @@ import { useAuth } from './use-auth';
 import { getUserProfile } from '@/app/actions/users';
 
 type SubscriptionState = {
-  subscriptionTier: 'free' | 'premium' | null;
+  subscriptionTier: 'free' | 'premium' | 'vendor' | null;
   loading: boolean;
 };
 
@@ -14,7 +14,7 @@ const SubscriptionContext = createContext<SubscriptionState | undefined>(undefin
 
 export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading: authLoading } = useAuth();
-  const [subscriptionTier, setSubscriptionTier] = useState<'free' | 'premium' | null>(null);
+  const [subscriptionTier, setSubscriptionTier] = useState<'free' | 'premium' | 'vendor' | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -4,11 +4,31 @@
 import { SellerSidebar } from "@/components/SellerSidebar";
 import { Locale } from "@/i18n-config";
 import withAuth from "@/components/withAuth";
+import { useSubscription } from "@/hooks/use-subscription";
+import AccessDenied from "@/components/AccessDenied";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getDictionary } from "@/lib/get-dictionary";
+import { useEffect, useState } from "react";
 
 
 function SellerLayout({ children, lang, dictionary }: { children: React.ReactNode, lang: Locale, dictionary: any }) {
-    if (!dictionary) {
-        return <div>Loading...</div>; // Or a proper loading state
+    const { subscriptionTier, loading } = useSubscription();
+    
+    if (loading || !dictionary) {
+        return (
+             <div className="flex flex-col min-h-screen">
+                <header className="p-4 border-b">
+                    <Skeleton className="h-10 w-full" />
+                </header>
+                <main className="flex-1 p-4">
+                    <Skeleton className="h-[calc(100vh-150px)] w-full" />
+                </main>
+            </div>
+        );
+    }
+
+    if (subscriptionTier !== 'vendor') {
+        return <AccessDenied dictionary={dictionary.errors} />;
     }
   
     return (

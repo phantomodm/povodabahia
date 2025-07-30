@@ -96,6 +96,14 @@ export async function createProduct(formData: FormData) {
       ratingCount: 0,
       averageRating: 0,
     });
+    
+    // TEMPORARY: Assign vendor subscription on first product creation
+    if (!sellerProfile?.subscriptionTier) {
+      await db.collection("users").doc(sellerId).set({
+        subscriptionTier: 'vendor'
+      }, { merge: true });
+    }
+
     revalidatePath("/[lang]/market");
     revalidatePath("/[lang]/seller/products");
     return { id: docRef.id };
