@@ -13,10 +13,6 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
-import { MediaPart } from 'genkit';
-import * as fs from 'fs';
-import { Readable } from 'stream';
-
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
