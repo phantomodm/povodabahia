@@ -27,6 +27,7 @@ export const discoverLocationTool = ai.defineTool(
             { locationName: 'Mercado Modelo', geohash: '6gyf2j5p' },
             { locationName: 'Igreja do Bonfim', geohash: '6gyf8b3y' },
         ];
+        // The mock will return a random location from the list regardless of the city input for now.
         return locations[Math.floor(Math.random() * locations.length)];
     }
 );
