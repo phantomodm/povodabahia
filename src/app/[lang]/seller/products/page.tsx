@@ -15,7 +15,7 @@ const ProductUploader = dynamic(() => import('@/components/ProductUploader').the
 });
 
 
-export default function SellerProductsPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function SellerProductsPage({ params }: { params: { lang: Locale }}) {
     // We can reuse the main marketplace page component here to show the seller their products.
     // In a more advanced scenario, this page could have additional seller-specific controls.
     return (
@@ -39,7 +39,7 @@ export default function SellerProductsPage({ params: { lang } }: { params: { lan
                     </DialogContent>
                 </Dialog>
             </div>
-           <MarketPage params={{ lang }} />
+           <MarketPage params={params} />
         </div>
     )
 }

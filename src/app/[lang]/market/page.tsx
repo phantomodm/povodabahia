@@ -177,7 +177,8 @@ const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Loca
     )
 }
 
-export default function MarketPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function MarketPage({ params }: { params: { lang: Locale }}) {
+    const { lang } = params;
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
     const [products, setProducts] = useState<any[]>([]);
     const [promotions, setPromotions] = useState<any[]>([]);

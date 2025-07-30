@@ -36,7 +36,8 @@ function CommentForm({ postId }: { postId: string }) {
     )
 }
 
-export default async function SocialPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default async function SocialPage({ params }: { params: { lang: Locale }}) {
+  const { lang } = params;
   const dictionary = await getDictionary(lang);
   const posts = await getPosts();
 
