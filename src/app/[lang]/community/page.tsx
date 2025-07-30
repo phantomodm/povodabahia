@@ -42,28 +42,24 @@ const events = [
   },
 ];
 
-export default function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const [dictionary, setDictionary] = useState<any>(null);
+
+function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale }) {
   const [promotions, setPromotions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
+    async function fetchPromos() {
         setLoading(true);
-        const [dict, promos] = await Promise.all([
-            getDictionary(lang),
-            getPromotions()
-        ]);
-        setDictionary(dict);
+        const promos = await getPromotions();
         setPromotions(promos);
         setLoading(false);
     }
-    fetchData();
+    fetchPromos();
   }, [lang]);
 
   const firstPromotion = promotions.length > 0 ? promotions[0] : null;
 
-  if (loading || !dictionary) {
+  if (loading) {
     return (
        <MainLayout lang={lang} dictionary={dictionary!}>
         <AppHeader lang={lang} dictionary={dictionary!} />
@@ -93,4 +89,10 @@ export default function CommunityPage({ params: { lang } }: { params: { lang: Lo
       </div>
     </MainLayout>
   );
+}
+
+// This is the main Server Component
+export default async function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
+    const dictionary = await getDictionary(lang);
+    return <CommunityPageClient dictionary={dictionary} lang={lang} />;
 }
