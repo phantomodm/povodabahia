@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
@@ -11,12 +13,16 @@ import { Locale } from '@/i18n-config';
 export function SponsoredContent({ promotion, lang }: { promotion: any, lang: Locale }) {
   if (!promotion) return null;
 
+  // Bind the promotion.id to the trackClick server action.
+  // This is the correct way to pass arguments to a server action from a form.
+  const trackClickAction = trackClick.bind(null, promotion.id);
+
   return (
-    <form action={async () => {
-        'use server';
-        await trackClick(promotion.id);
-    }}>
-      <Link href={`/${lang}/market/${promotion.productId}`} className="block h-full group" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
+    <form action={trackClickAction}>
+      <Link href={`/${lang}/market/${promotion.productId}`} className="block h-full group" target="_blank" rel="noopener noreferrer" onClick={(e) => {
+        // We submit the form programmatically on link click to track the event
+        (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit();
+      }}>
         <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300 border-2 border-yellow-500/50">
             <CardHeader className="p-0 relative">
                  {promotion.videoUrl ? (
