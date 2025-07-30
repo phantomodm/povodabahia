@@ -1,13 +1,15 @@
-import Image from "next/image";
+
+'use client';
+
 import { MainLayout } from "@/components/MainLayout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { getPromotions } from "@/app/actions/promotions";
 import { SponsoredContent } from "@/components/SponsoredContent";
+import { useEffect, useState } from "react";
+import { EventCard } from "@/components/EventCard";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const events = [
   {
@@ -40,10 +42,40 @@ const events = [
   },
 ];
 
-export default async function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
-  const promotions = await getPromotions();
+export default function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const [promotions, setPromotions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+        setLoading(true);
+        const [dict, promos] = await Promise.all([
+            getDictionary(lang),
+            getPromotions()
+        ]);
+        setDictionary(dict);
+        setPromotions(promos);
+        setLoading(false);
+    }
+    fetchData();
+  }, [lang]);
+
   const firstPromotion = promotions.length > 0 ? promotions[0] : null;
+
+  if (loading || !dictionary) {
+    return (
+       <MainLayout lang={lang} dictionary={dictionary!}>
+        <AppHeader lang={lang} dictionary={dictionary!} />
+        <div className="p-4 space-y-8">
+            <Skeleton className="h-10 w-1/2" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
+            </div>
+        </div>
+      </MainLayout>
+    )
+  }
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -53,35 +85,7 @@ export default async function CommunityPage({ params: { lang } }: { params: { la
           <h2 className="text-3xl font-headline mb-4 text-primary">Próximos Eventos</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {events.map((event) => (
-              <Card key={event.title} className="overflow-hidden group hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                <CardHeader className="p-0">
-                  <Image
-                    src={event.image}
-                    alt={event.title}
-                    width={600}
-                    height={300}
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint={event.hint}
-                  />
-                </CardHeader>
-                <CardContent className="p-4 flex-grow">
-                  <CardTitle className="font-headline text-2xl mb-2">{event.title}</CardTitle>
-                  <div className="flex items-center text-muted-foreground text-sm mb-1">
-                    <Calendar className="mr-2 h-4 w-4" />
-                    <span>{event.date}</span>
-                  </div>
-                  <div className="flex items-center text-muted-foreground text-sm">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    <span>{event.location}</span>
-                  </div>
-                </CardContent>
-                <CardFooter className="p-4 bg-secondary/30">
-                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-                    Ver Detalhes
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </CardFooter>
-              </Card>
+              <EventCard key={event.title} event={event} />
             ))}
              {firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}
           </div>

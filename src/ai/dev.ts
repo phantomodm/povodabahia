@@ -12,3 +12,4 @@ import '@/ai/flows/generate-article.ts';
 import '@/ai/flows/infer-psychological-profile.ts';
 import '@/ai/flows/infer-user-interests.ts';
 import '@/ai/flows/generate-video.ts';
+import '@/ai/flows/generate-custom-video.ts';
