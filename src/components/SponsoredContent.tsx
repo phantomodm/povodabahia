@@ -19,13 +19,24 @@ export function SponsoredContent({ promotion, lang }: { promotion: any, lang: Lo
       <Link href={`/${lang}/market/${promotion.productId}`} className="block h-full group" onClick={(e) => (e.currentTarget.closest('form') as HTMLFormElement).requestSubmit()}>
         <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300 border-2 border-yellow-500/50">
             <CardHeader className="p-0 relative">
-                <Image
-                    src={promotion.productImageUrl || "https://placehold.co/600x400"}
-                    alt={promotion.productName}
-                    width={600}
-                    height={300}
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+                 {promotion.videoUrl ? (
+                    <video
+                        src={promotion.videoUrl}
+                        className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                    />
+                ) : (
+                    <Image
+                        src={promotion.productImageUrl || "https://placehold.co/600x400"}
+                        alt={promotion.productName}
+                        width={600}
+                        height={300}
+                        className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                )}
                 <Badge variant="destructive" className="absolute top-2 left-2 flex items-center gap-1">
                     <Zap className="w-3 h-3"/> Patrocinado
                 </Badge>

@@ -23,6 +23,7 @@ import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAuthenticatedUser } from "./users";
 import { getUserProfile } from "./users";
+import { generateVideo } from '@/ai/flows/generate-video';
 
 const PromotionSchema = z.object({
   productId: z.string().min(1, "Por favor, selecione um produto."),
@@ -58,7 +59,19 @@ export async function createPromotion(formData: FormData) {
       createdAt: new Date(),
       impressions: 0,
       clicks: 0,
+      videoUrl: null, // Add videoUrl field
     });
+    
+    // Trigger video generation asynchronously. Do not block the UI.
+    generateVideo({ productId: parsed.data.productId }).then(async (result) => {
+        await docRef.update({ videoUrl: result.videoUrl });
+        console.log(`Video generated and updated for promotion ${docRef.id}`);
+    }).catch(error => {
+        console.error(`Video generation failed for promotion ${docRef.id}:`, error);
+        // We don't need to throw an error to the user, the promotion is still created.
+    });
+
+
     revalidatePath("/[lang]/seller/promotions");
     revalidatePath("/[lang]/market");
     revalidatePath("/[lang]/journalism");

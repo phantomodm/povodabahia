@@ -1,0 +1,118 @@
+
+'use server';
+/**
+ * @fileOverview An AI flow to generate a short video ad for a product.
+ *
+ * - generateVideo - The main function to trigger the video generation.
+ * - GenerateVideoInput - The input type for the generateVideo function.
+ * - GenerateVideoOutput - The return type for the generateVideo function.
+ */
+
+import 'dotenv/config';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+import { MediaPart } from 'genkit';
+import * as fs from 'fs';
+import { Readable } from 'stream';
+
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
+const GenerateVideoInputSchema = z.object({
+  productId: z.string().describe('The ID of the product to generate a video for.'),
+});
+export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
+
+const GenerateVideoOutputSchema = z.object({
+  videoUrl: z.string().url().describe('The data URI of the generated video.'),
+});
+export type GenerateVideoOutput = z.infer<typeof GenerateVideoOutputSchema>;
+
+
+export async function generateVideo(input: GenerateVideoInput): Promise<GenerateVideoOutput> {
+  return generateVideoFlow(input);
+}
+
+
+const generateVideoFlow = ai.defineFlow(
+  {
+    name: 'generateVideoFlow',
+    inputSchema: GenerateVideoInputSchema,
+    outputSchema: GenerateVideoOutputSchema,
+  },
+  async ({ productId }) => {
+    // 1. Fetch product details
+    const productDoc = await db.collection("products").doc(productId).get();
+    if (!productDoc.exists) {
+        throw new Error(`Product with ID ${productId} not found.`);
+    }
+    const product = productDoc.data()!;
+
+    if (!product.imageUrl) {
+        throw new Error(`Product with ID ${productId} has no image to use as reference.`);
+    }
+    
+    // 2. Generate video using Veo
+    const promptText = `Create a short, elegant, and appealing 5-second video advertisement for a product named "${product.name}". 
+    The product description is: "${product.description}". 
+    The video should be visually appealing, high-quality, and suitable for an e-commerce platform.
+    Use the provided image as a reference for the product's appearance.`;
+    
+    let { operation } = await ai.generate({
+        model: 'googleai/veo-2.0-generate-001',
+        prompt: [
+            { text: promptText },
+            { media: { url: product.imageUrl } }
+        ],
+        config: {
+            durationSeconds: 5,
+            aspectRatio: '16:9',
+        },
+    });
+
+    if (!operation) {
+        throw new Error('Expected the model to return an operation for video generation.');
+    }
+
+    // 3. Wait for the operation to complete
+    while (!operation.done) {
+        await new Promise((resolve) => setTimeout(resolve, 5000)); // Poll every 5 seconds
+        operation = await ai.checkOperation(operation);
+    }
+
+    if (operation.error) {
+        throw new Error(`Failed to generate video: ${operation.error.message}`);
+    }
+
+    const videoPart = operation.output?.message?.content.find((p) => !!p.media && p.media.contentType?.startsWith('video/'));
+    if (!videoPart?.media?.url) {
+        throw new Error('Generated content did not contain a video.');
+    }
+    
+    // The URL from Veo is temporary, so we must download and re-encode it as a data URI
+    const response = await fetch(`${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`);
+    if (!response.ok || !response.body) {
+        throw new Error(`Failed to download video from generated URL. Status: ${response.status}`);
+    }
+
+    const videoBuffer = Buffer.from(await response.arrayBuffer());
+    const videoBase64 = videoBuffer.toString('base64');
+    
+    return {
+      videoUrl: `data:video/mp4;base64,${videoBase64}`,
+    };
+  }
+);
