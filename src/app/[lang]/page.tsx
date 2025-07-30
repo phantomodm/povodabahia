@@ -1,4 +1,5 @@
 
+
 import Image from "next/image";
 import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
@@ -15,7 +16,7 @@ import { AppSearch } from "@/components/AppSearch";
 const services = [
   { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
   { name: "services", hint: "plumber tools", href: (lang: Locale) => `/${lang}/services` },
-  { name: "beaches", hint: "beach tropical" },
+  { name: "beaches", hint: "beach tropical", href: (lang: Locale) => `/${lang}/tourism` },
   { name: "crafts", hint: "crafts market", href: (lang: Locale) => `/${lang}/market` },
 ];
 

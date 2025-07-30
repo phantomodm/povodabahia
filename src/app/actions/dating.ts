@@ -145,7 +145,7 @@ export async function getPotentialMatches() {
         // In a real app, this would be a complex query with filtering based on preferences,
         // location, and excluding users already interacted with.
         // For this prototype, we'll fetch a few random users.
-        const snapshot = await db.collection('users').limit(10).get();
+        const snapshot = await db.collection('users').where('datingUsername', '!=', null).limit(10).get();
         const potentialMatches = snapshot.docs
             .map(doc => ({ id: doc.id, ...doc.data() }))
             // Exclude the current user from their own match list

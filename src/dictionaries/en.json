@@ -155,6 +155,7 @@
         "essentialPlan": {
             "title": "Essential Connection Plan",
             "price": "R$ 5.00 /month",
+            "action": "Continue for Free",
             "features": [
                 "Create and edit your full profile (limit 5 photos), bio, and basic interests.",
                 "View profiles of other members in your region.",
@@ -170,6 +171,7 @@
             "title": "Tropical Premium Plan",
             "price": "R$ 15.00 /month",
             "popular": "Most Popular",
+            "action": "Subscribe to Premium",
             "features": [
                 "Everything in the Essential Plan, PLUS:",
                 "Unlimited likes and swipes.",

@@ -155,6 +155,7 @@
         "essentialPlan": {
             "title": "Plan Conexão Essencial",
             "price": "R$ 5,00 /Monat",
+            "action": "Kostenlos fortfahren",
             "features": [
                 "Erstellen und bearbeiten Sie Ihr vollständiges Profil (Limit: 5 Fotos), Ihre Biografie und grundlegende Interessen.",
                 "Profile anderer Mitglieder in Ihrer Region anzeigen.",
@@ -170,6 +171,7 @@
             "title": "Plan Tropical Premium",
             "price": "R$ 15,00 /Monat",
             "popular": "Am beliebtesten",
+            "action": "Premium abonnieren",
             "features": [
                 "Alles aus dem Essential-Plan, PLUS:",
                 "Unbegrenzte Likes und Swipes.",

@@ -155,6 +155,7 @@
         "essentialPlan": {
             "title": "Plan Conexión Esencial",
             "price": "R$ 5,00 /mes",
+            "action": "Continuar Gratis",
             "features": [
                 "Crea y edita tu perfil completo (límite de 5 fotos), biografía e intereses básicos.",
                 "Ver perfiles de otros miembros en tu región.",
@@ -170,6 +171,7 @@
             "title": "Plan Tropical Premium",
             "price": "R$ 15,00 /mes",
             "popular": "Más Popular",
+            "action": "Suscribirse a Premium",
             "features": [
                 "Todo lo del Plan Esencial, MÁS:",
                 "'Me gusta' y descartes ilimitados.",
