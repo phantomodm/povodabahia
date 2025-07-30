@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star, Settings } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -27,7 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState, useTransition, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MarketplaceSearch } from "@/components/MarketplaceSearch";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +109,7 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
-const ProductCard = ({ product, lang }: { product: any, lang: Locale }) => {
+const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Locale, isSellerView: boolean }) => {
     const isCurrentlyOnSale = product.onSale && product.salePrice;
 
     return (
@@ -134,7 +134,7 @@ const ProductCard = ({ product, lang }: { product: any, lang: Locale }) => {
                             <Zap className="w-3 h-3"/> Destaque
                         </Badge>
                     ) : (
-                        <DeleteButton id={product.id} />
+                       isSellerView && <DeleteButton id={product.id} />
                     )}
                 </CardHeader>
                 <CardContent className="p-3 flex-grow">
@@ -161,6 +161,14 @@ const ProductCard = ({ product, lang }: { product: any, lang: Locale }) => {
                             <span>{product.averageRating.toFixed(1)} ({product.ratingCount})</span>
                         </div>
                     )}
+                     {isSellerView && (
+                        <Link href={`/${lang}/seller/products/${product.id}/edit`} className="w-full mt-2">
+                            <Button variant="outline" size="sm" className="w-full">
+                                <Settings className="mr-2 h-4 w-4" />
+                                Editar Produto
+                            </Button>
+                        </Link>
+                    )}
                 </CardFooter>
             </Card>
         </Link>
@@ -173,6 +181,8 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     const [promotions, setPromotions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
+    const pathname = usePathname();
+    const isSellerView = pathname.includes('/seller');
 
     useEffect(() => {
         const fetchData = async () => {
@@ -268,7 +278,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                 'use server';
                                 await trackClick(product.promotion.id);
                             }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
-                                <ProductCard product={product} lang={lang} />
+                                <ProductCard product={product} lang={lang} isSellerView={isSellerView} />
                             </form>
                         ))}
                     </div>
@@ -281,7 +291,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             {regularProducts.length > 0 ? (
                 <div className="grid grid-cols-2 gap-4">
                 {regularProducts.map((product: any) => (
-                   <ProductCard key={product.id} product={product} lang={lang} />
+                   <ProductCard key={product.id} product={product} lang={lang} isSellerView={isSellerView} />
                 ))}
                 </div>
             ) : (
