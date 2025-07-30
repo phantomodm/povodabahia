@@ -177,8 +177,7 @@ const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Loca
     )
 }
 
-export default function MarketPage({ params }: { params: { lang: Locale }}) {
-    const { lang } = params;
+export default function MarketPage({ lang }: { lang: Locale }) {
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
     const [products, setProducts] = useState<any[]>([]);
     const [promotions, setPromotions] = useState<any[]>([]);
@@ -285,7 +284,7 @@ export default function MarketPage({ params }: { params: { lang: Locale }}) {
                     </div>
                     <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
                         {promotedProducts.map((product: any) => (
-                            <form key={product.id} action={trackClick.bind(null, product.promotion.id)} className="group flex-shrink-0 w-2/3 sm:w-1/3">
+                             <form key={product.id} action={trackClick.bind(null, product.promotion.id)} className="group flex-shrink-0 w-2/3 sm:w-1/3">
                                 <ProductCard product={product} lang={lang} isSellerView={false} />
                             </form>
                         ))}

@@ -39,7 +39,7 @@ export default function SellerProductsPage({ params }: { params: { lang: Locale 
                     </DialogContent>
                 </Dialog>
             </div>
-           <MarketPage params={params} />
+           <MarketPage lang={params.lang} />
         </div>
     )
 }
