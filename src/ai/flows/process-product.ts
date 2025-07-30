@@ -45,7 +45,7 @@ Product Description: {{{description}}}
 Based on the information, provide the following:
 1.  **Enhanced Description**: A detailed and attractive description in Brazilian Portuguese, highlighting the product's features, materials, and cultural value.
 2.  **Category**: The single most relevant category from this list: "Acessórios", "Instrumentos", "Vestuário", "Decoração".
-3.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a professional, photorealistic product photo against a simple background.
+3.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model. The generated image should be a visually appealing, professional studio shot of the product, set against a simple and clean background (e.g., white or a solid neutral color). The final image must be suitable for a high-quality e-commerce platform.
 `
 });
 
