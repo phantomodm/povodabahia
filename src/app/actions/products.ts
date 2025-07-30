@@ -4,6 +4,8 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
+
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -40,8 +42,14 @@ export async function createProduct(formData: FormData) {
     return { error: parsed.error.errors[0].message };
   }
 
+  const user = await getAuthenticatedUser();
+  if (!user) {
+      return { error: "Usuário não autenticado." };
+  }
+  const sellerId = user.uid;
+
   try {
-    const processedData = await processProduct(parsed.data);
+    const processedData = await processProduct({ ...parsed.data, sellerId });
 
     const options = [
       { name: "Size", values: ["P", "M", "G", "GG"] },
@@ -67,6 +75,7 @@ export async function createProduct(formData: FormData) {
     const docRef = await db.collection("products").add({
       ...parsed.data,
       seller: "Artesanato da Ilha",
+      sellerId: sellerId,
       // This is a placeholder for the seller's Stripe Connect account ID.
       // In a real app, this would come from the authenticated seller's user profile.
       sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",

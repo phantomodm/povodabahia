@@ -2,6 +2,7 @@
 'use client';
 
 import { getProducts, updateSale } from "@/app/actions/products";
+import { updateSellerApiKey } from "@/app/actions/sellers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,10 +11,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 import { format } from 'date-fns';
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import dynamic from 'next/dynamic';
+import { useEffect, useState, useTransition } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { LoaderCircle } from "lucide-react";
 
 function SaleForm({ product }: { product: any }) {
 
@@ -57,17 +58,64 @@ function SaleForm({ product }: { product: any }) {
     );
 }
 
+function ApiSettingsForm({ apiKey }: { apiKey?: string }) {
+    const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+
+    const handleSubmit = (formData: FormData) => {
+        startTransition(async () => {
+            const result = await updateSellerApiKey(formData);
+            if (result.error) {
+                toast({ title: "Erro ao salvar chave", description: result.error, variant: "destructive" });
+            } else {
+                toast({ title: "Chave de API salva com sucesso!" });
+            }
+        });
+    }
+
+    return (
+        <form action={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="google-api-key">Chave de API do Google AI</Label>
+                <Input 
+                    id="google-api-key" 
+                    name="apiKey"
+                    type="password" 
+                    placeholder="Cole sua chave de API aqui" 
+                    defaultValue={apiKey}
+                />
+                <p className="text-xs text-muted-foreground">
+                    Sua chave será usada para gerar imagens de produtos. Você pode obter uma chave no <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="underline">Google AI Studio</a>.
+                </p>
+            </div>
+            <Button type="submit" disabled={isPending}>
+                {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                Salvar Chave de API
+            </Button>
+        </form>
+    );
+}
+
 export default function SellerSettingsPage() {
     const [products, setProducts] = useState<any[]>([]);
+    const [sellerProfile, setSellerProfile] = useState<any>(null); // To hold API key etc.
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchProducts = async () => {
-            const prods = await getProducts();
+        const fetchData = async () => {
+            // In a real app, these would be separate, more optimized calls.
+            const { getProducts } = await import('@/app/actions/products');
+            const { getSellerProfile } = await import('@/app/actions/sellers');
+
+            const [prods, profile] = await Promise.all([
+                getProducts(),
+                getSellerProfile()
+            ]);
             setProducts(prods);
+            setSellerProfile(profile);
             setLoading(false);
         }
-        fetchProducts();
+        fetchData();
     }, []);
 
     if (loading) {
@@ -76,6 +124,16 @@ export default function SellerSettingsPage() {
 
     return (
         <div className="p-6 space-y-6">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Configurações de API</CardTitle>
+                    <CardDescription>Conecte suas próprias chaves de API para usar os serviços de IA generativa.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ApiSettingsForm apiKey={sellerProfile?.googleApiKey} />
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <CardTitle>Gerenciar Promoções de Produtos</CardTitle>

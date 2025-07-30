@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow to process a new product listing.
@@ -8,12 +9,15 @@
  * - ProcessProductOutput - The return type for the processProduct function.
  */
 
-import { ai } from '@/ai/genkit';
+import { genkit, AI } from 'genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'genkit';
+import { getSellerProfile } from '@/app/actions/sellers';
 
 const ProcessProductInputSchema = z.object({
   name: z.string().describe('The name of the product.'),
   description: z.string().describe('A brief, user-provided description of the product.'),
+  sellerId: z.string().describe('The ID of the seller listing the product.'),
 });
 export type ProcessProductInput = z.infer<typeof ProcessProductInputSchema>;
 
@@ -24,11 +28,8 @@ const ProcessProductOutputSchema = z.object({
 });
 export type ProcessProductOutput = z.infer<typeof ProcessProductOutputSchema>;
 
-export async function processProduct(input: ProcessProductInput): Promise<ProcessProductOutput> {
-  return processProductFlow(input);
-}
 
-const productEnhancerPrompt = ai.definePrompt({
+const productEnhancerPromptTemplate = {
     name: 'productEnhancerPrompt',
     input: { schema: ProcessProductInputSchema },
     output: { schema: z.object({
@@ -47,16 +48,32 @@ Based on the information, provide the following:
 2.  **Category**: The single most relevant category from this list: "Acessórios", "Instrumentos", "Vestuário", "Decoração".
 3.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model. The generated image should be a visually appealing, professional studio shot of the product, set against a simple and clean background (e.g., white or a solid neutral color). The final image must be suitable for a high-quality e-commerce platform.
 `
-});
+};
 
 
-const processProductFlow = ai.defineFlow(
+export const processProductFlow = genkit.defineFlow(
   {
     name: 'processProductFlow',
     inputSchema: ProcessProductInputSchema,
     outputSchema: ProcessProductOutputSchema,
   },
   async (input) => {
+    
+    const sellerProfile = await getSellerProfile(input.sellerId);
+    if (!sellerProfile?.googleApiKey) {
+        throw new Error("Seller API key is not configured. Please add a Google AI API key in the seller settings.");
+    }
+
+    // Dynamically configure Genkit with the seller's API key
+    const sellerAI = new AI({
+        plugins: [
+            googleAI({ apiKey: sellerProfile.googleApiKey })
+        ]
+    });
+
+    // Define the prompt using the dynamic AI instance
+    const productEnhancerPrompt = sellerAI.definePrompt(productEnhancerPromptTemplate);
+    
     // Step 1: Generate enhanced description, category, and image prompt
     const { output: enhancedContent } = await productEnhancerPrompt(input);
     if (!enhancedContent) {
@@ -64,7 +81,7 @@ const processProductFlow = ai.defineFlow(
     }
 
     // Step 2: Generate the image in parallel
-    const imageGenerationPromise = ai.generate({
+    const imageGenerationPromise = sellerAI.generate({
         model: 'googleai/gemini-2.0-flash-preview-image-generation',
         prompt: enhancedContent.imagePrompt,
         config: {
@@ -85,3 +102,8 @@ const processProductFlow = ai.defineFlow(
     };
   }
 );
+
+
+export async function processProduct(input: ProcessProductInput): Promise<ProcessProductOutput> {
+  return processProductFlow(input);
+}
