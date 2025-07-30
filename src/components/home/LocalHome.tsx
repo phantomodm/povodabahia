@@ -66,7 +66,7 @@ export function LocalHome({
       <div className="p-4 space-y-8">
         <div className="text-center">
           <h2 className="text-4xl font-headline">{t.welcome}</h2>
-          <p className="text-muted-foreground mt-2">{t.whatAreYouLookingFor} <span className="font-bold text-primary">{city}</span>?</p>
+          <p className="text-muted-foreground mt-2">{t.whatAreYouLookingFor} <span className="font-bold text-primary">{city || '...'}</span>?</p>
         </div>
 
         <div className="flex items-center gap-2">

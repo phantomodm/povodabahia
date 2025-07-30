@@ -16,7 +16,7 @@ const ModerationTool = dynamic(() => import('@/components/ModerationTool').then(
 });
 
 const LocationSettings = dynamic(() => import('@/components/LocationSettings').then(mod => mod.LocationSettings), {
-    loading: () => <Skeleton className="h-16 w-full" />,
+    loading: () => <Skeleton className="h-24 w-full" />,
 });
 
 
@@ -26,6 +26,10 @@ function ContentGenerationSection() {
     const [isPending, startTransition] = useTransition();
 
     const handleGenerate = () => {
+        if (!city) {
+            toast({ variant: 'destructive', title: "Localização não definida", description: "Por favor, defina uma cidade para gerar o vídeo." });
+            return;
+        }
         startTransition(async () => {
             toast({ title: "Iniciando geração de vídeo...", description: `Buscando um local em ${city}. Isso pode levar um minuto.` });
             try {
@@ -43,13 +47,13 @@ function ContentGenerationSection() {
             <CardHeader>
                 <CardTitle className="font-headline text-2xl">Geração de Conteúdo por Descoberta</CardTitle>
                 <CardDescription>
-                   Use a IA para descobrir um ponto turístico na cidade atual ({city}) e gerar um vídeo para ele.
+                   Use a IA para descobrir um ponto turístico na cidade atual ({city || 'Não definida'}) e gerar um vídeo para ele.
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <Button onClick={handleGenerate} disabled={locationLoading || isPending}>
+                <Button onClick={handleGenerate} disabled={locationLoading || isPending || !city}>
                     {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                    Gerar Vídeo de {city}
+                    {city ? `Gerar Vídeo de ${city}` : 'Defina uma cidade'}
                 </Button>
             </CardContent>
         </Card>
@@ -57,6 +61,7 @@ function ContentGenerationSection() {
 }
 
 function AdminModeratePageContent() {
+    const { city } = useLocation();
     return (
         <div className="space-y-8">
             <Card>
@@ -75,9 +80,10 @@ function AdminModeratePageContent() {
             
             <Card>
                 <CardHeader>
-                <CardTitle className="font-headline text-2xl">Configuração de Localização de Contexto</CardTitle>
+                <CardTitle className="font-headline text-2xl">Configuração de Localização</CardTitle>
                 <CardDescription>
-                    Defina uma localização para contextualizar o conteúdo gerado em outras partes do app. A cidade detectada atualmente é <strong>{useLocation().city}</strong>.
+                    Defina a sua localização atual para contextualizar o conteúdo gerado.
+                    A cidade detectada (ou definida manualmente) é <strong>{city || 'não definida'}</strong>.
                 </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-4">

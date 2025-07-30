@@ -6,14 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Input } from "./ui/input";
 
 export function LocationSettings() {
-  const { location, setLocation } = useLocation();
+  const { city, setLocation } = useLocation();
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="location-input">Localização (ex: Pelourinho, Salvador)</Label>
+      <Label htmlFor="location-input">Localização (ex: Ilhéus, Bahia)</Label>
       <Input
         id="location-input"
-        value={location}
+        value={city}
         placeholder="Digite uma localização..."
         onChange={(e) => setLocation(e.target.value)}
       />

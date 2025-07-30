@@ -15,7 +15,7 @@ const MAX_DISTANCE_FOR_DETECTION = 50; // in km
 type LocationState = {
   city: string;
   isLocal: boolean | null;
-  setCity: (city: string) => void;
+  setLocation: (city: string) => void; // Changed from setCity to setLocation
   loading: boolean;
 };
 
@@ -26,6 +26,10 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const [city, setCity] = useState('Ilhéus'); // Default to Ilhéus
   const [isLocal, setIsLocal] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const setLocation = (newLocation: string) => {
+    setCity(newLocation.split(',')[0].trim()); // Just take the city part for now
+  }
 
   useEffect(() => {
     setLoading(true);
@@ -46,9 +50,9 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         setIsLocal(false);
       }
     } else if (geoError) {
-      // If geolocation fails, default to Ilhéus as per user's location
+      // If geolocation fails, default to Ilhéus but allow override.
       setCity('Ilhéus');
-      setIsLocal(true);
+      setIsLocal(true); // Assume local if we can't determine otherwise
     }
     setLoading(false);
   }, [coords, geoError]);
@@ -56,7 +60,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     city,
-    setCity,
+    setLocation,
     isLocal,
     loading
   };
