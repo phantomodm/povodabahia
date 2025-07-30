@@ -227,6 +227,14 @@
                 "desc": "Votre profil est complet. Vous pouvez maintenant commencer à chercher votre partenaire idéal(e).",
                 "start_browsing": "Commencer à Parcourir les Profils"
             }
+        },
+        "browse": {
+            "filters": "Filtres",
+            "refineSearch": "Affiner la recherche",
+            "ageRange": "Tranche d'âge",
+            "specificInterest": "Intérêt spécifique",
+            "anyInterest": "N'importe quel intérêt",
+            "applyFilters": "Appliquer les filtres"
         }
     },
     "dating_likes": {

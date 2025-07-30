@@ -113,7 +113,6 @@
     "services": {
         "title": "Dienstleistungsverzeichnis",
         "description": "Finden Sie die besten Fachleute in Ihrer Nähe.",
-        "searchPlaceholder": "Suchen Sie nach Dienstleistungen oder Fachleuten...",
         "filters": {
             "category": "Kategorie",
             "rating": "Bewertung",
@@ -227,6 +226,14 @@
                 "desc": "Ihr Profil ist vollständig. Jetzt können Sie die Suche nach Ihrer perfekten Übereinstimmung beginnen.",
                 "start_browsing": "Profile durchsuchen"
             }
+        },
+        "browse": {
+            "filters": "Filter",
+            "refineSearch": "Suche verfeinern",
+            "ageRange": "Altersspanne",
+            "specificInterest": "Spezifisches Interesse",
+            "anyInterest": "Jedes Interesse",
+            "applyFilters": "Filter anwenden"
         }
     },
     "dating_likes": {

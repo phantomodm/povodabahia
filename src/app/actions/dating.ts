@@ -137,9 +137,10 @@ export async function getUsersWhoLikedMe() {
 
 /**
  * Fetches potential matches for the current user based on their preferences.
+ * @param filters Optional criteria to refine the search (e.g., age range).
  * @returns A list of potential user profiles to show in the browse/swipe interface.
  */
-export async function getPotentialMatches() {
+export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: number; interest?: string; }) {
   const currentUser = await getAuthenticatedUser();
   if (!currentUser) {
     return { error: 'User not authenticated.' };
@@ -175,15 +176,27 @@ export async function getPotentialMatches() {
     if (queryGender) {
         baseQuery = baseQuery.where('gender', '==', queryGender);
     }
+    
+    // 4. Apply user-defined filters
+    if (filters?.minAge) {
+      baseQuery = baseQuery.where('age', '>=', filters.minAge);
+    }
+    if (filters?.maxAge) {
+      baseQuery = baseQuery.where('age', '<=', filters.maxAge);
+    }
+    if (filters?.interest) {
+      baseQuery = baseQuery.where('interests', 'array-contains', filters.interest);
+    }
 
-    // 4. Fetch potential matches
+
+    // 5. Fetch potential matches
     const snapshot = await baseQuery.limit(50).get(); // Limit initial fetch for performance
 
     if (snapshot.empty) {
         return { data: [] };
     }
 
-    // 5. Filter out already-interacted users and score the rest
+    // 6. Filter out already-interacted users and score the rest
     const potentialMatches = snapshot.docs
       .map(doc => ({ id: doc.id, ...doc.data() }))
       .filter(user => !interactedUserIds.has(user.id))
@@ -195,11 +208,6 @@ export async function getPotentialMatches() {
         
         let score = 0;
         score += sharedInterests.length * 10; // 10 points for each shared interest
-
-        // In a real app, you could add more scoring logic:
-        // - Proximity score based on location
-        // - Age difference score
-        // - Profile completeness score
 
         return { ...user, score };
       })
@@ -239,5 +247,3 @@ export async function dislikeUser(dislikedUserId: string) {
         return { error: 'Failed to process dislike.' };
     }
 }
-
-    

@@ -227,6 +227,14 @@
                 "desc": "Your profile is complete. Now you can start looking for your perfect match.",
                 "start_browsing": "Start Browsing Profiles"
             }
+        },
+        "browse": {
+            "filters": "Filters",
+            "refineSearch": "Refine Search",
+            "ageRange": "Age Range",
+            "specificInterest": "Specific Interest",
+            "anyInterest": "Any Interest",
+            "applyFilters": "Apply Filters"
         }
     },
     "dating_likes": {

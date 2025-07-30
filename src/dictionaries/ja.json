@@ -227,6 +227,14 @@
                 "desc": "プロフィールが完成しました。今すぐ完璧な相手を探し始めることができます。",
                 "start_browsing": "プロフィール閲覧を開始"
             }
+        },
+        "browse": {
+            "filters": "フィルター",
+            "refineSearch": "検索を絞り込む",
+            "ageRange": "年齢範囲",
+            "specificInterest": "特定の興味",
+            "anyInterest": "いずれかの興味",
+            "applyFilters": "フィルターを適用"
         }
     },
     "dating_likes": {
