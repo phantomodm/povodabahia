@@ -98,6 +98,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return "Login";
       case 'checkout':
           return dictionary.checkout.title;
+      case 'timeline':
+        return tHeader.timeline;
       default:
         return <h1 className="text-2xl font-headline text-primary">{tHeader.title}</h1>;
     }
