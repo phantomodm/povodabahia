@@ -16,4 +16,3 @@ import '@/ai/flows/generate-custom-video.ts';
 import '@/ai/flows/generate-random-video.ts';
 import '@/ai/flows/generate-discovery-video.ts';
 import '@/ai/tools/discovery.ts';
-
