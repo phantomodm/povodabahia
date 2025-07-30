@@ -35,7 +35,7 @@ const videoPromptGenerator = ai.definePrompt({
     name: 'videoPromptGenerator',
     tools: [discoverLocationTool],
     prompt: `You are a creative director for a travel app.
-    1. First, use the discoverLocationTool to find a famous, visually interesting tourist location in Salvador, Bahia, Brazil.
+    1. First, use the discoverLocationTool to find a famous, visually interesting tourist location in "Ilhéus, Bahia, Brazil".
     2. Then, create a short, visually descriptive text-to-image prompt to generate a cinematic video of that location. The prompt should be in English and capture the vibrant, Brazilian style. For example: "A cinematic, high-definition video of tourists looking at the historic architecture of Pelourinho."
     `,
     output: {

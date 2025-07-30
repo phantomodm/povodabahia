@@ -12,10 +12,10 @@ import { Locale } from '@/i18n-config';
 import { LocalHome } from '@/components/home/LocalHome';
 import { TouristHome } from '@/components/home/TouristHome';
 
-// Salvador's coordinates (e.g., Farol da Barra)
-const SALVADOR_COORDS = {
-  latitude: -13.0107,
-  longitude: -38.5333,
+// Ilhéus's coordinates (e.g., Centro Histórico)
+const ILHEUS_COORDS = {
+  latitude: -14.795,
+  longitude: -39.05,
 };
 
 const MAX_DISTANCE_KM_FOR_LOCAL = 25; // This could come from remote config
@@ -36,7 +36,7 @@ export default function HomePage({ params: { lang } }: { params: { lang: Locale 
   useEffect(() => {
     if (location) {
       const distance = getHaversineDistance(
-        SALVADOR_COORDS,
+        ILHEUS_COORDS,
         location
       );
       setIsLocal(distance <= MAX_DISTANCE_KM_FOR_LOCAL);
