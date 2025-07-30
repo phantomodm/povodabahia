@@ -11,13 +11,13 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const InferPsychologicalProfileInputSchema = z.object({
+const InferPsychologicalProfileInputSchema = z.object({
   relationshipStatus: z.string().describe("The user's self-declared relationship status (e.g., 'Single', 'Divorced', 'Single Parent')."),
   bio: z.string().describe("The user's self-written dating profile biography."),
 });
 export type InferPsychologicalProfileInput = z.infer<typeof InferPsychologicalProfileInputSchema>;
 
-export const InferPsychologicalProfileOutputSchema = z.object({
+const InferPsychologicalProfileOutputSchema = z.object({
   lifeStage: z.string().describe("A summary of the user's current life stage, inferred from their status and bio (e.g., 'Single, exploring new connections', 'Focused on career and family')."),
   communicationStyle: z.string().describe("The likely communication style of the user (e.g., 'Direct and open', 'Humorous and witty', 'Thoughtful and reserved')."),
   socialPreference: z.string().describe("The user's likely social preference (e.g., 'Enjoys large groups and parties', 'Prefers small, intimate gatherings', 'A mix of both')."),
