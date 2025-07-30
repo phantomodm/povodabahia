@@ -43,7 +43,8 @@
         "dating": "Citas",
         "likes": "Me Gusta",
         "tourism": "Turismo",
-        "seller_dashboard": "Panel de Vendedor"
+        "seller_dashboard": "Panel de Vendedor",
+        "admin_dashboard": "Panel de Administrador"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -59,7 +60,8 @@
         "dating": "Encuentro Tropical",
         "profile": "Mi Perfil",
         "tourism": "Turismo",
-        "seller_dashboard": "Panel de Vendedor"
+        "seller_dashboard": "Panel de Vendedor",
+        "admin_dashboard": "Panel de Administrador"
     },
     "food": {
         "title": "Delivery",
@@ -274,6 +276,11 @@
         "support": "Ayuda",
         "back_to_app": "Volver a la App",
         "seller_plan": "Plan Artesano"
+    },
+    "admin_nav": {
+        "dashboard": "Panel de Control",
+        "moderate": "Moderación",
+        "platform_admin": "Admin de la Plataforma"
     },
     "seller_dashboard": {
         "dashboard": {

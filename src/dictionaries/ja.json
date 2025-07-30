@@ -43,7 +43,8 @@
         "dating": "出会い",
         "likes": "いいね",
         "tourism": "観光",
-        "seller_dashboard": "販売者ダッシュボード"
+        "seller_dashboard": "販売者ダッシュボード",
+        "admin_dashboard": "管理者ダッシュボード"
     },
     "header": {
         "title": "バイーアの人々",
@@ -59,7 +60,8 @@
         "dating": "トロピカルな出会い",
         "profile": "マイプロフィール",
         "tourism": "観光",
-        "seller_dashboard": "販売者ダッシュボード"
+        "seller_dashboard": "販売者ダッシュボード",
+        "admin_dashboard": "管理者ダッシュボード"
     },
     "food": {
         "title": "配達",
@@ -274,6 +276,11 @@
         "support": "サポート",
         "back_to_app": "アプリに戻る",
         "seller_plan": "職人プラン"
+    },
+    "admin_nav": {
+        "dashboard": "ダッシュボード",
+        "moderate": "モデレーション",
+        "platform_admin": "プラットフォーム管理者"
     },
     "seller_dashboard": {
         "dashboard": {

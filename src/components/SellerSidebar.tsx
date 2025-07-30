@@ -9,10 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  useSidebar,
-  SidebarTrigger,
-  SidebarGroup,
-  SidebarGroupLabel
+  SidebarTrigger
 } from "@/components/ui/sidebar"
 
 import {
@@ -21,32 +18,17 @@ import {
   ShoppingCart,
   LineChart,
   Megaphone,
+  Settings,
   Store,
   CreditCard,
-  LifeBuoy,
-  Settings,
-  CircleUserRound,
-  LayoutGrid
+  LifeBuoy
 } from "lucide-react"
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Button } from "./ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
-import { cn } from "@/lib/utils"
 import { Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/get-dictionary"
-
-const menuItems = [
-    { id: "dashboard", icon: LayoutGrid, href: "/seller/dashboard" },
-    { id: "products", icon: Package, href: "/seller/products" },
-    { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
-    { id: "sales", icon: LineChart, href: "/seller/sales" },
-    { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
-    { id: "settings", icon: Settings, href: "/seller/settings" },
-    { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
-    { id: "support", icon: LifeBuoy, href: "/seller/support" },
-]
 
 export function SellerSidebar({
   children,
@@ -59,6 +41,18 @@ export function SellerSidebar({
 }) {
   const pathname = usePathname()
   const t = dictionary.seller_nav
+
+   const menuItems = [
+    { id: "dashboard", icon: LineChart, href: "/seller/dashboard" },
+    { id: "products", icon: Package, href: "/seller/products" },
+    { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
+    { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
+    { id: "sales", icon: LineChart, href: "/seller/sales" },
+    { id: "settings", icon: Settings, href: "/seller/settings" },
+    { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
+    { id: "support", icon: LifeBuoy, href: "/seller/support" },
+  ]
+
 
   return (
     <Sidebar>
@@ -100,7 +94,7 @@ export function SellerSidebar({
             <SidebarMenuItem>
                  <Link href={`/${lang}/`}>
                     <SidebarMenuButton tooltip={t.back_to_app}>
-                        <Home />
+                        <Store />
                         <span className="group-data-[collapsible=icon]:hidden">{t.back_to_app}</span>
                     </SidebarMenuButton>
                 </Link>

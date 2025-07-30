@@ -43,7 +43,8 @@
         "dating": "Rencontres",
         "likes": "J'aime",
         "tourism": "Tourisme",
-        "seller_dashboard": "Tableau de bord vendeur"
+        "seller_dashboard": "Tableau de bord vendeur",
+        "admin_dashboard": "Tableau de bord admin"
     },
     "header": {
         "title": "Les gens de Bahia",
@@ -59,7 +60,8 @@
         "dating": "Rencontre Tropicale",
         "profile": "Mon Profil",
         "tourism": "Tourisme",
-        "seller_dashboard": "Tableau de bord vendeur"
+        "seller_dashboard": "Tableau de bord vendeur",
+        "admin_dashboard": "Tableau de bord admin"
     },
     "food": {
         "title": "Livraison",
@@ -274,6 +276,11 @@
         "support": "Aide",
         "back_to_app": "Retour à l'application",
         "seller_plan": "Plan Artisan"
+    },
+    "admin_nav": {
+        "dashboard": "Tableau de Bord",
+        "moderate": "Modération",
+        "platform_admin": "Admin de la Plateforme"
     },
     "seller_dashboard": {
         "dashboard": {

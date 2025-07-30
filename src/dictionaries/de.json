@@ -43,7 +43,8 @@
         "dating": "Dating",
         "likes": "Likes",
         "tourism": "Tourismus",
-        "seller_dashboard": "Verkäufer-Dashboard"
+        "seller_dashboard": "Verkäufer-Dashboard",
+        "admin_dashboard": "Admin-Dashboard"
     },
     "header": {
         "title": "Leute von Bahia",
@@ -59,7 +60,8 @@
         "dating": "Tropisches Treffen",
         "profile": "Mein Profil",
         "tourism": "Tourismus",
-        "seller_dashboard": "Verkäufer-Dashboard"
+        "seller_dashboard": "Verkäufer-Dashboard",
+        "admin_dashboard": "Admin-Dashboard"
     },
     "food": {
         "title": "Lieferung",
@@ -273,6 +275,11 @@
         "support": "Hilfe",
         "back_to_app": "Zurück zur App",
         "seller_plan": "Handwerker-Plan"
+    },
+    "admin_nav": {
+        "dashboard": "Dashboard",
+        "moderate": "Moderation",
+        "platform_admin": "Plattform-Admin"
     },
     "seller_dashboard": {
         "dashboard": {

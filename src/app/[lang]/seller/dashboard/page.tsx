@@ -8,8 +8,6 @@ import { Locale } from "@/i18n-config";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAppStatistics } from "@/app/actions/stats";
-
 
 const SalesChart = dynamic(() => import('@/components/SalesChart').then(mod => mod.SalesChart), {
     loading: () => <Skeleton className="h-[350px] w-full" />,
@@ -24,17 +22,15 @@ const topProducts = [
 
 export default async function SellerDashboardPage({ params: { lang } }: { params: { lang: Locale }}) {
     const dictionary = await getDictionary(lang);
-    const stats = await getAppStatistics();
     const t = dictionary.seller_dashboard;
     
-    const statCards = [
-        { title: "Total de Usuários", value: stats.totalUsers, icon: Users, description: "Usuários registrados" },
-        { title: "Total de Produtos", value: stats.totalProducts, icon: Package, description: "Itens no marketplace" },
-        { title: "Total de Reportagens", value: stats.totalReports, icon: Newspaper, description: "Notícias da comunidade" },
-        { title: "Total de Perguntas", value: stats.totalQuestions, icon: HelpCircle, description: "Perguntas no fórum" },
-        { title: "Promoções Ativas", value: stats.activeCampaigns, icon: Megaphone, description: "Campanhas de destaque" },
-        { title: "Orçamento Diário Total", value: `R$ ${stats.totalDailyBudget.toFixed(2)}`, icon: DollarSign, description: "Gasto diário em promoções" },
-    ];
+    // In a real app, these stats would be scoped to the seller.
+    const sellerStats = {
+        totalSales: "R$ 12,543.21",
+        newOrders: "+15",
+        storefrontViews: "8,123",
+        averageRating: "4.8"
+    }
 
 
     return (
@@ -52,19 +48,47 @@ export default async function SellerDashboardPage({ params: { lang } }: { params
                 </div>
             </div>
 
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {statCards.map((stat) => (
-                    <Card key={stat.title}>
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                        <stat.icon className="h-5 w-5 text-muted-foreground" />
+                        <CardTitle className="text-sm font-medium">{t.kpis.total_sales}</CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-bold">{stat.value}</div>
-                        <p className="text-xs text-muted-foreground">{stat.description}</p>
+                        <div className="text-2xl font-bold">{sellerStats.totalSales}</div>
+                        <p className="text-xs text-muted-foreground">+20.1% {t.kpis.last_month}</p>
                     </CardContent>
-                    </Card>
-                ))}
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">{t.kpis.new_orders}</CardTitle>
+                        <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{sellerStats.newOrders}</div>
+                        <p className="text-xs text-muted-foreground">+5 {t.kpis.today}</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">{t.kpis.storefront_views}</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{sellerStats.storefrontViews}</div>
+                        <p className="text-xs text-muted-foreground">+12.4% {t.kpis.last_month}</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">{t.kpis.average_rating}</CardTitle>
+                        <Star className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{sellerStats.averageRating}</div>
+                        <p className="text-xs text-muted-foreground">{t.kpis.based_on_256_reviews}</p>
+                    </CardContent>
+                </Card>
             </div>
             
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">

@@ -43,7 +43,8 @@
         "dating": "Incontri",
         "likes": "Mi Piace",
         "tourism": "Turismo",
-        "seller_dashboard": "Pannello Venditore"
+        "seller_dashboard": "Pannello Venditore",
+        "admin_dashboard": "Pannello Amministratore"
     },
     "header": {
         "title": "Gente di Bahia",
@@ -59,7 +60,8 @@
         "dating": "Incontro Tropicale",
         "profile": "Il Mio Profilo",
         "tourism": "Turismo",
-        "seller_dashboard": "Pannello Venditore"
+        "seller_dashboard": "Pannello Venditore",
+        "admin_dashboard": "Pannello Amministratore"
     },
     "food": {
         "title": "Consegna",
@@ -274,6 +276,11 @@
         "support": "Supporto",
         "back_to_app": "Torna all'App",
         "seller_plan": "Piano Artigiano"
+    },
+    "admin_nav": {
+        "dashboard": "Pannello di Controllo",
+        "moderate": "Moderazione",
+        "platform_admin": "Amministratore della Piattaforma"
     },
     "seller_dashboard": {
         "dashboard": {

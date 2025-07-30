@@ -43,7 +43,8 @@
         "dating": "Dating",
         "likes": "Likes",
         "tourism": "Tourism",
-        "seller_dashboard": "Seller Dashboard"
+        "seller_dashboard": "Seller Dashboard",
+        "admin_dashboard": "Admin Dashboard"
     },
     "header": {
         "title": "Povo da Bahia",
@@ -59,7 +60,8 @@
         "dating": "Tropical Encounter",
         "profile": "My Profile",
         "tourism": "Tourism",
-        "seller_dashboard": "Seller Dashboard"
+        "seller_dashboard": "Seller Dashboard",
+        "admin_dashboard": "Admin Dashboard"
     },
     "food": {
         "title": "Delivery",
@@ -274,6 +276,11 @@
         "support": "Support",
         "back_to_app": "Back to App",
         "seller_plan": "Artisan Plan"
+    },
+    "admin_nav": {
+        "dashboard": "Dashboard",
+        "moderate": "Moderation",
+        "platform_admin": "Platform Admin"
     },
     "seller_dashboard": {
         "dashboard": {
