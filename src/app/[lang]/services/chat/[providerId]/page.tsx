@@ -82,7 +82,7 @@ function ServiceChatClient({ dictionary, lang, providerId }: { dictionary: Await
       setNewMessage(""); // Optimistically clear input
 
       startTransition(async () => {
-          await sendMessage(user.uid, providerId, messageContent);
+          await sendMessage(user.uid, providerId, messageContent, 'service');
           // No need to manually add to state, onSnapshot will handle it.
       });
   }
