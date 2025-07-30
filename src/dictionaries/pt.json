@@ -200,8 +200,8 @@
                 "add_photo": "Adicionar Foto"
             },
             "step2": {
-                "bio_title": "Escreva uma bio curta",
-                "bio_desc": "Conte um pouco sobre você. O que te faz único(a)?",
+                "bio_title": "Escreva uma bio curta (obrigatório)",
+                "bio_desc": "Conte um pouco sobre você. O que te faz único(a)? (Mín. 20 caracteres)",
                 "bio_placeholder": "Amante da cultura baiana, procurando boas conversas e um bom acarajé..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "Nome de Usuário para Paquera",
                 "username_placeholder": "Ex: axezeiro, soteropolitano_feliz",
                 "age_label": "Sua idade",
+                "status_label": "Status de Relacionamento",
+                "status_placeholder": "Selecione seu status",
                 "gender_label": "Seu Gênero",
                 "gender_male": "Homem",
                 "gender_female": "Mulher",

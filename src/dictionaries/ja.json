@@ -200,8 +200,8 @@
                 "add_photo": "写真を追加"
             },
             "step2": {
-                "bio_title": "短い自己紹介を書く",
-                "bio_desc": "あなた自身について少し教えてください。あなたのユニークな点は何ですか？",
+                "bio_title": "短い自己紹介を書く（必須）",
+                "bio_desc": "あなた自身について少し教えてください。あなたのユニークな点は何ですか？（最低20文字）",
                 "bio_placeholder": "バイーア文化の愛好家で、良い会話と美味しいアカラジェを探しています..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "出会い系ユーザー名",
                 "username_placeholder": "例: アシェ好き、幸せなサルバドール人",
                 "age_label": "あなたの年齢",
+                "status_label": "交際ステータス",
+                "status_placeholder": "ステータスを選択してください",
                 "gender_label": "あなたの性別",
                 "gender_male": "男性",
                 "gender_female": "女性",

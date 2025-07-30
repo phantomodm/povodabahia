@@ -14,13 +14,18 @@ import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Badge } from "./ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 const ALL_INTERESTS = [
     "Praia", "Música ao Vivo", "Culinária", "Arte e Cultura", "Dança", "Esportes",
     "Trilhas", "Fotografia", "Cinema", "Viajar", "Leitura", "Tecnologia"
 ];
+
+const RELATIONSHIP_STATUSES = [
+    "Solteiro(a)", "Divorciado(a)", "Viúvo(a)", "Em um relacionamento aberto", "Pai/Mãe solteiro(a)"
+]
 
 export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
     const [step, setStep] = useState(1);
@@ -35,6 +40,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
         gender: "female",
         interestedIn: "male",
         datingUsername: "",
+        relationshipStatus: "",
         interests: [] as string[],
     });
     
@@ -70,7 +76,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
             Object.entries(formData).forEach(([key, value]) => {
                 if (Array.isArray(value)) {
                     value.forEach(item => formPayload.append(key, item));
-                } else {
+                } else if (value) {
                     formPayload.append(key, String(value));
                 }
             });
@@ -114,7 +120,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                         <div className="space-y-2">
                             <Label htmlFor="datingBio">{t.step2.bio_title}</Label>
                              <p className="text-sm text-muted-foreground">{t.step2.bio_desc}</p>
-                            <Textarea id="datingBio" name="datingBio" value={formData.datingBio} onChange={handleInputChange} rows={6} placeholder={t.step2.bio_placeholder}/>
+                            <Textarea id="datingBio" name="datingBio" value={formData.datingBio} onChange={handleInputChange} rows={6} placeholder={t.step2.bio_placeholder} required minLength={20}/>
                         </div>
                     </CardContent>
                 );
@@ -127,12 +133,30 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                         </div>
                         <div className="space-y-2">
                            <Label htmlFor="datingUsername">{t.step3.username_label}</Label>
-                           <Input type="text" id="datingUsername" name="datingUsername" value={formData.datingUsername} onChange={handleInputChange} placeholder={t.step3.username_placeholder} />
+                           <Input type="text" id="datingUsername" name="datingUsername" value={formData.datingUsername} onChange={handleInputChange} placeholder={t.step3.username_placeholder} required />
+                        </div>
+                         <div className="space-y-2">
+                           <Label htmlFor="relationshipStatus">{t.step3.status_label}</Label>
+                            <Select name="relationshipStatus" value={formData.relationshipStatus} onValueChange={(value) => handleInputChange({name: 'relationshipStatus', value})} required>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={t.step3.status_placeholder} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {RELATIONSHIP_STATUSES.map(status => (
+                                        <SelectItem key={status} value={status}>{status}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div className="space-y-2">
                            <Label htmlFor="age">{t.step3.age_label}</Label>
-                           <Input type="number" id="age" name="age" value={formData.age} onChange={handleInputChange} />
+                           <Input type="number" id="age" name="age" value={formData.age} onChange={handleInputChange} required/>
                         </div>
+                     </CardContent>
+                );
+            case 4:
+                 return (
+                    <CardContent className="space-y-6">
                         <div className="space-y-2">
                             <Label>{t.step3.gender_label}</Label>
                             <RadioGroup name="gender" value={formData.gender} onValueChange={(value) => handleInputChange({name: 'gender', value})}>
@@ -148,9 +172,9 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                                 <div className="flex items-center space-x-2"><RadioGroupItem value="everyone" id="int-everyone" /><Label htmlFor="int-everyone">{t.step3.interested_in_everyone}</Label></div>
                             </RadioGroup>
                         </div>
-                     </CardContent>
-                );
-            case 4:
+                    </CardContent>
+                 );
+            case 5:
                 return (
                     <CardContent className="space-y-4">
                        <h3 className="font-semibold text-center">{t.step4.interests_title}</h3>
@@ -176,7 +200,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                         <h3 className="font-semibold text-2xl">{t.complete.title}</h3>
                         <p className="text-muted-foreground">{t.complete.desc}</p>
                         <Button asChild>
-                           <a href="../dating">Começar a ver perfis</a>
+                           <a href="../dating/browse">Começar a ver perfis</a>
                         </Button>
                     </CardContent>
                 );

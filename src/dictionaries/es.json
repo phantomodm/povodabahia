@@ -200,8 +200,8 @@
                 "add_photo": "Añadir Foto"
             },
             "step2": {
-                "bio_title": "Escribe una breve biografía",
-                "bio_desc": "¿Cuéntanos un poco sobre ti. ¿Qué te hace único/a?",
+                "bio_title": "Escribe una breve biografía (obligatorio)",
+                "bio_desc": "¿Cuéntanos un poco sobre ti. ¿Qué te hace único/a? (Mín. 20 caracteres)",
                 "bio_placeholder": "Amante de la cultura bahiana, en busca de buenas conversaciones y un buen acarajé..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "Nombre de Usuario para Citas",
                 "username_placeholder": "Ej: amantedelaxe, soteropolitanofeliz",
                 "age_label": "Tu edad",
+                "status_label": "Estado Civil",
+                "status_placeholder": "Selecciona tu estado",
                 "gender_label": "Tu Género",
                 "gender_male": "Hombre",
                 "gender_female": "Mujer",

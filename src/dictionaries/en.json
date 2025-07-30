@@ -200,8 +200,8 @@
                 "add_photo": "Add Photo"
             },
             "step2": {
-                "bio_title": "Write a short bio",
-                "bio_desc": "Tell us a little about yourself. What makes you unique?",
+                "bio_title": "Write a short bio (required)",
+                "bio_desc": "Tell us a little about yourself. What makes you unique? (Min. 20 characters)",
                 "bio_placeholder": "Lover of Bahian culture, looking for good conversations and a good acarajé..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "Dating Username",
                 "username_placeholder": "Ex: axelover, happysalvadorian",
                 "age_label": "Your Age",
+                "status_label": "Relationship Status",
+                "status_placeholder": "Select your status",
                 "gender_label": "Your Gender",
                 "gender_male": "Man",
                 "gender_female": "Woman",

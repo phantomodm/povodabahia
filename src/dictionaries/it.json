@@ -200,8 +200,8 @@
                 "add_photo": "Aggiungi Foto"
             },
             "step2": {
-                "bio_title": "Scrivi una breve biografia",
-                "bio_desc": "Raccontaci un po' di te. Cosa ti rende unico?",
+                "bio_title": "Scrivi una breve biografia (obbligatorio)",
+                "bio_desc": "Raccontaci un po' di te. Cosa ti rende unico? (Min. 20 caratteri)",
                 "bio_placeholder": "Amante della cultura baiana, in cerca di buone conversazioni e un buon acarajé..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "Nome Utente per Incontri",
                 "username_placeholder": "Es: amanteaxe, bahianofelice",
                 "age_label": "La tua età",
+                "status_label": "Stato Sentimentale",
+                "status_placeholder": "Seleziona il tuo stato",
                 "gender_label": "Il tuo Genere",
                 "gender_male": "Uomo",
                 "gender_female": "Donna",

@@ -200,8 +200,8 @@
                 "add_photo": "Ajouter une photo"
             },
             "step2": {
-                "bio_title": "Rédigez une courte biographie",
-                "bio_desc": "Parlez-nous un peu de vous. Qu'est-ce qui vous rend unique ?",
+                "bio_title": "Rédigez une courte biographie (obligatoire)",
+                "bio_desc": "Parlez-nous un peu de vous. Qu'est-ce qui vous rend unique ? (Min. 20 caractères)",
                 "bio_placeholder": "Amoureux de la culture bahianaise, à la recherche de bonnes conversations et d'un bon acarajé..."
             },
             "step3": {
@@ -210,6 +210,8 @@
                 "username_label": "Nom d'utilisateur pour les rencontres",
                 "username_placeholder": "Ex : amouraxé, bahianheureux",
                 "age_label": "Votre âge",
+                "status_label": "Statut Relationnel",
+                "status_placeholder": "Sélectionnez votre statut",
                 "gender_label": "Votre genre",
                 "gender_male": "Homme",
                 "gender_female": "Femme",

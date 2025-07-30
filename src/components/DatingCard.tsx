@@ -3,10 +3,17 @@
 
 import Image from 'next/image';
 import { Button } from './ui/button';
-import { Card, CardHeader, CardContent } from './ui/card';
+import { Card, CardHeader, CardContent, CardFooter } from './ui/card';
 import { Badge } from './ui/badge';
-import { Heart, X, Undo2 } from 'lucide-react';
+import { Heart, X, Undo2, BrainCircuit } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from './ui/carousel';
+
+type PsychologicalProfile = {
+    lifeStage: string;
+    communicationStyle: string;
+    socialPreference: string;
+    summary: string;
+}
 
 type UserProfile = {
   id: string;
@@ -16,6 +23,7 @@ type UserProfile = {
   photos?: string[];
   datingBio?: string;
   interests?: string[];
+  psychologicalProfile?: PsychologicalProfile;
 }
 
 type DatingCardProps = {
@@ -71,7 +79,7 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
 
           <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/80 to-transparent text-white">
             <h2 className="text-3xl font-bold">{user.datingUsername || user.name}{user.age ? `, ${user.age}` : ''}</h2>
-            {user.datingBio && <p className="mt-1 text-base">{user.datingBio}</p>}
+            {user.datingBio && <p className="mt-1 text-base line-clamp-2">{user.datingBio}</p>}
           </div>
         </CardHeader>
         <CardContent className="p-4 bg-background">
@@ -82,7 +90,27 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
               ))}
             </div>
           )}
-           <div className="grid grid-cols-3 gap-4 mt-6">
+          {user.psychologicalProfile && (
+             <Card className="mt-4 bg-primary/10 border-primary/20">
+                <CardHeader className='p-3'>
+                    <div className="flex items-center gap-2 text-primary">
+                        <BrainCircuit className="w-5 h-5"/>
+                        <h3 className="font-bold text-sm">Análise da IA</h3>
+                    </div>
+                </CardHeader>
+                <CardContent className="p-3 pt-0 text-sm text-primary/80">
+                   <p>"{user.psychologicalProfile.summary}"</p>
+                   <div className="flex flex-wrap gap-2 mt-2">
+                        <Badge variant="outline">{user.psychologicalProfile.lifeStage}</Badge>
+                        <Badge variant="outline">{user.psychologicalProfile.communicationStyle}</Badge>
+                        <Badge variant="outline">{user.psychologicalProfile.socialPreference}</Badge>
+                   </div>
+                </CardContent>
+             </Card>
+          )}
+        </CardContent>
+         <CardFooter className="p-4 bg-background border-t">
+            <div className="grid grid-cols-3 gap-4 w-full">
                 <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" onClick={() => onDislike(user.id)} >
                     <X className="w-8 h-8 text-red-500"/>
                 </Button>
@@ -93,7 +121,7 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
                     <Undo2 className="w-8 h-8 text-yellow-500"/>
                 </Button>
            </div>
-        </CardContent>
+        </CardFooter>
       </Card>
     </div>
   );

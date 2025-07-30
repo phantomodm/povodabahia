@@ -199,8 +199,8 @@
                 "add_photo": "Foto hinzufügen"
             },
             "step2": {
-                "bio_title": "Schreiben Sie eine kurze Biografie",
-                "bio_desc": "Erzählen Sie etwas über sich. Was macht Sie einzigartig?",
+                "bio_title": "Schreiben Sie eine kurze Biografie (erforderlich)",
+                "bio_desc": "Erzählen Sie etwas über sich. Was macht Sie einzigartig? (Min. 20 Zeichen)",
                 "bio_placeholder": "Liebhaber der bahianischen Kultur, suche gute Gespräche und eine gute Acarajé..."
             },
             "step3": {
@@ -209,6 +209,8 @@
                 "username_label": "Dating-Benutzername",
                 "username_placeholder": "Z.B. axeliebhaber, glücklicherbahianer",
                 "age_label": "Ihr Alter",
+                "status_label": "Beziehungsstatus",
+                "status_placeholder": "Wählen Sie Ihren Status",
                 "gender_label": "Ihr Geschlecht",
                 "gender_male": "Mann",
                 "gender_female": "Frau",

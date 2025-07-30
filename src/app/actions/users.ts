@@ -21,6 +21,7 @@ const db = admin.firestore();
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { inferPsychologicalProfileFlow } from '@/ai/flows/infer-psychological-profile';
 
 /**
  * Retrieves a user's profile from the 'users' collection in Firestore.
@@ -55,7 +56,8 @@ const UpdateProfileSchema = z.object({
   gender: z.string().optional(),
   interestedIn: z.string().optional(),
   datingUsername: z.string().min(3, "O nome de usuário de paquera deve ter pelo menos 3 caracteres.").optional(),
-  datingBio: z.string().max(500, "Sua bio de paquera não pode exceder 500 caracteres.").optional(),
+  datingBio: z.string().min(20, 'Sua bio de paquera deve ter pelo menos 20 caracteres.').max(500, "Sua bio de paquera não pode exceder 500 caracteres.").optional(),
+  relationshipStatus: z.string().optional(),
   interests: z.array(z.string()).optional(),
   photos: z.array(z.string().url()).optional(),
 });
@@ -82,6 +84,7 @@ export async function updateUserProfile(formData: FormData) {
     interestedIn: formData.get('interestedIn') || undefined,
     datingUsername: formData.get('datingUsername') || undefined,
     datingBio: formData.get('datingBio') || undefined,
+    relationshipStatus: formData.get('relationshipStatus') || undefined,
     interests: interests.length > 0 ? interests : undefined,
     photos: photos.length > 0 ? photos : undefined
   });
@@ -99,6 +102,23 @@ export async function updateUserProfile(formData: FormData) {
             dataToUpdate[key] = value;
         }
     }
+
+    // If dating bio and status are being set, trigger AI profile generation
+    if (dataToUpdate.datingBio && dataToUpdate.relationshipStatus) {
+        try {
+            console.log("Generating psychological profile...");
+            const psychologicalProfile = await inferPsychologicalProfileFlow({
+                bio: dataToUpdate.datingBio,
+                relationshipStatus: dataToUpdate.relationshipStatus
+            });
+            dataToUpdate.psychologicalProfile = psychologicalProfile;
+            console.log("Psychological profile generated.");
+        } catch (aiError) {
+            console.error("AI profile generation failed, but saving user data anyway:", aiError);
+            // We don't block the user profile update if the AI flow fails
+        }
+    }
+
 
     if (Object.keys(dataToUpdate).length > 0) {
         await userRef.set(dataToUpdate, { merge: true });
