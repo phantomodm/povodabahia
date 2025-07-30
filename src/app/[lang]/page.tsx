@@ -2,27 +2,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useGeolocation } from '@/hooks/use-geolocation';
-import getHaversineDistance from '@/lib/haversine-distance';
+import { useLocation } from '@/hooks/use-location';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MainLayout } from '@/components/MainLayout';
-import { AppHeader } from '@/components/AppHeader';
 import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { LocalHome } from '@/components/home/LocalHome';
 import { TouristHome } from '@/components/home/TouristHome';
 
-// Ilhéus's coordinates (e.g., Centro Histórico)
-const ILHEUS_COORDS = {
-  latitude: -14.795,
-  longitude: -39.05,
-};
-
-const MAX_DISTANCE_KM_FOR_LOCAL = 25; // This could come from remote config
-
 export default function HomePage({ params: { lang } }: { params: { lang: Locale }}) {
-  const { location, error: geoError } = useGeolocation();
-  const [isLocal, setIsLocal] = useState<boolean | null>(null);
+  const { isLocal, loading: locationLoading } = useLocation();
   const [dictionary, setDictionary] = useState<any>(null);
 
   useEffect(() => {
@@ -32,21 +20,8 @@ export default function HomePage({ params: { lang } }: { params: { lang: Locale 
     }
     fetchDict();
   }, [lang]);
-
-  useEffect(() => {
-    if (location) {
-      const distance = getHaversineDistance(
-        ILHEUS_COORDS,
-        location
-      );
-      setIsLocal(distance <= MAX_DISTANCE_KM_FOR_LOCAL);
-    } else if (geoError) {
-      // If location is blocked or unavailable, default to local view
-      setIsLocal(true);
-    }
-  }, [location, geoError]);
   
-  if (isLocal === null || !dictionary) {
+  if (locationLoading || !dictionary) {
     return (
         <div className="flex flex-col min-h-screen">
             <header className="p-4 border-b">

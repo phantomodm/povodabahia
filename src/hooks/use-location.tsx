@@ -1,21 +1,64 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import getHaversineDistance from '@/lib/haversine-distance';
+import { useGeolocation } from './use-geolocation';
+
+// Define known city coordinates
+const CITIES = {
+  ILHEUS: { name: 'Ilhéus', latitude: -14.795, longitude: -39.05 },
+  SALVADOR: { name: 'Salvador', latitude: -12.9777, longitude: -38.5016 },
+};
+const MAX_DISTANCE_FOR_DETECTION = 50; // in km
 
 type LocationState = {
-  location: string;
-  setLocation: (location: string) => void;
+  city: string;
+  isLocal: boolean | null;
+  setCity: (city: string) => void;
+  loading: boolean;
 };
 
 const LocationContext = createContext<LocationState | undefined>(undefined);
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
-  const [location, setLocation] = useState('Pelourinho, Salvador, BA');
+  const { location: coords, error: geoError } = useGeolocation();
+  const [city, setCity] = useState('Ilhéus'); // Default to Ilhéus
+  const [isLocal, setIsLocal] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    if (coords) {
+      const distanceToIlheus = getHaversineDistance(CITIES.ILHEUS, coords);
+      const distanceToSalvador = getHaversineDistance(CITIES.SALVADOR, coords);
+
+      // Determine the closest city
+      if (distanceToIlheus < distanceToSalvador && distanceToIlheus < MAX_DISTANCE_FOR_DETECTION) {
+        setCity(CITIES.ILHEUS.name);
+        setIsLocal(true);
+      } else if (distanceToSalvador < distanceToIlheus && distanceToSalvador < MAX_DISTANCE_FOR_DETECTION) {
+        setCity(CITIES.SALVADOR.name);
+        setIsLocal(true);
+      } else {
+        // User is a tourist, default to showing content for the closest major city
+        setCity(distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS.name : CITIES.SALVADOR.name);
+        setIsLocal(false);
+      }
+    } else if (geoError) {
+      // If geolocation fails, default to Ilhéus as per user's location
+      setCity('Ilhéus');
+      setIsLocal(true);
+    }
+    setLoading(false);
+  }, [coords, geoError]);
+
 
   const value = {
-    location,
-    setLocation,
+    city,
+    setCity,
+    isLocal,
+    loading
   };
 
   return (

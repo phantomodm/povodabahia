@@ -1,8 +1,8 @@
 
 'use server';
 /**
- * @fileOverview An AI flow to discover a tourist location and generate a video for it.
- * This is designed to be run as a scheduled job to populate a content library with dynamic, location-aware content.
+ * @fileOverview An AI flow to discover a tourist location in a given city and generate a video for it.
+ * This is designed to be run as a scheduled job or on-demand to populate a content library.
  *
  * - generateDiscoveryVideo - The main function to trigger the video generation.
  */
@@ -26,38 +26,44 @@ if (!getApps().length) {
 }
 const db = admin.firestore();
 
+const GenerateDiscoveryVideoInputSchema = z.object({
+    city: z.string().describe("The city to generate a discovery video for, e.g., 'Ilhéus, Bahia, Brazil'"),
+});
+export type GenerateDiscoveryVideoInput = z.infer<typeof GenerateDiscoveryVideoInputSchema>;
 
-export async function generateDiscoveryVideo(): Promise<{ videoId: string, locationName: string }> {
-  return generateDiscoveryVideoFlow();
+
+export async function generateDiscoveryVideo(input: GenerateDiscoveryVideoInput): Promise<{ videoId: string, locationName: string }> {
+  return generateDiscoveryVideoFlow(input);
 }
 
 const videoPromptGenerator = ai.definePrompt({
     name: 'videoPromptGenerator',
     tools: [discoverLocationTool],
-    prompt: `You are a creative director for a travel app.
-    1. First, use the discoverLocationTool to find a famous, visually interesting tourist location in "Ilhéus, Bahia, Brazil".
-    2. Then, create a short, visually descriptive text-to-image prompt to generate a cinematic video of that location. The prompt should be in English and capture the vibrant, Brazilian style. For example: "A cinematic, high-definition video of tourists looking at the historic architecture of Pelourinho."
-    `,
+    input: { schema: GenerateDiscoveryVideoInputSchema },
     output: {
         schema: z.object({
             prompt: z.string(),
             locationName: z.string(),
             geohash: z.string(),
         })
-    }
+    },
+    prompt: `You are a creative director for a travel app.
+    1. First, use the discoverLocationTool to find a famous, visually interesting tourist location in the specified city: {{{city}}}.
+    2. Then, create a short, visually descriptive text-to-image prompt to generate a cinematic video of that location. The prompt should be in English and capture a vibrant, Brazilian style. For example: "A cinematic, high-definition video of tourists looking at the historic architecture of Pelourinho."
+    `,
 });
 
 
 const generateDiscoveryVideoFlow = ai.defineFlow(
   {
     name: 'generateDiscoveryVideoFlow',
-    inputSchema: z.void(),
+    inputSchema: GenerateDiscoveryVideoInputSchema,
     outputSchema: z.object({ videoId: z.string(), locationName: z.string() }),
   },
-  async () => {
+  async (input) => {
     
     // 1. Use the tool-enabled prompt to get a location and a video prompt
-    const { output } = await videoPromptGenerator();
+    const { output } = await videoPromptGenerator(input);
     if (!output) {
         throw new Error('Could not generate a video prompt.');
     }
@@ -108,6 +114,7 @@ const generateDiscoveryVideoFlow = ai.defineFlow(
         prompt: prompt,
         locationName: locationName,
         geohash: geohash,
+        city: input.city,
         createdAt: new Date(),
     });
     

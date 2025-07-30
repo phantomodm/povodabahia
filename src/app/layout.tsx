@@ -5,6 +5,7 @@ import { i18n } from '@/i18n-config';
 import { AuthProvider } from '@/hooks/use-auth';
 import { CartProvider } from '@/hooks/use-cart.tsx';
 import { SubscriptionProvider } from '@/hooks/use-subscription';
+import { LocationProvider } from '@/hooks/use-location';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -31,13 +32,15 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AuthProvider>
-          <SubscriptionProvider>
-            <CartProvider>
-              {children}
-              <div id="recaptcha-container"></div>
-              <Toaster />
-            </CartProvider>
-          </SubscriptionProvider>
+            <SubscriptionProvider>
+                <CartProvider>
+                    <LocationProvider>
+                        {children}
+                        <div id="recaptcha-container"></div>
+                        <Toaster />
+                    </LocationProvider>
+                </CartProvider>
+            </SubscriptionProvider>
         </AuthProvider>
       </body>
     </html>

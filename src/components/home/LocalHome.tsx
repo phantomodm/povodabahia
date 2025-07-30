@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
@@ -11,6 +13,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { AppSearch } from "@/components/AppSearch";
+import { useLocation } from "@/hooks/use-location";
 
 const services = [
   { name: "restaurants", hint: "restaurant food", href: (lang: Locale) => `/${lang}/food` },
@@ -55,6 +58,7 @@ export function LocalHome({
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }) {
   const t = dictionary.home;
+  const { city } = useLocation();
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -62,7 +66,7 @@ export function LocalHome({
       <div className="p-4 space-y-8">
         <div className="text-center">
           <h2 className="text-4xl font-headline">{t.welcome}</h2>
-          <p className="text-muted-foreground mt-2">{t.whatAreYouLookingFor} <span className="font-bold text-primary">Salvador</span>?</p>
+          <p className="text-muted-foreground mt-2">{t.whatAreYouLookingFor} <span className="font-bold text-primary">{city}</span>?</p>
         </div>
 
         <div className="flex items-center gap-2">
