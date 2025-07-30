@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAppStatistics } from "@/app/actions/stats";
-import { Users, Package, Newspaper, HelpCircle, Megaphone, DollarSign, Star } from "lucide-react";
+import { Users, Package, Newspaper, HelpCircle, Megaphone, DollarSign } from "lucide-react";
 
 export default async function AdminDashboardPage() {
     const stats = await getAppStatistics();
