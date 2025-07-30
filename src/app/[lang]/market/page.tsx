@@ -232,9 +232,11 @@ export default function MarketPage({ lang }: { lang: Locale }) {
 
     if (loading || !dictionary) {
         return (
-            <MainLayout lang={lang} dictionary={dictionary!}>
-                <AppHeader lang={lang} dictionary={dictionary!} />
-                <div className="p-4 space-y-6">
+            <div className="flex flex-col min-h-screen">
+                <header className="p-4 border-b">
+                    <Skeleton className="h-10 w-full" />
+                </header>
+                <main className="flex-1 p-4 space-y-6">
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-12 w-full" />
                     <Skeleton className="h-8 w-full" />
@@ -243,8 +245,8 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                         <Skeleton className="h-64 w-full" />
                         <Skeleton className="h-64 w-full" />
                     </div>
-                </div>
-            </MainLayout>
+                </main>
+            </div>
         );
     }
   
