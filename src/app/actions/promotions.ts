@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -21,7 +22,6 @@ const db = admin.firestore();
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
-import { getAuthenticatedUser } from "./users";
 import { getUserProfile } from "./users";
 import { generateVideo } from '@/ai/flows/generate-video';
 
