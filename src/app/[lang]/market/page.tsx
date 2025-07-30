@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Image from "next/image";
@@ -283,10 +284,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                     </div>
                     <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
                         {promotedProducts.map((product: any) => (
-                            <form key={product.id} action={async () => {
-                                'use server';
-                                await trackClick(product.promotion.id);
-                            }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
+                            <form key={product.id} action={trackClick.bind(null, product.promotion.id)} className="group flex-shrink-0 w-2/3 sm:w-1/3">
                                 <ProductCard product={product} lang={lang} isSellerView={false} />
                             </form>
                         ))}
