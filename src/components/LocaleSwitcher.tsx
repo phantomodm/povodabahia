@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { i18n, Locale } from '@/i18n-config'
 import {
   Select,
@@ -13,7 +13,6 @@ import { Languages } from 'lucide-react'
 
 export default function LocaleSwitcher() {
   const pathName = usePathname()
-  const router = useRouter()
 
   const redirectedPathName = (locale: Locale) => {
     if (!pathName) return '/'
@@ -34,13 +33,15 @@ export default function LocaleSwitcher() {
   const currentLocale = getCurrentLocale();
 
   const handleValueChange = (locale: string) => {
-    router.push(redirectedPathName(locale as Locale));
+    const newPath = redirectedPathName(locale as Locale)
+    window.location.href = newPath;
   };
 
   return (
     <Select value={currentLocale} onValueChange={handleValueChange}>
-      <SelectTrigger>
-        <Languages className="h-6 w-6" />
+      <SelectTrigger className="w-[80px]">
+        <Languages className="h-5 w-5" />
+        <SelectValue placeholder="Language" />
       </SelectTrigger>
       <SelectContent>
         {i18n.locales.map((locale) => {
