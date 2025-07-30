@@ -26,18 +26,18 @@ if (!getApps().length) {
 const db = admin.firestore();
 
 
-// A list of creative, culturally-rich prompts
+// A list of creative, culturally-rich prompts with associated location data
 const VIDEO_PROMPTS = [
-    "A drone shot of Pelourinho's colorful colonial buildings on a sunny day.",
-    "A close-up of a Baiana de Acarajé, smiling while preparing acarajé in her traditional white dress.",
-    "A dynamic capoeira circle (roda) at Farol da Barra during sunset, with silhouettes and athletic movements.",
-    "People dancing samba de roda enthusiastically at a street party in Salvador.",
-    "A beautiful, tranquil shot of Itapuã beach with calm waves and traditional fishing boats.",
-    "A musician passionately playing the berimbau.",
-    "A vibrant street scene from the Mercado Modelo, showing local crafts and people.",
-    "A tracking shot following a group of Olodum drummers marching and playing through the streets.",
-    "People enjoying a beautiful day at Porto da Barra beach, swimming and relaxing.",
-    "A time-lapse of the Lacerda Elevator, showing the movement between the upper and lower city."
+    { prompt: "A drone shot of Pelourinho's colorful colonial buildings on a sunny day.", locationName: "Pelourinho", geohash: "7h1q8p" },
+    { prompt: "A close-up of a Baiana de Acarajé, smiling while preparing acarajé in her traditional white dress.", locationName: "Rio Vermelho", geohash: "7h1q8g" },
+    { prompt: "A dynamic capoeira circle (roda) at Farol da Barra during sunset, with silhouettes and athletic movements.", locationName: "Farol da Barra", geohash: "7h1q8c" },
+    { prompt: "People dancing samba de roda enthusiastically at a street party in the Santo Antônio Além do Carmo neighborhood.", locationName: "Santo Antônio Além do Carmo", geohash: "7h1q8p" },
+    { prompt: "A beautiful, tranquil shot of Itapuã beach with calm waves and traditional fishing boats.", locationName: "Itapuã", geohash: "7h1qb3" },
+    { prompt: "A musician passionately playing the berimbau, with the Elevador Lacerda in the background.", locationName: "Cidade Baixa", geohash: "7h1q8f" },
+    { prompt: "A vibrant street scene from the Mercado Modelo, showing local crafts and people.", locationName: "Mercado Modelo", geohash: "7h1q8f" },
+    { prompt: "A tracking shot following a group of Olodum drummers marching and playing through the streets of Pelourinho.", locationName: "Pelourinho", geohash: "7h1q8p" },
+    { prompt: "People enjoying a beautiful day at Porto da Barra beach, swimming and relaxing.", locationName: "Porto da Barra", geohash: "7h1q8c" },
+    { prompt: "A time-lapse of the Lacerda Elevator, showing the movement between the upper and lower city.", locationName: "Praça Cairu", geohash: "7h1q8f" }
 ];
 
 export async function generateRandomVideo(): Promise<{ videoId: string, prompt: string }> {
@@ -51,8 +51,9 @@ const generateRandomVideoFlow = ai.defineFlow(
     outputSchema: z.object({ videoId: z.string(), prompt: z.string() }),
   },
   async () => {
-    // 1. Select a random prompt
-    const prompt = VIDEO_PROMPTS[Math.floor(Math.random() * VIDEO_PROMPTS.length)];
+    // 1. Select a random prompt object
+    const promptData = VIDEO_PROMPTS[Math.floor(Math.random() * VIDEO_PROMPTS.length)];
+    const { prompt, locationName, geohash } = promptData;
     console.log(`Generating video for prompt: "${prompt}"`);
 
     // 2. Generate video using Veo
@@ -93,14 +94,16 @@ const generateRandomVideoFlow = ai.defineFlow(
     const videoBuffer = Buffer.from(await response.arrayBuffer());
     const videoUrl = `data:video/mp4;base64,${videoBuffer.toString('base64')}`;
 
-    // 5. Save the video to the 'videos' collection in Firestore
+    // 5. Save the video to the 'videos' collection in Firestore with location data
     const docRef = await db.collection("videos").add({
         videoUrl: videoUrl,
         prompt: prompt,
+        locationName: locationName,
+        geohash: geohash,
         createdAt: new Date(),
     });
     
-    console.log(`Successfully generated and saved video ${docRef.id}`);
+    console.log(`Successfully generated and saved video ${docRef.id} for location ${locationName}`);
 
     return {
       videoId: docRef.id,
