@@ -1,3 +1,4 @@
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -28,19 +29,6 @@ import { SponsoredContent } from "@/components/SponsoredContent";
 import { useState, useEffect, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateSpeech } from "@/ai/flows/generate-speech";
-
-function DeleteButton({ id }: { id: string }) {
-  return (
-    <form action={async () => {
-      'use server'
-      await deleteReport(id)
-    }}>
-      <Button variant="ghost" size="icon" type="submit">
-        <Trash2 className="w-4 h-4 text-red-500" />
-      </Button>
-    </form>
-  )
-}
 
 function AudioPlayer({ textToSpeak }: { textToSpeak: string }) {
     const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
@@ -193,7 +181,11 @@ export default function JournalismPage({ params: { lang } }: { params: { lang: L
                           <Share2 className="w-5 h-5"/> Compartilhar
                       </Button>
                     </div>
-                    <DeleteButton id={report.id} />
+                    <form action={deleteReport.bind(null, report.id)}>
+                      <Button variant="ghost" size="icon" type="submit">
+                        <Trash2 className="w-4 h-4 text-red-500" />
+                      </Button>
+                    </form>
                 </CardFooter>
               </Card>
               {index === 0 && firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}

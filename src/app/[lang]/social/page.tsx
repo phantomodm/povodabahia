@@ -14,19 +14,6 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
 
-function DeleteButton({ id }: { id: string }) {
-  return (
-    <form action={async () => {
-      'use server'
-      await deletePost(id)
-    }}>
-      <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500">
-        <Trash2 className="w-4 h-4" />
-      </Button>
-    </form>
-  )
-}
-
 function CommentForm({ postId }: { postId: string }) {
     return (
         <form action={createComment} className="flex items-start gap-2 pt-4">
@@ -105,7 +92,11 @@ export default async function SocialPage({ params: { lang } }: { params: { lang:
                       <p className="font-bold">{post.authorName}</p>
                       <p className="text-sm text-muted-foreground">{post.authorHandle} · {timeAgo}</p>
                     </div>
-                     <DeleteButton id={post.id} />
+                     <form action={deletePost.bind(null, post.id)}>
+                        <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500">
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </form>
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 pt-0">

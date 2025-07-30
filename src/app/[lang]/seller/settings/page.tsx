@@ -12,18 +12,13 @@ import { cn } from "@/lib/utils";
 import { format } from 'date-fns';
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/components/ui/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoaderCircle } from "lucide-react";
 
 function SaleForm({ product }: { product: any }) {
 
-    const removeSaleAction = async () => {
-        "use server";
-        const formData = new FormData();
-        formData.append('productId', product.id);
-        await updateSale(formData);
-    }
+    const removeSaleAction = updateSale.bind(null, new FormData());
 
     return (
         <form action={updateSale} className="flex items-end gap-2">
@@ -50,9 +45,7 @@ function SaleForm({ product }: { product: any }) {
             </div>
             <Button type="submit">Salvar</Button>
             {product.onSale && (
-                <form action={removeSaleAction}>
-                    <Button type="submit" variant="ghost">Remover</Button>
-                </form>
+                <Button type="submit" variant="ghost" formAction={removeSaleAction}>Remover</Button>
             )}
         </form>
     );
