@@ -1,21 +1,11 @@
-import 'dotenv/config';
 import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
 
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    // Initialize without explicit credentials, relies on Google Application Default Credentials
-    // This is useful for environments like Google Cloud Run
-    admin.initializeApp();
-  }
-}
+// This file is intentionally left without initialization logic.
+// Firebase Admin will be initialized on-demand in each server action
+// that requires it to ensure robust authentication in all server-side contexts.
 
-const db = admin.firestore();
-const auth = admin.auth();
+const
+  db = admin.firestore(),
+  auth = admin.auth();
 
 export { db, auth };

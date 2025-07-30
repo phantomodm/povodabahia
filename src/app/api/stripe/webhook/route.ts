@@ -1,8 +1,25 @@
 
+
+import 'dotenv/config';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { headers } from 'next/headers';
-import { db } from '@/lib/firebase-admin';
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('STRIPE_SECRET_KEY is not set in the environment variables');

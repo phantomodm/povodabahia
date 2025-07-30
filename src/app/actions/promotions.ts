@@ -1,11 +1,27 @@
 
 "use server";
 
-import { db } from "@/lib/firebase-admin";
+import 'dotenv/config';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
-import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
+import { getAuthenticatedUser } from "./users";
 import { getUserProfile } from "./users";
 
 const PromotionSchema = z.object({

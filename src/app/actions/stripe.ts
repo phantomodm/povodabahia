@@ -1,9 +1,25 @@
 
 'use server';
 
+import 'dotenv/config';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
 import Stripe from 'stripe';
 import { CartItem } from '@/hooks/use-cart.tsx';
-import { db } from '@/lib/firebase-admin';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -137,4 +153,3 @@ export async function manageSubscription() {
 
     return { url: portalSession.url };
 }
-

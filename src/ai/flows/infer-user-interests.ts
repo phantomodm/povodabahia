@@ -1,5 +1,23 @@
 
 'use server';
+
+import 'dotenv/config';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
 /**
  * @fileOverview A backend flow to process user activity and infer their interests.
  *
@@ -7,7 +25,6 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { db } from '@/lib/firebase-admin';
 import { z } from 'genkit';
 
 const MIN_VIEWS_FOR_INTEREST = 2; // User must view at least this many items in a category to be marked with the interest.

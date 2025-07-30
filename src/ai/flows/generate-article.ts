@@ -1,5 +1,23 @@
 
 'use server';
+
+import 'dotenv/config';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
+
 /**
  * @fileOverview An AI flow to automatically generate a news article on a given topic.
  * It creates a title, content, category, an image, and saves it to the database.
@@ -9,7 +27,6 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { db } from '@/lib/firebase-admin';
 import { z } from 'genkit';
 
 const GenerateArticleInputSchema = z.object({
