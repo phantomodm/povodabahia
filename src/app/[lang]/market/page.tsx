@@ -32,6 +32,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { MarketplaceSearch } from "@/components/MarketplaceSearch";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { getDictionary } from "@/lib/get-dictionary";
 
 
 function DeleteButton({ id }: { id: string }) {
