@@ -15,7 +15,8 @@ import {
 import {
   Home,
   Shield,
-  LayoutGrid
+  LayoutGrid,
+  Users
 } from "lucide-react"
 
 import Link from "next/link"
@@ -37,8 +38,9 @@ export function AdminSidebar({
   const t = dictionary.admin_nav
 
   const menuItems = [
-    { id: "dashboard", label: t.dashboard, icon: LayoutGrid, href: "/admin/dashboard" },
-    { id: "moderate", label: t.moderate, icon: Shield, href: "/admin/moderate" },
+    { id: "dashboard", label: t.dashboard, icon: LayoutGrid, href: "/admin/dashboard", tooltip: "Visão geral e estatísticas da plataforma." },
+    { id: "users", label: t.users, icon: Users, href: "/admin/users", tooltip: "Gerenciar todos os usuários registrados." },
+    { id: "moderate", label: t.moderate, icon: Shield, href: "/admin/moderate", tooltip: "Moderar conteúdo e gerenciar IA." },
   ]
 
   return (
@@ -66,7 +68,7 @@ export function AdminSidebar({
                 return (
                     <SidebarMenuItem key={item.id}>
                         <Link href={`/${lang}${item.href}`}>
-                            <SidebarMenuButton tooltip={item.label} isActive={isActive}>
+                            <SidebarMenuButton tooltip={item.tooltip} isActive={isActive}>
                                 <item.icon />
                                 <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                             </SidebarMenuButton>

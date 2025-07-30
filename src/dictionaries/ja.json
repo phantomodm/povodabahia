@@ -280,6 +280,7 @@
     "admin_nav": {
         "dashboard": "ダッシュボード",
         "moderate": "モデレーション",
+        "users": "ユーザー",
         "platform_admin": "プラットフォーム管理者"
     },
     "seller_dashboard": {

@@ -280,6 +280,7 @@
     "admin_nav": {
         "dashboard": "Painel de Controle",
         "moderate": "Moderação",
+        "users": "Usuários",
         "platform_admin": "Admin da Plataforma"
     },
     "seller_dashboard": {

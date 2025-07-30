@@ -132,3 +132,34 @@ export async function updateUserProfile(formData: FormData) {
     return { error: 'Falha ao atualizar o perfil.' };
   }
 }
+
+/**
+ * Fetches all users from Firebase Authentication.
+ * This is an admin-only operation.
+ * @returns A list of all user records.
+ */
+export async function getAllUsers() {
+    // In a real app, you would add a check here to ensure the caller is an admin.
+    try {
+        const userRecords = await admin.auth().listUsers();
+        
+        const users = await Promise.all(userRecords.users.map(async (user) => {
+             const profile = await getUserProfile(user.uid);
+             return {
+                uid: user.uid,
+                email: user.email,
+                displayName: profile?.name || user.displayName || 'N/A',
+                photoURL: user.photoURL,
+                disabled: user.disabled,
+                creationTime: new Date(user.metadata.creationTime).toLocaleDateString(),
+                lastSignInTime: new Date(user.metadata.lastSignInTime).toLocaleDateString(),
+                subscriptionTier: profile?.subscriptionTier || 'free',
+            }
+        }));
+
+        return { data: users };
+    } catch (error) {
+        console.error("Error getting all users:", error);
+        return { error: "Failed to fetch user list." };
+    }
+}

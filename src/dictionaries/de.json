@@ -279,6 +279,7 @@
     "admin_nav": {
         "dashboard": "Dashboard",
         "moderate": "Moderation",
+        "users": "Benutzer",
         "platform_admin": "Plattform-Admin"
     },
     "seller_dashboard": {
