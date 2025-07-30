@@ -77,6 +77,8 @@ export async function updateSellerApiKey(formData: FormData) {
 export async function getSellerProfile(sellerId?: string) {
   let finalSellerId = sellerId;
 
+  // If no sellerId is provided, default to the currently authenticated user.
+  // This is the secure way for a seller to fetch their OWN profile.
   if (!finalSellerId) {
      const user = await getAuthenticatedUser();
      if (!user) return null;
@@ -100,4 +102,3 @@ export async function getSellerProfile(sellerId?: string) {
     return null;
   }
 }
-

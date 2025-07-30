@@ -30,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePathname, useRouter } from "next/navigation";
 import { MarketplaceSearch } from "@/components/MarketplaceSearch";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 
 function DeleteButton({ id }: { id: string }) {
@@ -182,6 +183,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
     const [loading, setLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
     const pathname = usePathname();
+    const { user } = useAuth();
     const isSellerView = pathname.includes('/seller');
 
     useEffect(() => {
@@ -200,22 +202,29 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
         fetchData();
     }, [lang]);
 
+    const sellerProducts = useMemo(() => {
+        if (!isSellerView || !user) return [];
+        return products.filter(p => p.sellerId === user.uid);
+    }, [products, isSellerView, user]);
+
+    const displayedProducts = isSellerView ? sellerProducts : products;
+
     const filteredProducts = useMemo(() => {
-        if (!activeCategory) return products;
-        return products.filter(p => p.category === activeCategory);
-    }, [products, activeCategory]);
+        if (!activeCategory) return displayedProducts;
+        return displayedProducts.filter(p => p.category === activeCategory);
+    }, [displayedProducts, activeCategory]);
 
     const promotedProductIds = new Set(promotions.map(p => p.productId));
   
     const promotedProducts = useMemo(() => {
-        return products
+        return displayedProducts
             .map((p: any) => {
                 const promotion = promotions.find(promo => promo.productId === p.id);
                 return promotion ? { ...p, promotion: promotion } : p;
             })
             .filter((p: any) => p.promotion)
             .filter((p: any) => !activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory);
-    }, [products, promotions, activeCategory]);
+    }, [displayedProducts, promotions, activeCategory]);
 
 
     const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
@@ -248,11 +257,11 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 <div>
                 <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
                     <Store className="w-8 h-8" />
-                    {t.title}
+                    {isSellerView ? "Meus Produtos" : t.title}
                 </h1>
-                <p className="text-muted-foreground">{t.description}</p>
+                <p className="text-muted-foreground">{isSellerView ? "Gerencie os produtos da sua loja" : t.description}</p>
                 </div>
-                <CreateProductDialog dictionary={dictionary} />
+                {isSellerView && <CreateProductDialog dictionary={dictionary} />}
             </div>
 
             <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
@@ -266,7 +275,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                 ))}
             </div>
 
-            {promotedProducts.length > 0 && (
+            {promotedProducts.length > 0 && !isSellerView && (
                 <section className="space-y-4">
                     <div className="flex items-center gap-2">
                         <Zap className="w-6 h-6 text-yellow-500" />
@@ -278,7 +287,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
                                 'use server';
                                 await trackClick(product.promotion.id);
                             }} className="group flex-shrink-0 w-2/3 sm:w-1/3">
-                                <ProductCard product={product} lang={lang} isSellerView={isSellerView} />
+                                <ProductCard product={product} lang={lang} isSellerView={false} />
                             </form>
                         ))}
                     </div>
@@ -286,7 +295,7 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             )}
 
 
-            <h2 className="text-2xl font-headline">{activeCategory || "Todos os Produtos"}</h2>
+            <h2 className="text-2xl font-headline">{activeCategory || (isSellerView ? "Todos os Seus Produtos" : "Todos os Produtos")}</h2>
 
             {regularProducts.length > 0 ? (
                 <div className="grid grid-cols-2 gap-4">
@@ -297,8 +306,8 @@ export default function MarketPage({ params: { lang } }: { params: { lang: Local
             ) : (
                 <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
                     <Inbox className="w-16 h-16" />
-                    <p className="font-bold text-xl">Nenhum produto encontrado</p>
-                    <p>Tente ajustar seus filtros.</p>
+                    <p className="font-bold text-xl">{isSellerView ? "Você ainda não tem produtos." : "Nenhum produto encontrado"}</p>
+                    <p>{isSellerView ? "Clique em 'Vender Produto' para começar." : "Tente ajustar seus filtros."}</p>
                 </div>
             )}
         </div>

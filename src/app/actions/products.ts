@@ -24,6 +24,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processProduct } from "@/ai/flows/process-product";
 import { FieldValue } from "firebase-admin/firestore";
+import { getUserProfile } from './users';
 
 const ProductSchema = z.object({
   name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
@@ -47,6 +48,8 @@ export async function createProduct(formData: FormData) {
       return { error: "Usuário não autenticado." };
   }
   const sellerId = user.uid;
+  const sellerProfile = await getUserProfile(sellerId);
+  const sellerName = sellerProfile?.name || "Vendedor Anônimo";
 
   try {
     const processedData = await processProduct({ ...parsed.data, sellerId });
@@ -74,7 +77,7 @@ export async function createProduct(formData: FormData) {
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
-      seller: "Artesanato da Ilha",
+      seller: sellerName,
       sellerId: sellerId,
       // This is a placeholder for the seller's Stripe Connect account ID.
       // In a real app, this would come from the authenticated seller's user profile.
@@ -149,6 +152,15 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
     console.error("Bulk update validation error:", parsed.error.flatten());
     return { error: `Erro de validação nos dados enviados: ${parsed.error.errors[0].message}` };
   }
+  
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return { error: "Usuário não autenticado." };
+  }
+  const sellerId = user.uid;
+  const sellerProfile = await getUserProfile(sellerId);
+  const sellerName = sellerProfile?.name || "Vendedor Anônimo";
+
 
   const batch = db.batch();
   let createdCount = 0;
@@ -177,7 +189,8 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
         const docRef = db.collection("products").doc();
         batch.set(docRef, {
             ...productData,
-            seller: "Artesanato da Ilha",
+            sellerId: sellerId,
+            seller: sellerName,
             sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", // Placeholder
             createdAt: FieldValue.serverTimestamp(),
             ratingCount: 0,
