@@ -15,7 +15,7 @@ const MAX_DISTANCE_FOR_DETECTION = 50; // in km
 type LocationState = {
   city: string;
   isLocal: boolean | null;
-  setLocation: (city: string) => void; // Changed from setCity to setLocation
+  setLocation: (city: string) => void;
   loading: boolean;
 };
 
@@ -23,12 +23,12 @@ const LocationContext = createContext<LocationState | undefined>(undefined);
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const { location: coords, error: geoError } = useGeolocation();
-  const [city, setCity] = useState('Ilhéus'); // Default to Ilhéus
+  const [city, setCityState] = useState('Ilhéus'); // Default to Ilhéus
   const [isLocal, setIsLocal] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
 
   const setLocation = (newLocation: string) => {
-    setCity(newLocation.split(',')[0].trim()); // Just take the city part for now
+    setCityState(newLocation.split(',')[0].trim()); // Just take the city part for now
   }
 
   useEffect(() => {
@@ -39,19 +39,19 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
       // Determine the closest city
       if (distanceToIlheus < distanceToSalvador && distanceToIlheus < MAX_DISTANCE_FOR_DETECTION) {
-        setCity(CITIES.ILHEUS.name);
+        setCityState(CITIES.ILHEUS.name);
         setIsLocal(true);
       } else if (distanceToSalvador < distanceToIlheus && distanceToSalvador < MAX_DISTANCE_FOR_DETECTION) {
-        setCity(CITIES.SALVADOR.name);
+        setCityState(CITIES.SALVADOR.name);
         setIsLocal(true);
       } else {
         // User is a tourist, default to showing content for the closest major city
-        setCity(distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS.name : CITIES.SALVADOR.name);
+        setCityState(distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS.name : CITIES.SALVADOR.name);
         setIsLocal(false);
       }
     } else if (geoError) {
       // If geolocation fails, default to Ilhéus but allow override.
-      setCity('Ilhéus');
+      setCityState('Ilhéus');
       setIsLocal(true); // Assume local if we can't determine otherwise
     }
     setLoading(false);
