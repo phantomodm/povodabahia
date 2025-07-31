@@ -3,7 +3,15 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import Geohash from 'latlon-geohash';
+
+type PlaceResult = {
+    name: string;
+    formatted_address: string;
+    rating: number;
+    user_ratings_total: number;
+    place_id: string;
+    types: string[];
+}
 
 // Helper function to fetch data from an API
 async function fetcher(url: string) {
@@ -15,17 +23,20 @@ async function fetcher(url: string) {
     return response.json();
 }
 
-export const discoverLocationTool = ai.defineTool(
+export const discoverThingsToDoTool = ai.defineTool(
     {
-        name: 'discoverLocation',
-        description: 'Discovers a single, famous, real-world tourist attraction in a given city using the Google Places API. Use this tool to get ideas for places to feature.',
+        name: 'discoverThingsToDo',
+        description: 'Discovers a list of famous, real-world tourist attractions, restaurants, and points of interest in a given city using the Google Places API.',
         inputSchema: z.object({
             city: z.string().describe("The city to search for a location in, e.g., 'Salvador, Bahia, Brazil' or 'Ilhéus, Bahia, Brazil'"),
         }),
-        outputSchema: z.object({
-            locationName: z.string().describe("The name of the famous tourist attraction."),
-            geohash: z.string().describe("The geohash for the location."),
-        })
+        outputSchema: z.array(z.object({
+            name: z.string().describe("The name of the location."),
+            address: z.string().describe("The full address of the location."),
+            rating: z.number().describe("The user rating of the location (out of 5)."),
+            type: z.string().describe("The primary category of the place (e.g., restaurant, museum, park)."),
+            mapsUrl: z.string().url().describe("A URL to Google Maps for directions."),
+        }))
     },
     async (input) => {
         const apiKey = process.env.GOOGLE_PLACES_API_KEY;
@@ -33,32 +44,28 @@ export const discoverLocationTool = ai.defineTool(
             throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
         }
         
-        // 1. Search for a prominent tourist attraction in the given city.
-        const searchQuery = `pontos turísticos famosos em ${input.city}`;
+        const searchQuery = `principais pontos turísticos e restaurantes em ${input.city}`;
         const searchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${apiKey}&language=pt-BR`;
         
         const searchResults: any = await fetcher(searchUrl);
 
         if (searchResults.status !== 'OK' || searchResults.results.length === 0) {
+            console.error("Google Places API error:", searchResults);
             throw new Error(`Could not find any tourist locations for ${input.city}`);
         }
-
-        // 2. Pick a random, highly-rated result to avoid repetition.
-        const validResults = searchResults.results.filter((r: any) => r.rating && r.rating >= 4.0);
-        const chosenPlace = validResults[Math.floor(Math.random() * validResults.length)];
-
-        const locationName = chosenPlace.name;
-        const lat = chosenPlace.geometry.location.lat;
-        const lng = chosenPlace.geometry.location.lng;
-
-        // 3. Convert coordinates to a geohash for storage/querying.
-        const geohash = Geohash.encode(lat, lng, 8);
-
-        console.log(`Discovery Tool: Found "${locationName}" in ${input.city} at [${lat}, ${lng}], geohash: ${geohash}`);
         
-        return {
-            locationName,
-            geohash
-        };
+        const places = searchResults.results
+            .filter((p: PlaceResult) => p.rating && p.rating >= 4.0 && p.user_ratings_total > 50)
+            .slice(0, 10) // Take the top 10 relevant results
+            .map((p: PlaceResult) => ({
+                name: p.name,
+                address: p.formatted_address,
+                rating: p.rating,
+                // Get a more user-friendly type
+                type: p.types.find(t => !['point_of_interest', 'establishment'].includes(t)) || 'attraction',
+                mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${p.place_id}`
+            }));
+
+        return places;
     }
 );
