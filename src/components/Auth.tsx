@@ -10,7 +10,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   FacebookAuthProvider,
-  AppleAuthProvider,
+  OAuthProvider,
   PhoneAuthProvider,
   signInWithPhoneNumber,
   RecaptchaVerifier,
@@ -88,7 +88,7 @@ export function Auth({ dictionary }: { dictionary: any }) {
       switch(providerName) {
           case 'google': provider = new GoogleAuthProvider(); break;
           case 'facebook': provider = new FacebookAuthProvider(); break;
-          case 'apple': provider = new AppleAuthProvider(); break;
+          case 'apple': provider = new OAuthProvider('apple.com'); break;
       }
       try {
         await signInWithPopup(auth, provider);
@@ -233,3 +233,5 @@ export function Auth({ dictionary }: { dictionary: any }) {
     </Card>
   )
 }
+
+    
