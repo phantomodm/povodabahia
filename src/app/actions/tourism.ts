@@ -1,12 +1,14 @@
 
 "use server";
 
-import { discoverThingsToDoTool } from "@/ai/tools/discovery";
+import { discoverLocationTool } from "@/ai/tools/discovery";
 
 export async function getThingsToDo(city: string) {
     try {
-        const places = await discoverThingsToDoTool({ city });
-        return { data: places };
+        // discoverLocationTool returns a single best place.
+        // We'll return it in an array to match the expected format for the component.
+        const place = await discoverLocationTool({ city });
+        return { data: [place] };
     } catch (error) {
         console.error("Error getting things to do:", error);
         if (error instanceof Error) {
