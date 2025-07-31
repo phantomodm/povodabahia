@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { DatingCard } from "@/components/DatingCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeartCrack, Sparkles, SlidersHorizontal, LoaderCircle } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
