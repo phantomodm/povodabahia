@@ -15,7 +15,7 @@ type Place = {
     address: string;
     rating: number;
     type: string;
-    mapsUrl: string;
+    googleMapsUrl: string; // Changed from mapsUrl
 }
 
 const ThingsToDoSkeleton = () => (
@@ -103,7 +103,7 @@ export function ThingsToDo() {
                            </p>
                         </CardContent>
                         <CardFooter>
-                            <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
+                            <a href={place.googleMapsUrl} target="_blank" rel="noopener noreferrer">
                                 <Button>
                                     <ExternalLink className="mr-2 h-4 w-4"/>
                                     Directions
