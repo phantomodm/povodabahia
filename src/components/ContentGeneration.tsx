@@ -5,7 +5,7 @@ import { useTransition } from 'react';
 import { Button } from "./ui/button";
 import { useLocation } from "@/hooks/use-location";
 import { generateDiscoveryVideo } from '@/ai/flows/generate-discovery-video';
-import { useToast } from './ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Sparkles, LoaderCircle } from 'lucide-react';
 
 export function ContentGeneration() {
