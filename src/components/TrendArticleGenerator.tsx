@@ -3,7 +3,7 @@
 
 import { useTransition } from 'react';
 import { Button } from "./ui/button";
-import { useToast } from './ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Newspaper, LoaderCircle } from 'lucide-react';
 import { generateTravelArticleFromTrendsFlow } from '@/ai/flows/generate-travel-trends-article';
 
