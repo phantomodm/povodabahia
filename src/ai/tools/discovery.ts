@@ -3,11 +3,22 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import Geohash from 'latlon-geohash';
+
+// Helper function to fetch data from an API
+async function fetcher(url: string) {
+    const { default: fetch } = await import('node-fetch');
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`API call failed with status: ${response.status}`);
+    }
+    return response.json();
+}
 
 export const discoverLocationTool = ai.defineTool(
     {
         name: 'discoverLocation',
-        description: 'Discovers a single, famous, real-world tourist attraction in a given city. Use this tool to get ideas for places to feature.',
+        description: 'Discovers a single, famous, real-world tourist attraction in a given city using the Google Places API. Use this tool to get ideas for places to feature.',
         inputSchema: z.object({
             city: z.string().describe("The city to search for a location in, e.g., 'Salvador, Bahia, Brazil' or 'Ilhéus, Bahia, Brazil'"),
         }),
@@ -17,28 +28,37 @@ export const discoverLocationTool = ai.defineTool(
         })
     },
     async (input) => {
-        // This is a more advanced mock that can handle multiple cities.
-        // In a real application, this could call a database or the Google Places API.
-        const locationsDb = {
-            "salvador": [
-                { locationName: 'Pelourinho', geohash: '6gyf2k3g' },
-                { locationName: 'Elevador Lacerda', geohash: '6gyf2j5n' },
-                { locationName: 'Farol da Barra', geohash: '6gyf2hdt' },
-                { locationName: 'Mercado Modelo', geohash: '6gyf2j5p' },
-                { locationName: 'Igreja do Bonfim', geohash: '6gyf8b3y' },
-            ],
-            "ilheus": [
-                { locationName: 'Catedral de São Sebastião', geohash: '6gztfgzr' },
-                { locationName: 'Bar Vesúvio', geohash: '6gztfgz2' },
-                { locationName: 'Praia dos Milionários', geohash: '6gzt7cbs' },
-                { locationName: 'Lagoa Encantada', geohash: '6gztu4j6' },
-                { locationName: 'Centro Histórico de Ilhéus', geohash: '6gztfgx7' },
-            ]
-        };
-
-        const cityKey = input.city.toLowerCase().includes('ilheus') ? 'ilheus' : 'salvador';
-        const locations = locationsDb[cityKey];
+        const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+        if (!apiKey) {
+            throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
+        }
         
-        return locations[Math.floor(Math.random() * locations.length)];
+        // 1. Search for a prominent tourist attraction in the given city.
+        const searchQuery = `pontos turísticos famosos em ${input.city}`;
+        const searchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${apiKey}&language=pt-BR`;
+        
+        const searchResults: any = await fetcher(searchUrl);
+
+        if (searchResults.status !== 'OK' || searchResults.results.length === 0) {
+            throw new Error(`Could not find any tourist locations for ${input.city}`);
+        }
+
+        // 2. Pick a random, highly-rated result to avoid repetition.
+        const validResults = searchResults.results.filter((r: any) => r.rating && r.rating >= 4.0);
+        const chosenPlace = validResults[Math.floor(Math.random() * validResults.length)];
+
+        const locationName = chosenPlace.name;
+        const lat = chosenPlace.geometry.location.lat;
+        const lng = chosenPlace.geometry.location.lng;
+
+        // 3. Convert coordinates to a geohash for storage/querying.
+        const geohash = Geohash.encode(lat, lng, 8);
+
+        console.log(`Discovery Tool: Found "${locationName}" in ${input.city} at [${lat}, ${lng}], geohash: ${geohash}`);
+        
+        return {
+            locationName,
+            geohash
+        };
     }
 );
