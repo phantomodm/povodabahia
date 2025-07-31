@@ -241,6 +241,11 @@
             "applyFilters": "フィルターを適用"
         }
     },
+    "dating_nav": {
+        "discover": "発見",
+        "likes": "いいね",
+        "plans": "プラン"
+    },
     "dating_likes": {
         "title": "あなたに「いいね！」した人",
         "description": "あなたのプロフィールに興味を持ったすべての人を確認できます。プレミアム会員限定です。",

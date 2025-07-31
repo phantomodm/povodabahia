@@ -241,6 +241,11 @@
             "applyFilters": "Aplicar Filtros"
         }
     },
+    "dating_nav": {
+        "discover": "Descubrir",
+        "likes": "Me Gusta",
+        "plans": "Planes"
+    },
     "dating_likes": {
         "title": "A Quién le Gustas",
         "description": "Mira todas las personas que se interesaron por tu perfil. Exclusivo para suscriptores Premium.",

@@ -241,6 +241,11 @@
             "applyFilters": "Appliquer les filtres"
         }
     },
+    "dating_nav": {
+        "discover": "Découvrir",
+        "likes": "J'aime",
+        "plans": "Plans"
+    },
     "dating_likes": {
         "title": "Qui Vous a Aimé(e)",
         "description": "Voyez toutes les personnes qui se sont intéressées à votre profil. Exclusif pour les abonnés Premium.",

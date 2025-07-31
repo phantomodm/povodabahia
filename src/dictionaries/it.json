@@ -241,6 +241,11 @@
             "applyFilters": "Applica filtri"
         }
     },
+    "dating_nav": {
+        "discover": "Scopri",
+        "likes": "Mi Piace",
+        "plans": "Piani"
+    },
     "dating_likes": {
         "title": "A Chi Piaci",
         "description": "Vedi tutte le persone interessate al tuo profilo. Esclusivo per gli abbonati Premium.",

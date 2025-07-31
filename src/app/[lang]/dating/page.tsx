@@ -1,7 +1,4 @@
 
-
-import { AppHeader } from "@/components/AppHeader";
-import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -78,9 +75,7 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
   };
 
   return (
-    <MainLayout lang={lang} dictionary={dictionary}>
-      <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 flex flex-col items-center text-center space-y-8 max-w-4xl mx-auto">
+      <div className="flex flex-col items-center text-center space-y-8 max-w-4xl mx-auto">
         
         <div className="mt-8">
             <Heart className="w-20 h-20 text-primary mx-auto" />
@@ -98,7 +93,5 @@ export default async function DatingPage({ params: { lang } }: { params: { lang:
         </div>
 
       </div>
-    </MainLayout>
   );
 }
-

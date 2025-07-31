@@ -1,8 +1,6 @@
 
 'use client';
 
-import { AppHeader } from "@/components/AppHeader";
-import { MainLayout } from "@/components/MainLayout";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { useAuth } from "@/hooks/use-auth";
@@ -51,15 +49,12 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
 
     if (isLoading) {
         return (
-            <MainLayout lang={lang} dictionary={dictionary}>
-                <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-                 <div className="p-4">
-                    <Skeleton className="h-8 w-1/2 mb-4" />
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[9/16] w-full" />)}
-                    </div>
+             <div className="p-4">
+                <Skeleton className="h-8 w-1/2 mb-4" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[9/16] w-full" />)}
                 </div>
-            </MainLayout>
+            </div>
         );
     }
 
@@ -72,45 +67,42 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
     const t = dictionary.dating_likes;
 
     return (
-        <MainLayout lang={lang} dictionary={dictionary}>
-            <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-             <div className="p-4">
-                <div className="text-center mb-6">
-                    <Heart className="w-12 h-12 text-primary mx-auto" />
-                    <h1 className="text-3xl font-headline text-primary mt-2">{t.title}</h1>
-                    <p className="text-muted-foreground">{t.description}</p>
-                </div>
+         <div className="p-4">
+            <div className="text-center mb-6">
+                <Heart className="w-12 h-12 text-primary mx-auto" />
+                <h1 className="text-3xl font-headline text-primary mt-2">{t.title}</h1>
+                <p className="text-muted-foreground">{t.description}</p>
+            </div>
 
-                {loadingLikes ? (
-                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[9/16] w-full" />)}
-                    </div>
-                ) : likes.length > 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {likes.map(like => (
-                            <Card key={like.id} className="overflow-hidden relative group">
-                                <Image 
-                                    src={like.photos?.[0] || 'https://placehold.co/400x600'}
-                                    alt={like.name}
-                                    width={400}
-                                    height={600}
-                                    className="w-full h-full object-cover"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                                <div className="absolute bottom-0 left-0 p-3 text-white">
-                                    <p className="font-bold text-lg">{like.name}</p>
-                                    <p className="text-sm">{like.age} anos</p>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-16 text-muted-foreground">
-                        <p>{t.noLikesYet}</p>
-                    </div>
-                )}
-             </div>
-        </MainLayout>
+            {loadingLikes ? (
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[9/16] w-full" />)}
+                </div>
+            ) : likes.length > 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {likes.map(like => (
+                        <Card key={like.id} className="overflow-hidden relative group">
+                            <Image 
+                                src={like.photos?.[0] || 'https://placehold.co/400x600'}
+                                alt={like.name}
+                                width={400}
+                                height={600}
+                                className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                            <div className="absolute bottom-0 left-0 p-3 text-white">
+                                <p className="font-bold text-lg">{like.name}</p>
+                                <p className="text-sm">{like.age} anos</p>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            ) : (
+                <div className="text-center py-16 text-muted-foreground">
+                    <p>{t.noLikesYet}</p>
+                </div>
+            )}
+         </div>
     );
 }
 

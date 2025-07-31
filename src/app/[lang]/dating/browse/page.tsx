@@ -1,7 +1,6 @@
 
 'use client';
 
-import { AppHeader } from "@/components/AppHeader";
 import { MainLayout } from "@/components/MainLayout";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -102,9 +101,8 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
     const currentProfile = !isLoading && profiles.length > currentIndex ? profiles[currentIndex] : null;
 
     return (
-        <MainLayout lang={lang} dictionary={dictionary}>
-            <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-            <div className="flex flex-col h-[calc(100vh-73px)]">
+       <>
+            <div className="flex flex-col h-[calc(100vh-140px)]">
                 <div className="p-4 flex justify-end">
                      <Sheet>
                         <SheetTrigger asChild>
@@ -178,7 +176,7 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
                     )}
                 </div>
             </div>
-        </MainLayout>
+       </>
     )
 }
 

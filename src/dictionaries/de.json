@@ -240,6 +240,11 @@
             "applyFilters": "Filter anwenden"
         }
     },
+    "dating_nav": {
+        "discover": "Entdecken",
+        "likes": "Likes",
+        "plans": "Pläne"
+    },
     "dating_likes": {
         "title": "Wer Sie mag",
         "description": "Sehen Sie alle Personen, die sich für Ihr Profil interessieren. Exklusiv für Premium-Abonnenten.",

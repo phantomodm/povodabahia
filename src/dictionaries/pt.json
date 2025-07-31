@@ -241,6 +241,11 @@
             "applyFilters": "Aplicar Filtros"
         }
     },
+    "dating_nav": {
+        "discover": "Descobrir",
+        "likes": "Curtidas",
+        "plans": "Planos"
+    },
     "dating_likes": {
         "title": "Quem Curtiu Você",
         "description": "Veja todas as pessoas que se interessaram pelo seu perfil. Exclusivo para assinantes Premium.",
