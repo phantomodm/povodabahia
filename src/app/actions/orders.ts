@@ -1,5 +1,5 @@
 
-'use server';
+"use server";
 
 import 'dotenv/config';
 import admin from 'firebase-admin';
