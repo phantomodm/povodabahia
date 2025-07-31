@@ -18,7 +18,7 @@ function CommentForm({ postId }: { postId: string }) {
     return (
         <form action={createComment} className="flex items-start gap-2 pt-4">
             <Avatar className="h-8 w-8">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" />
+                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" alt="Seu avatar" />
                 <AvatarFallback>EU</AvatarFallback>
             </Avatar>
             <Textarea
@@ -27,9 +27,10 @@ function CommentForm({ postId }: { postId: string }) {
                 className="flex-grow bg-muted border-none"
                 rows={1}
                 required
+                aria-label="Escreva um comentário"
             />
             <input type="hidden" name="postId" value={postId} />
-            <Button type="submit" size="icon" className="h-9 w-9 bg-accent hover:bg-accent/90">
+            <Button type="submit" size="icon" className="h-9 w-9 bg-accent hover:bg-accent/90" aria-label="Publicar comentário">
                 <Send className="h-4 w-4" />
             </Button>
         </form>
@@ -50,7 +51,7 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
               <CardHeader className="p-4">
                 <div className="flex items-center gap-4">
                     <Avatar>
-                      <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" />
+                      <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" alt="Seu avatar" />
                       <AvatarFallback>EU</AvatarFallback>
                     </Avatar>
                     <Textarea 
@@ -59,14 +60,15 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                       className="flex-grow bg-muted border-none" 
                       rows={2} 
                       required
+                      aria-label="Crie uma nova postagem"
                     />
                 </div>
               </CardHeader>
               <CardFooter className="p-4 flex justify-between items-center">
                 <div className="flex gap-4 text-muted-foreground">
-                  <button type="button" className="hover:text-primary transition-colors"><ImageIcon className="w-6 h-6" /></button>
-                  <button type="button" className="hover:text-primary transition-colors"><Video className="w-6 h-6" /></button>
-                  <button type="button" className="hover:text-primary transition-colors"><LinkIcon className="w-6 h-6" /></button>
+                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar imagem"><ImageIcon className="w-6 h-6" /></button>
+                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar vídeo"><Video className="w-6 h-6" /></button>
+                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar link"><LinkIcon className="w-6 h-6" /></button>
                 </div>
                 <Button type="submit" className="bg-accent hover:bg-accent/90">
                   <Send className="mr-2 h-4 w-4"/>
@@ -86,7 +88,7 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                 <CardHeader className="p-4">
                   <div className="flex items-start gap-3">
                     <Avatar>
-                      <AvatarImage src={post.authorAvatar} />
+                      <AvatarImage src={post.authorAvatar} alt={`Avatar de ${post.authorName}`} />
                       <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="flex-grow">
@@ -94,7 +96,7 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                       <p className="text-sm text-muted-foreground">{post.authorHandle} · {timeAgo}</p>
                     </div>
                      <form action={deletePost.bind(null, post.id)}>
-                        <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500">
+                        <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500" aria-label="Deletar postagem">
                             <Trash2 className="w-4 h-4" />
                         </Button>
                     </form>
@@ -104,13 +106,13 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                   <p className="whitespace-pre-wrap">{post.content}</p>
                 </CardContent>
                 <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500">
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`}>
                       <Heart className="w-5 h-5"/> {post.likes}
                     </Button>
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-primary">
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`Comentar na postagem, ${post.comments.length} comentários`}>
                       <MessageCircle className="w-5 h-5"/> {post.comments.length}
                     </Button>
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
+                    <Button variant="ghost" className="flex items-center gap-2 hover:text-accent" aria-label="Compartilhar postagem">
                       <Share2 className="w-5 h-5"/> Compartilhar
                     </Button>
                 </CardFooter>
@@ -121,7 +123,7 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                             {post.comments.map((comment: any) => (
                                 <div key={comment.id} className="flex items-start gap-3">
                                     <Avatar className="h-8 w-8">
-                                        <AvatarImage src={comment.authorAvatar} />
+                                        <AvatarImage src={comment.authorAvatar} alt={`Avatar de ${comment.authorName}`} />
                                         <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="bg-muted rounded-lg p-3 flex-grow">

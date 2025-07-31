@@ -166,12 +166,12 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
       
       <div className="p-4 border-b flex items-center gap-3 sticky top-[73px] bg-background z-10">
         <Avatar>
-            <AvatarImage src={matchProfile.photos?.[0]} />
+            <AvatarImage src={matchProfile.photos?.[0]} alt={`Foto de ${matchProfile.name}`} />
             <AvatarFallback>{matchProfile.name?.charAt(0) || '?'}</AvatarFallback>
         </Avatar>
         <h2 className="text-xl font-bold">{matchProfile.name || 'Usuário'}</h2>
         <Link href={`/${lang}/dating/call`} className="ml-auto">
-            <Button variant="outline" size="icon">
+            <Button variant="outline" size="icon" aria-label={`Iniciar chamada de vídeo com ${matchProfile.name}`}>
                 <Video className="h-5 w-5" />
                 <span className="sr-only">{t.startCall}</span>
             </Button>
@@ -206,13 +206,15 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
       <form onSubmit={handleSendMessage} className="p-4 border-t bg-background sticky bottom-0">
         <div className="flex items-center gap-2">
             <Input 
+              id="message-input"
+              aria-label="Mensagem para enviar"
               placeholder={t.placeholder}
               className="h-12"
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               disabled={isPending || isMessageLimitReached}
             />
-            <Button type="submit" size="icon" className="h-12 w-12 bg-accent hover:bg-accent/90" disabled={isPending || !newMessage.trim() || isMessageLimitReached}>
+            <Button type="submit" size="icon" className="h-12 w-12 bg-accent hover:bg-accent/90" disabled={isPending || !newMessage.trim() || isMessageLimitReached} aria-label="Enviar mensagem">
                 <Send className="h-6 w-6"/>
             </Button>
         </div>

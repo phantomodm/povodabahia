@@ -78,10 +78,10 @@ export default async function TourismPage({ params: { lang } }: { params: { lang
                     )
                 })}
             </div>
-            <aside className="md:col-span-1 space-y-6">
+            <aside className="md:col-span-1 space-y-6" aria-labelledby="advertisers-heading">
                 <Card className="sticky top-20">
                     <CardHeader>
-                        <CardTitle>Anunciantes</CardTitle>
+                        <CardTitle id="advertisers-heading">Anunciantes</CardTitle>
                         <CardDescription>Espaço reservado para futuros anunciantes.</CardDescription>
                     </CardHeader>
                     <CardContent>

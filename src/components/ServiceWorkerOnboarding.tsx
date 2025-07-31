@@ -75,22 +75,22 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                             <p className="text-sm text-muted-foreground">Selecione todos os serviços que você está apto a realizar. Você pode reordená-los por preferência na próxima etapa.</p>
                         </div>
                         <div className="p-4 bg-muted/50 rounded-lg min-h-[100px]">
-                            <h4 className="font-semibold text-sm mb-2">Serviços Selecionados:</h4>
-                            <div className="flex flex-wrap gap-2">
+                            <h4 className="font-semibold text-sm mb-2" id="selected-services-label">Serviços Selecionados:</h4>
+                            <div className="flex flex-wrap gap-2" role="listbox" aria-labelledby="selected-services-label">
                                 {preferredServices.length === 0 && <p className="text-xs text-muted-foreground">Nenhum serviço selecionado</p>}
                                 {preferredServices.map(service => (
-                                    <Badge key={service.id} className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleRemoveService(service)}>
-                                        {service.name} <XCircle className="w-3 h-3 ml-1.5"/>
+                                    <Badge key={service.id} className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleRemoveService(service)} role="option" aria-selected="true" tabIndex={0}>
+                                        {service.name} <XCircle className="w-3 h-3 ml-1.5" aria-hidden="true"/>
                                     </Badge>
                                 ))}
                             </div>
                         </div>
                         <div className="p-4 bg-muted/50 rounded-lg">
-                            <h4 className="font-semibold text-sm mb-2">Serviços Disponíveis:</h4>
-                            <div className="flex flex-wrap gap-2">
+                            <h4 className="font-semibold text-sm mb-2" id="available-services-label">Serviços Disponíveis:</h4>
+                            <div className="flex flex-wrap gap-2" role="listbox" aria-labelledby="available-services-label">
                                 {availableServices.map(service => (
-                                    <Badge key={service.id} variant="secondary" className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleSelectService(service)}>
-                                        {service.name} <PlusCircle className="w-3 h-3 ml-1.5"/>
+                                    <Badge key={service.id} variant="secondary" className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleSelectService(service)} role="option" aria-selected="false" tabIndex={0}>
+                                        {service.name} <PlusCircle className="w-3 h-3 ml-1.5" aria-hidden="true"/>
                                     </Badge>
                                 ))}
                             </div>
@@ -109,8 +109,8 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                          {/* This is a simplified list. A real implementation would use a drag-and-drop library. */}
                         <div className="space-y-2">
                              {preferredServices.map((service, index) => (
-                                <Card key={service.id} className="p-3 flex items-center gap-3 bg-secondary">
-                                    <GripVertical className="h-5 w-5 text-muted-foreground"/>
+                                <Card key={service.id} className="p-3 flex items-center gap-3 bg-secondary" aria-label={`${index + 1}: ${service.name}`}>
+                                    <GripVertical className="h-5 w-5 text-muted-foreground" aria-hidden="true"/>
                                     <span className="font-semibold">{index + 1}. {service.name}</span>
                                     {index < workerEnrolledServicesLimit && <Badge className="ml-auto">Inscrito</Badge>}
                                 </Card>

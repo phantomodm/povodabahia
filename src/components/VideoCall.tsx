@@ -60,15 +60,15 @@ export function VideoCall({ participant, dictionary }: VideoCallProps) {
 
 
   return (
-    <div className="h-[calc(100vh-73px)] bg-black text-white flex flex-col relative">
+    <div className="h-[calc(100vh-73px)] bg-black text-white flex flex-col relative" aria-labelledby="video-call-participant">
       {/* Remote Video */}
       <div className="flex-1 flex items-center justify-center bg-zinc-800 relative">
           <Avatar className="w-32 h-32 border-4 border-muted">
-            <AvatarImage src={participant.avatar} />
+            <AvatarImage src={participant.avatar} alt={`Avatar de ${participant.name}`} />
             <AvatarFallback className="text-5xl">{participant.name.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="absolute bottom-4 left-4">
-            <p className="text-2xl font-bold">{participant.name}</p>
+            <p id="video-call-participant" className="text-2xl font-bold">{participant.name}</p>
             <p className="text-muted-foreground">{t.status.connecting}</p>
           </div>
       </div>
@@ -80,9 +80,11 @@ export function VideoCall({ participant, dictionary }: VideoCallProps) {
           className={cn("w-full h-full object-cover", isVideoOff && "hidden")} 
           autoPlay 
           muted 
+          aria-label="Sua visualização de vídeo"
         />
          <div className={cn("w-full h-full bg-zinc-700 flex items-center justify-center", !isVideoOff && "hidden")}>
-            <VideoOff className="w-8 h-8 text-muted-foreground" />
+            <VideoOff className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+             <span className="sr-only">Sua câmera está desligada</span>
         </div>
       </div>
 
@@ -104,6 +106,7 @@ export function VideoCall({ participant, dictionary }: VideoCallProps) {
           className="w-16 h-16 rounded-full"
           onClick={() => setIsMuted(!isMuted)}
           disabled={hasCameraPermission === false}
+          aria-label={isMuted ? "Ativar microfone" : "Desativar microfone"}
         >
           {isMuted ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
         </Button>
@@ -113,10 +116,11 @@ export function VideoCall({ participant, dictionary }: VideoCallProps) {
           className="w-16 h-16 rounded-full"
           onClick={() => setIsVideoOff(!isVideoOff)}
           disabled={hasCameraPermission === false}
+          aria-label={isVideoOff ? "Ativar vídeo" : "Desativar vídeo"}
         >
           {isVideoOff ? <VideoOff className="w-8 h-8" /> : <Video className="w-8 h-8" />}
         </Button>
-         <Button variant="destructive" size="icon" className="w-16 h-16 rounded-full">
+         <Button variant="destructive" size="icon" className="w-16 h-16 rounded-full" aria-label="Encerrar chamada">
             <PhoneOff className="w-8 h-8" />
         </Button>
       </div>

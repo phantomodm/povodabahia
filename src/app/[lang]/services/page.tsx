@@ -106,23 +106,23 @@ export default async function ServicesPage({ params: { lang } }: { params: { lan
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" />
+          <Input placeholder={t.searchPlaceholder} className="pl-10 h-12 text-base" aria-label="Buscar por serviços ou profissionais" />
         </div>
 
         {/* Secondary Navigation */}
-        <div className="p-1 bg-muted rounded-lg flex items-center gap-1">
-             <Button variant={activeTab === 'companies' ? 'default' : 'ghost'} className="flex-1">
+        <div className="p-1 bg-muted rounded-lg flex items-center gap-1" role="tablist" aria-label="Navegação de serviços">
+             <Button variant={activeTab === 'companies' ? 'default' : 'ghost'} className="flex-1" role="tab" aria-selected={activeTab === 'companies'} aria-controls="companies-panel">
                 <Building className="mr-2 h-4 w-4"/>
                 {t.tabs.companies}
             </Button>
-             <Button variant={activeTab === 'workers' ? 'default' : 'ghost'} className="flex-1">
+             <Button variant={activeTab === 'workers' ? 'default' : 'ghost'} className="flex-1" role="tab" aria-selected={activeTab === 'workers'} aria-controls="workers-panel">
                 <UserCog className="mr-2 h-4 w-4"/>
                  {t.tabs.workers}
             </Button>
         </div>
         
         {/* Content for Companies Tab */}
-        <div className={activeTab === 'companies' ? 'block' : 'hidden'}>
+        <div id="companies-panel" role="tabpanel" className={activeTab === 'companies' ? 'block' : 'hidden'}>
              <div className="flex gap-2 overflow-x-auto pb-2">
                 <Button variant="outline" className="flex-shrink-0">
                     {t.filters.category} <ChevronDown className="ml-2 h-4 w-4" />
@@ -172,7 +172,7 @@ export default async function ServicesPage({ params: { lang } }: { params: { lan
         </div>
 
         {/* Content for Workers Tab */}
-        <div className={activeTab === 'workers' ? 'block' : 'hidden'}>
+        <div id="workers-panel" role="tabpanel" className={activeTab === 'workers' ? 'block' : 'hidden'}>
             <div className="flex gap-2 overflow-x-auto pb-2">
                 <Button variant="outline" className="flex-shrink-0">
                     {t.filters.skill} <ChevronDown className="ml-2 h-4 w-4" />
