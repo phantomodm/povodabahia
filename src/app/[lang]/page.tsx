@@ -8,8 +8,10 @@ import { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { LocalHome } from '@/components/home/LocalHome';
 import { TouristHome } from '@/components/home/TouristHome';
+import { useParams } from 'next/navigation';
 
-export default function HomePage({ params }: { params: { lang: Locale }}) {
+export default function HomePage() {
+  const params = useParams<{ lang: Locale }>();
   const { lang } = params;
   const { isLocal, loading: locationLoading } = useLocation();
   const [dictionary, setDictionary] = useState<any>(null);
