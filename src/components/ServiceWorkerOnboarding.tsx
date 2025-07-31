@@ -1,0 +1,208 @@
+
+"use client";
+
+import { useState, useTransition } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
+import { Button } from "./ui/button";
+import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical } from "lucide-react";
+import type { getDictionary } from "@/lib/get-dictionary";
+// In a real app, this would come from a server action
+// import { registerWorker } from "@/app/actions/services";
+import { useToast } from "./ui/use-toast";
+import { Badge } from "./ui/badge";
+
+const TOTAL_STEPS = 2;
+
+// In a real app, this would come from a config or database
+const AVAILABLE_SERVICES = [
+  { id: "diarista", name: "Diarista" },
+  { id: "limpeza", name: "Limpeza Pós-Obra" },
+  { id: "encanador", name: "Encanador" },
+  { id: "eletricista", name: "Eletricista" },
+  { id: "pintor", name: "Pintor" },
+  { id: "pedreiro", name: "Pedreiro" },
+  { id: "montador", name: "Montador de Móveis" },
+  { id: "carpinteiro", name: "Carpinteiro" },
+  { id: "jardineiro", name: "Jardineiro" },
+];
+
+export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
+    const [step, setStep] = useState(1);
+    const [isPending, startTransition] = useTransition();
+    const { toast } = useToast();
+    
+    // In a real app, you'd get this from remote config
+    const workerEnrolledServicesLimit = 1;
+
+    const [preferredServices, setPreferredServices] = useState<typeof AVAILABLE_SERVICES>([]);
+    const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
+
+    const handleSelectService = (service: typeof AVAILABLE_SERVICES[0]) => {
+        setPreferredServices(prev => [...prev, service]);
+        setAvailableServices(prev => prev.filter(s => s.id !== service.id));
+    };
+    
+    const handleRemoveService = (service: typeof AVAILABLE_SERVICES[0]) => {
+        setAvailableServices(prev => [...prev, service].sort((a,b) => AVAILABLE_SERVICES.findIndex(s => s.id === a.id) - AVAILABLE_SERVICES.findIndex(s => s.id === b.id)));
+        setPreferredServices(prev => prev.filter(s => s.id !== service.id));
+    };
+
+    const handleSubmit = () => {
+        startTransition(async () => {
+            // const result = await registerWorker(preferredServices);
+            // In a real app, we'd call the server action above.
+            // For now, we simulate success.
+            const result = { success: true };
+            if (result.success) {
+                toast({ title: "Cadastro realizado com sucesso!", description: "Você começará a receber notificações de serviços em breve." });
+                setStep(step + 1); // Move to a "completed" view
+            } else {
+                 toast({ title: "Erro ao cadastrar", description: "Houve um problema ao salvar suas preferências.", variant: "destructive" });
+            }
+        });
+    };
+
+    const nextStep = () => setStep(s => Math.min(s + 1, TOTAL_STEPS));
+    const prevStep = () => setStep(s => Math.max(1, s - 1));
+
+    const renderStep = () => {
+        switch (step) {
+            case 1:
+                return (
+                     <CardContent className="space-y-6">
+                        <div>
+                            <h3 className="font-semibold text-lg">Quais serviços você oferece?</h3>
+                            <p className="text-sm text-muted-foreground">Selecione todos os serviços que você está apto a realizar. Você pode reordená-los por preferência na próxima etapa.</p>
+                        </div>
+                        <div className="p-4 bg-muted/50 rounded-lg min-h-[100px]">
+                            <h4 className="font-semibold text-sm mb-2">Serviços Selecionados:</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {preferredServices.length === 0 && <p className="text-xs text-muted-foreground">Nenhum serviço selecionado</p>}
+                                {preferredServices.map(service => (
+                                    <Badge key={service.id} className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleRemoveService(service)}>
+                                        {service.name} <XCircle className="w-3 h-3 ml-1.5"/>
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="p-4 bg-muted/50 rounded-lg">
+                            <h4 className="font-semibold text-sm mb-2">Serviços Disponíveis:</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {availableServices.map(service => (
+                                    <Badge key={service.id} variant="secondary" className="cursor-pointer py-1 px-2 text-sm" onClick={() => handleSelectService(service)}>
+                                        {service.name} <PlusCircle className="w-3 h-3 ml-1.5"/>
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
+                    </CardContent>
+                );
+            case 2:
+                 return (
+                     <CardContent className="space-y-4">
+                        <div>
+                            <h3 className="font-semibold text-lg">Ordene por preferência</h3>
+                            <p className="text-sm text-muted-foreground">
+                                Organize os serviços na ordem que você prefere receber. Inicialmente, você será notificado apenas para o seu serviço principal.
+                            </p>
+                        </div>
+                         {/* This is a simplified list. A real implementation would use a drag-and-drop library. */}
+                        <div className="space-y-2">
+                             {preferredServices.map((service, index) => (
+                                <Card key={service.id} className="p-3 flex items-center gap-3 bg-secondary">
+                                    <GripVertical className="h-5 w-5 text-muted-foreground"/>
+                                    <span className="font-semibold">{index + 1}. {service.name}</span>
+                                    {index < workerEnrolledServicesLimit && <Badge className="ml-auto">Inscrito</Badge>}
+                                </Card>
+                            ))}
+                        </div>
+                    </CardContent>
+                );
+            default:
+                return (
+                     <CardContent className="text-center space-y-4 py-12">
+                        <Check className="w-16 h-16 text-green-500 mx-auto bg-green-500/10 rounded-full p-3" />
+                        <h3 className="font-semibold text-2xl">Cadastro Concluído!</h3>
+                        <p className="text-muted-foreground">Fique de olho no seu app para receber notificações de novos serviços na sua área. Boa sorte!</p>
+                        <Button asChild>
+                           <Link href={`/${lang}/services`}>Voltar para Serviços</Link>
+                        </Button>
+                    </CardContent>
+                );
+        }
+    };
+
+
+    return (
+        <div className="p-4 max-w-2xl mx-auto">
+             <Card>
+                <CardHeader className="items-center text-center">
+                    <CardTitle className="font-headline text-3xl text-primary">Seja um Prestador Parceiro</CardTitle>
+                    <CardDescription className="max-w-prose">Faça parte da nossa rede de profissionais, ajude a comunidade e ganhe uma renda extra no seu tempo livre.</CardDescription>
+                </CardHeader>
+                
+                {renderStep()}
+
+                {step <= TOTAL_STEPS && (
+                    <CardFooter className="flex justify-between">
+                        <Button variant="outline" onClick={prevStep} disabled={step === 1}>
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Voltar
+                        </Button>
+                        
+                        {step < TOTAL_STEPS ? (
+                            <Button onClick={nextStep} disabled={preferredServices.length === 0}>
+                                Próximo
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        ) : (
+                            <Button onClick={handleSubmit} disabled={isPending}>
+                                 {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                Finalizar Cadastro
+                            </Button>
+                        )}
+                    </CardFooter>
+                )}
+            </Card>
+        </div>
+    );
+}
+
+// Dummy icons for UI, not used in logic
+const XCircle = (props: React.ComponentProps<'svg'>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <path d="m15 9-6 6" />
+    <path d="m9 9 6 6" />
+  </svg>
+);
+
+const PlusCircle = (props: React.ComponentProps<'svg'>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <path d="M8 12h8" />
+    <path d="M12 8v8" />
+  </svg>
+);

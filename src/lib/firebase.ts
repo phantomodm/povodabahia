@@ -49,6 +49,8 @@ if (typeof window !== 'undefined') {
       "services_video_chat_enabled": true,
       "services_paid_consultations_enabled": false,
       "services_show_individual_workers_tab": true,
+      "services_include_companies_in_search": false,
+      "services_worker_enrolled_services_limit": 1,
 
       // --- Marketplace Module ---
       "marketplace_enabled": true,

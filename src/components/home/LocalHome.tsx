@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { SlidersHorizontal, Search, ArrowRight } from "lucide-react";
+import { SlidersHorizontal, Search, ArrowRight, Rss } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -76,6 +76,18 @@ export function LocalHome({
           </Button>
         </div>
         
+        <Card className="bg-accent text-accent-foreground">
+          <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle className="font-headline text-2xl">Obras na hora!</CardTitle>
+                <p>Ganhe dinheiro prestando serviços para a sua comunidade.</p>
+              </div>
+              <Link href={`/${lang}/services/register`}>
+                <Button variant="secondary" className="w-full md:w-auto">Cadastre-se como prestador</Button>
+              </Link>
+          </CardContent>
+        </Card>
+
         <section>
           <h3 className="text-xl font-headline mb-4">{t.popularServices}</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
