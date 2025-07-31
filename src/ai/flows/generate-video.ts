@@ -3,6 +3,11 @@
 /**
  * @fileOverview An AI flow to generate a short video ad for a product.
  *
+ * ARCHITECTURAL NOTE: This flow is an excellent candidate for a standalone Cloud Function.
+ * The video generation process is long-running and should not block user interactions.
+ * It could be triggered via an HTTP endpoint or, even better, a Firestore trigger
+ * that observes the creation of a new document in a 'video_requests' collection.
+ *
  * - generateVideo - The main function to trigger the video generation.
  * - GenerateVideoInput - The input type for the generateVideo function.
  * - GenerateVideoOutput - The return type for the generateVideo function.

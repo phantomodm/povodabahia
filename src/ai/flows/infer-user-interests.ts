@@ -21,6 +21,12 @@ const db = admin.firestore();
 /**
  * @fileOverview A backend flow to process user activity and infer their interests.
  *
+ * ARCHITECTURAL NOTE: This flow is an ideal candidate for a scheduled Cloud Function (cron job).
+ * It performs a batch operation over the `user_activity` collection, which can be
+ * resource-intensive and is not something that needs to be run in real-time.
+ * A Cloud Scheduler trigger could invoke this function nightly or weekly to keep
+ * user interest profiles updated without impacting application performance.
+ *
  * - inferUserInterests - A flow that analyzes product view events to determine user interests.
  */
 
