@@ -40,18 +40,13 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [matchProfile, setMatchProfile] = useState<any>(null);
+  const [loadingProfiles, setLoadingProfiles] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const datingFreeMessageLimit = useFeatureFlag("dating_free_message_limit");
 
   const t = dictionary.dating_chat;
-  
-  // In a real app, you'd fetch match details from a database
-  const matchDetails = {
-    id: matchId,
-    name: "Ana",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d"
-  }
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -61,12 +56,18 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
   
   useEffect(() => {
     if (!user) return;
-    const fetchProfile = async () => {
-        const profile = await getUserProfile(user.uid);
-        setUserProfile(profile);
+    setLoadingProfiles(true);
+    const fetchProfiles = async () => {
+        const [myProfile, otherProfile] = await Promise.all([
+            getUserProfile(user.uid),
+            getUserProfile(matchId)
+        ]);
+        setUserProfile(myProfile);
+        setMatchProfile(otherProfile);
+        setLoadingProfiles(false);
     }
-    fetchProfile();
-  }, [user]);
+    fetchProfiles();
+  }, [user, matchId]);
 
   useEffect(() => {
     if (!user) return;
@@ -118,11 +119,16 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
       });
   }
   
-  if (authLoading) {
+  if (authLoading || loadingProfiles) {
       return (
         <div className="flex flex-col h-screen">
-          <Skeleton className="h-[73px] w-full" />
-          <Skeleton className="h-[73px] w-full" />
+          <AppHeader lang={lang} dictionary={dictionary} showBackButton />
+          <div className="p-4 border-b flex items-center gap-3 sticky top-[73px] bg-background z-10">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+            </div>
+          </div>
           <div className="flex-1 p-4 space-y-4">
             <Skeleton className="h-10 w-3/4" />
             <Skeleton className="h-10 w-1/2 ml-auto" />
@@ -144,6 +150,15 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
           </div>
       )
   }
+  
+  if (!matchProfile) {
+      return (
+          <div className="flex flex-col h-screen items-center justify-center p-4 text-center">
+                <h2 className="text-2xl font-bold mb-2">Match não encontrado</h2>
+                <p className="text-muted-foreground">Não foi possível encontrar o perfil deste usuário.</p>
+          </div>
+      )
+  }
 
   return (
     <div className="flex flex-col h-screen">
@@ -151,10 +166,10 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
       
       <div className="p-4 border-b flex items-center gap-3 sticky top-[73px] bg-background z-10">
         <Avatar>
-            <AvatarImage src={matchDetails.avatar} />
-            <AvatarFallback>{matchDetails.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={matchProfile.photos?.[0]} />
+            <AvatarFallback>{matchProfile.name?.charAt(0) || '?'}</AvatarFallback>
         </Avatar>
-        <h2 className="text-xl font-bold">{matchDetails.name}</h2>
+        <h2 className="text-xl font-bold">{matchProfile.name || 'Usuário'}</h2>
         <Link href={`/${lang}/dating/call`} className="ml-auto">
             <Button variant="outline" size="icon">
                 <Video className="h-5 w-5" />

@@ -22,6 +22,7 @@ import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { inferPsychologicalProfileFlow } from '@/ai/flows/infer-psychological-profile';
+import { unstable_noStore as noStore } from 'next/cache';
 
 /**
  * Retrieves a user's profile from the 'users' collection in Firestore.
@@ -29,6 +30,7 @@ import { inferPsychologicalProfileFlow } from '@/ai/flows/infer-psychological-pr
  * @returns The user's profile data or null if not found.
  */
 export async function getUserProfile(uid: string) {
+  noStore(); // Opt out of caching for this function
   if (!uid) return null;
 
   try {
