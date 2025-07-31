@@ -6,6 +6,7 @@ import { LocationProvider } from "@/hooks/use-location";
 import { ModerationTool } from "@/components/ModerationTool";
 import { LocationSettings } from "@/components/LocationSettings";
 import { ContentGeneration } from "@/components/ContentGeneration";
+import { TrendArticleGenerator } from "@/components/TrendArticleGenerator";
 
 export default function AdminModeratePage() {
     return (
@@ -32,6 +33,18 @@ export default function AdminModeratePage() {
                     </CardHeader>
                     <CardContent className="pt-4">
                         <ContentGeneration />
+                    </CardContent>
+                </Card>
+                
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Geração de Artigo por Tendência</CardTitle>
+                        <CardDescription>
+                           Analise os dados de viagem dos usuários para identificar um local em alta e gerar automaticamente um artigo de notícias sobre ele.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="pt-4">
+                        <TrendArticleGenerator />
                     </CardContent>
                 </Card>
 
