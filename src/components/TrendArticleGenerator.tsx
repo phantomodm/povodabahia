@@ -15,13 +15,13 @@ export function TrendArticleGenerator() {
         startTransition(async () => {
             toast({
                 title: "Geração de Artigo Iniciada",
-                description: `A IA está analisando as tendências de viagem e criando um novo artigo. Isso pode levar um momento.`,
+                description: `A IA está analisando as tendências e criando um novo artigo. Ele aparecerá no feed em breve.`,
             });
             try {
                 const result = await generateTravelArticleFromTrendsFlow();
                  toast({
-                    title: "Artigo Gerado com Sucesso!",
-                    description: `Um novo artigo sobre a tendência "${result.trend}" foi criado e publicado.`,
+                    title: "Artigo Agendado para Geração!",
+                    description: `Um novo artigo sobre "${result.trend}" foi criado e a imagem está sendo gerada em segundo plano.`,
                 });
             } catch (error) {
                 console.error("Error generating trend article:", error);

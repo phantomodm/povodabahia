@@ -88,19 +88,7 @@ export const generateTravelArticleFromTrendsFlow = ai.defineFlow(
         throw new Error('Failed to generate article content from trend.');
     }
 
-    // Step 3: Generate the image for the article
-    const { media } = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: generatedContent.imagePrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    });
-    if (!media) {
-        throw new Error('Failed to generate an image for the article.');
-    }
-
-    // Step 4: Save the new article to the 'reports' collection in Firestore
+    // Step 3: Save the article to Firestore immediately with a placeholder image
     const docRef = await db.collection("reports").add({
       author: "Analista de Viagens Bot",
       avatar: `https://i.pravatar.cc/150?u=travelbot`,
@@ -113,11 +101,33 @@ export const generateTravelArticleFromTrendsFlow = ai.defineFlow(
       title: generatedContent.title,
       summary: generatedContent.content.substring(0, 150) + '...',
       category: generatedContent.category,
-      imageUrl: media.url,
+      imageUrl: 'https://placehold.co/600x400', // Placeholder
+      status: 'processing', // Add a status field
+    });
+
+    // Step 4: Trigger image generation asynchronously and update the doc later
+    ai.generate({
+        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        prompt: generatedContent.imagePrompt,
+        config: {
+            responseModalities: ['TEXT', 'IMAGE'],
+        },
+    }).then(async ({ media }) => {
+        if (media) {
+            await docRef.update({ imageUrl: media.url, status: 'published' });
+            console.log(`Image for article ${docRef.id} has been generated and updated.`);
+        } else {
+            await docRef.update({ status: 'failed' });
+            console.error(`Image generation failed for article ${docRef.id}.`);
+        }
+    }).catch(error => {
+        console.error(`Error during async image generation for article ${docRef.id}:`, error);
+        docRef.update({ status: 'failed' });
     });
     
-    console.log(`Successfully generated article ${docRef.id} for trend: ${trend.location}`);
+    console.log(`Successfully created article ${docRef.id} for trend: ${trend.location}. Image generation is in progress.`);
 
+    // Return immediately to the client
     return {
       articleId: docRef.id,
       trend: trend.location,
