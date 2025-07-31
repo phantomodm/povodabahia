@@ -1,3 +1,4 @@
+
 'use client';
 
 import { getDictionary } from '@/lib/get-dictionary';
@@ -5,6 +6,7 @@ import AccessDenied from './AccessDenied';
 import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
+import { Skeleton } from './ui/skeleton';
 
 // Define the props that the wrapped component will receive
 type WrappedComponentProps = {
