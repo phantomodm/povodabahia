@@ -1,11 +1,9 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Megaphone, PlusCircle } from "lucide-react";
-import { createPromotion } from "@/app/actions/promotions";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +23,10 @@ import { useEffect, useState } from 'react';
 import type { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
+import { createPromotion, getPromotions } from "@/app/actions/promotions";
+import { getProducts } from "@/app/actions/products";
+import { getDictionary } from "@/lib/get-dictionary";
+
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
@@ -108,12 +110,8 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
         const fetchData = async () => {
             setLoading(true);
             
-            // Dynamically import actions and dictionary
             const dict = await getDictionary(lang);
             setDictionary(dict);
-
-            const { getPromotions } = await import('@/app/actions/promotions');
-            const { getProducts } = await import('@/app/actions/products');
 
             const [promos, prods] = await Promise.all([
                 getPromotions(),

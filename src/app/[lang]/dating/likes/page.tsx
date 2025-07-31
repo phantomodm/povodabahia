@@ -115,32 +115,9 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
 }
 
 // Server Component Wrapper to fetch dictionary
-export default function LikesPage({ params: { lang } }: { params: { lang: Locale }}) {
-    const [dictionary, setDictionary] = useState<any>(null);
+import { getDictionary } from "@/lib/get-dictionary";
 
-    useEffect(() => {
-        const fetchDict = async () => {
-            const d = await getDictionary(lang);
-            setDictionary(d);
-        }
-        fetchDict();
-    }, [lang]);
-
-    if (!dictionary) {
-        return (
-             <div className="flex flex-col min-h-screen">
-                <header className="p-4 border-b">
-                    <Skeleton className="h-10 w-full" />
-                </header>
-                <main className="flex-1 p-4">
-                     <Skeleton className="h-8 w-1/2 mb-4" />
-                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[9/16] w-full" />)}
-                    </div>
-                </main>
-            </div>
-        )
-    }
-
+export default async function LikesPage({ params: { lang } }: { params: { lang: Locale }}) {
+    const dictionary = await getDictionary(lang);
     return <LikesPageClient dictionary={dictionary} lang={lang} />;
 }

@@ -69,7 +69,9 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
 
 
     useEffect(() => {
-        fetchProfiles();
+        if(user) {
+          fetchProfiles();
+        }
     }, [user]);
 
     const handleAction = (userId: string, action: 'like' | 'dislike') => {
@@ -183,31 +185,7 @@ function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnTy
 // Server Component Wrapper
 import { getDictionary } from "@/lib/get-dictionary";
 
-export default function DatingBrowsePage({ params: { lang } }: { params: { lang: Locale }}) {
-    const [dictionary, setDictionary] = useState<any>(null);
-
-    useEffect(() => {
-        const fetchDict = async () => {
-            const d = await getDictionary(lang);
-            setDictionary(d);
-        }
-        fetchDict();
-    }, [lang]);
-
-    if (!dictionary) {
-        return (
-             <div className="flex flex-col min-h-screen">
-                <header className="p-4 border-b">
-                    <Skeleton className="h-10 w-full" />
-                </header>
-                <main className="flex-1 p-4 flex items-center justify-center">
-                   <div className="w-full max-w-sm h-[70vh]">
-                        <Skeleton className="w-full h-full rounded-2xl"/>
-                    </div>
-                </main>
-            </div>
-        )
-    }
-    
+export default async function DatingBrowsePage({ params: { lang } }: { params: { lang: Locale }}) {
+    const dictionary = await getDictionary(lang);
     return <DatingBrowseClient dictionary={dictionary} lang={lang} />;
 }

@@ -74,29 +74,7 @@ function DatingCallPageClient({ dictionary, lang }: { dictionary: Awaited<Return
 }
 
 
-export default function DatingCallPage({ params: { lang } }: { params: { lang: Locale }}) {
-    const [dictionary, setDictionary] = useState<any>(null);
-
-    useEffect(() => {
-        const fetchDict = async () => {
-            const d = await getDictionary(lang);
-            setDictionary(d);
-        }
-        fetchDict();
-    }, [lang]);
-
-    if (!dictionary) {
-        return (
-             <div className="flex flex-col min-h-screen">
-                <header className="p-4 border-b">
-                    <Skeleton className="h-10 w-full" />
-                </header>
-                <main className="flex-1 p-4">
-                    <Skeleton className="h-[calc(100vh-150px)] w-full" />
-                </main>
-            </div>
-        )
-    }
-
+export default async function DatingCallPage({ params: { lang } }: { params: { lang: Locale }}) {
+    const dictionary = await getDictionary(lang);
     return <DatingCallPageClient dictionary={dictionary} lang={lang} />;
 }
