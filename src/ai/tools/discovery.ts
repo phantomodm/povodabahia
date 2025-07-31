@@ -4,6 +4,21 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import Geohash from 'latlon-geohash';
+import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
+
+if (!getApps().length) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    });
+  } else {
+    admin.initializeApp();
+  }
+}
+const db = admin.firestore();
+
 
 type PlaceResult = {
     name: string;
@@ -30,23 +45,39 @@ async function fetcher(url: string) {
     return response.json();
 }
 
+const PlaceSchema = z.object({
+    name: z.string().describe("The name of the location."),
+    address: z.string().describe("The full address of the location."),
+    rating: z.number().describe("The user rating of the location (out of 5)."),
+    type: z.string().describe("The primary category of the place (e.g., restaurant, museum, park)."),
+    geohash: z.string().describe("The geohash of the location's coordinates."),
+    googleMapsUrl: z.string().url().describe("A URL to Google Maps for directions."),
+});
+
+
 export const discoverLocationTool = ai.defineTool(
     {
         name: 'discoverLocationTool',
-        description: 'Discovers a single, famous, real-world tourist attraction in a given city using the Google Places API and returns its details including a geohash.',
+        description: 'Discovers famous, real-world tourist attractions in a given city. It first checks a Firestore cache. If not found, it uses the Google Places API, then caches the results before returning them.',
         inputSchema: z.object({
-            city: z.string().describe("The city to search for a location in, e.g., 'Salvador, Bahia, Brazil' or 'Ilhéus, Bahia, Brazil'"),
+            city: z.string().describe("The city to search for locations in, e.g., 'Salvador, Bahia, Brazil'"),
         }),
-        outputSchema: z.object({
-            name: z.string().describe("The name of the location."),
-            address: z.string().describe("The full address of the location."),
-            rating: z.number().describe("The user rating of the location (out of 5)."),
-            type: z.string().describe("The primary category of the place (e.g., restaurant, museum, park)."),
-            geohash: z.string().describe("The geohash of the location's coordinates."),
-            googleMapsUrl: z.string().url().describe("A URL to Google Maps for directions."),
-        })
+        outputSchema: z.array(PlaceSchema)
     },
     async (input) => {
+        const cityKey = input.city.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+        const cacheRef = db.collection('locations').doc(cityKey);
+
+        // 1. Check cache first
+        const cachedDoc = await cacheRef.get();
+        if (cachedDoc.exists) {
+            console.log(`Returning cached results for ${input.city}`);
+            return cachedDoc.data()?.places || [];
+        }
+
+        console.log(`No cache for ${input.city}. Fetching from Google Places API.`);
+
+        // 2. If not in cache, call the API
         const apiKey = process.env.GOOGLE_PLACES_API_KEY;
         if (!apiKey) {
             throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
@@ -58,30 +89,38 @@ export const discoverLocationTool = ai.defineTool(
         const searchResults: any = await fetcher(searchUrl);
 
         if (searchResults.status !== 'OK' || searchResults.results.length === 0) {
-            console.error("Google Places API error:", searchResults);
             throw new Error(`Could not find any tourist locations for ${input.city}`);
         }
         
-        // Find the most relevant place (e.g., highest rating and significant number of reviews)
-        const topPlace: PlaceResult | undefined = searchResults.results
-            .filter((p: PlaceResult) => p.rating && p.user_ratings_total > 100)
-            .sort((a: PlaceResult, b: PlaceResult) => b.rating - a.rating)[0];
-
-        if (!topPlace) {
-             throw new Error(`Could not find a suitable tourist location for ${input.city}`);
+        // 3. Process and format results
+        const places: z.infer<typeof PlaceSchema>[] = searchResults.results
+            .filter((p: PlaceResult) => p.rating && p.user_ratings_total > 50) // Filter for places with some reviews
+            .slice(0, 5) // Take the top 5
+            .map((place: PlaceResult) => {
+                const { lat, lng } = place.geometry.location;
+                const geohash = Geohash.encode(lat, lng, 7);
+                return {
+                    name: place.name,
+                    address: place.formatted_address,
+                    rating: place.rating,
+                    type: place.types.find(t => !['point_of_interest', 'establishment'].includes(t)) || 'attraction',
+                    geohash: geohash,
+                    googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}&query_place_id=${place.place_id}`
+                };
+            });
+            
+        if (places.length === 0) {
+            throw new Error(`Could not find any suitable tourist locations for ${input.city}`);
         }
-        
-        const { lat, lng } = topPlace.geometry.location;
-        const geohash = Geohash.encode(lat, lng, 7);
 
-        return {
-            name: topPlace.name,
-            address: topPlace.formatted_address,
-            rating: topPlace.rating,
-            // Get a more user-friendly type
-            type: topPlace.types.find(t => !['point_of_interest', 'establishment'].includes(t)) || 'attraction',
-            geohash: geohash,
-            googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(topPlace.name)}&query_place_id=${topPlace.place_id}`
-        };
+        // 4. Save to cache
+        await cacheRef.set({
+            city: input.city,
+            places: places,
+            updatedAt: new Date(),
+        });
+        console.log(`Saved ${places.length} places to cache for ${input.city}`);
+
+        return places;
     }
 );
