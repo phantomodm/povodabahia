@@ -21,5 +21,5 @@ function AdminLayout({ children, lang, dictionary }: { children: React.ReactNode
 }
 
 // We wrap the authorized layout with withAuth HOC to protect the admin section
-// In a real app, withAuth would be enhanced to check for a specific "admin" role.
-export default withAuth(AdminLayout);
+// and specify that the 'admin' role is required.
+export default withAuth(AdminLayout, { requiredRole: 'admin' });

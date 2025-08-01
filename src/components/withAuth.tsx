@@ -7,6 +7,7 @@ import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from './ui/skeleton';
+import { getUserProfile } from '@/app/actions/users';
 
 // Define the props that the wrapped component will receive
 type WrappedComponentProps = {
@@ -15,24 +16,51 @@ type WrappedComponentProps = {
     [key: string]: any;
 };
 
-// Define the props that the HOC receives from its parent
-type HOCProps = {
-    lang: Locale;
-    children?: React.ReactNode;
+// Define the options for the HOC
+type WithAuthOptions = {
+    requiredRole?: 'admin' | 'vendor';
 };
 
 /**
- * A Higher-Order Component to protect routes based on a simulated 'seller' role.
- * In a real app, this would check the user's roles/permissions from their profile.
+ * A Higher-Order Component to protect routes based on authentication status and user roles.
  */
 const withAuth = <P extends object>(
-  WrappedComponent: ComponentType<P>
+  WrappedComponent: ComponentType<P>,
+  options?: WithAuthOptions
 ) => {
-  const WithAuthComponent = (props: Omit<P, keyof WrappedComponentProps> & HOCProps) => {
-    const { lang, ...rest } = props;
+  const WithAuthComponent = (props: Omit<P, keyof WrappedComponentProps>) => {
+    // Hacky way to get lang from props if it exists. In a real app this might be context based.
+    const lang = (props as any).params?.lang || 'pt';
     const { user, loading } = useAuth();
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+    const [hasPermission, setHasPermission] = useState<boolean | null>(null);
 
+    useEffect(() => {
+        const checkPermission = async () => {
+            if (loading) return;
+
+            if (!user) {
+                setHasPermission(false);
+                return;
+            }
+
+            if (options?.requiredRole) {
+                const profile = await getUserProfile(user.uid);
+                const userRoles = profile?.roles || [];
+                if (userRoles.includes(options.requiredRole)) {
+                    setHasPermission(true);
+                } else {
+                    setHasPermission(false);
+                }
+            } else {
+                // If no role is required, just being logged in is enough
+                setHasPermission(true);
+            }
+        };
+
+        checkPermission();
+    }, [user, loading]);
+    
     useEffect(() => {
         const fetchDictionary = async () => {
             const dict = await getDictionary(lang);
@@ -40,12 +68,8 @@ const withAuth = <P extends object>(
         };
         fetchDictionary();
     }, [lang]);
-    
-    // In a real app, you would have more complex logic here to check for an authenticated user's role.
-    // For this prototype, we'll just check if the user is logged in.
-    const hasPermission = !!user;
 
-    if (loading || !dictionary) {
+    if (loading || hasPermission === null || !dictionary) {
         return (
              <div className="flex flex-col min-h-screen">
                 <header className="p-4 border-b">
@@ -63,7 +87,7 @@ const withAuth = <P extends object>(
     }
 
     // Pass the required props to the wrapped component
-    const componentProps = { ...rest, dictionary, lang } as P;
+    const componentProps = { ...props, dictionary, lang } as P;
 
     return <WrappedComponent {...componentProps} />;
   };

@@ -12,9 +12,7 @@ import { useEffect, useState } from "react";
 
 
 function SellerLayout({ children, lang, dictionary }: { children: React.ReactNode, lang: Locale, dictionary: any }) {
-    const { subscriptionTier, loading } = useSubscription();
-    
-    if (loading || !dictionary) {
+    if (!dictionary) {
         return (
              <div className="flex flex-col min-h-screen">
                 <header className="p-4 border-b">
@@ -25,10 +23,6 @@ function SellerLayout({ children, lang, dictionary }: { children: React.ReactNod
                 </main>
             </div>
         );
-    }
-
-    if (subscriptionTier !== 'vendor') {
-        return <AccessDenied dictionary={dictionary.errors} />;
     }
   
     return (
@@ -41,4 +35,5 @@ function SellerLayout({ children, lang, dictionary }: { children: React.ReactNod
 }
 
 // We wrap the authorized layout with withAuth HOC to protect the seller section
-export default withAuth(SellerLayout);
+// and specify that the 'vendor' role is required.
+export default withAuth(SellerLayout, { requiredRole: 'vendor' });
