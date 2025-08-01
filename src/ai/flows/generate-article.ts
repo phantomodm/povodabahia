@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from '@/app/actions/logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -74,44 +75,48 @@ const generateArticleFlow = ai.defineFlow(
     outputSchema: GenerateArticleOutputSchema,
   },
   async (input) => {
-    // Step 1: Generate title, content, category, and image prompt
-    const { output: generatedContent } = await articleGeneratorPrompt(input);
-    if (!generatedContent) {
-        throw new Error('Failed to generate article content.');
+    try {
+        // Step 1: Generate title, content, category, and image prompt
+        const { output: generatedContent } = await articleGeneratorPrompt(input);
+        if (!generatedContent) {
+            throw new Error('Failed to generate article content.');
+        }
+
+        // Step 2: Generate the image in parallel
+        const { media } = await ai.generate({
+            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            prompt: generatedContent.imagePrompt,
+            config: {
+                responseModalities: ['TEXT', 'IMAGE'],
+            },
+        });
+
+        if (!media) {
+            throw new Error('Failed to generate an image for the article.');
+        }
+
+        // Step 3: Save the new article to Firestore
+        const docRef = await db.collection("reports").add({
+          author: "Povo da Bahia Bot",
+          avatar: `https://i.pravatar.cc/150?u=bot`,
+          handle: "@povo_bot",
+          isVerified: true,
+          corroborations: 0,
+          comments: 0,
+          createdAt: new Date(),
+          originalContent: generatedContent.content, // Using full content here
+          title: generatedContent.title,
+          summary: generatedContent.content.substring(0, 150) + '...', // Create a summary from the content
+          category: generatedContent.category,
+          imageUrl: media.url,
+        });
+
+        return {
+          articleId: docRef.id,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'generateArticleFlow', input });
+        throw error;
     }
-
-    // Step 2: Generate the image in parallel
-    const imageGenerationPromise = ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: generatedContent.imagePrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    });
-
-    const { media } = await imageGenerationPromise;
-    if (!media) {
-        throw new Error('Failed to generate an image for the article.');
-    }
-
-    // Step 3: Save the new article to Firestore
-    const docRef = await db.collection("reports").add({
-      author: "Povo da Bahia Bot",
-      avatar: `https://i.pravatar.cc/150?u=bot`,
-      handle: "@povo_bot",
-      isVerified: true,
-      corroborations: 0,
-      comments: 0,
-      createdAt: new Date(),
-      originalContent: generatedContent.content, // Using full content here
-      title: generatedContent.title,
-      summary: generatedContent.content.substring(0, 150) + '...', // Create a summary from the content
-      category: generatedContent.category,
-      imageUrl: media.url,
-    });
-
-    return {
-      articleId: docRef.id,
-    };
   }
 );

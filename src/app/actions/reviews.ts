@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -91,8 +92,12 @@ export async function createReview(formData: FormData) {
     return { success: true };
 
   } catch (error) {
-    console.error("Error creating review:", error);
     const errorMessage = error instanceof Error ? error.message : "Falha ao enviar avaliação.";
+    await logError(error as Error, {
+        flow: 'createReview',
+        productId,
+        userId: user.uid,
+    });
     return { error: errorMessage };
   }
 }

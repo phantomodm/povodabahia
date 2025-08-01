@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from '@/app/actions/logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -44,83 +45,89 @@ export const findPathCrossingsFlow = ai.defineFlow(
     }),
   },
   async () => {
-    console.log('Starting path crossing analysis...');
+    try {
+        console.log('Starting path crossing analysis...');
 
-    // 1. Get all location history entries from the last N minutes
-    const timeWindow = new Date(Date.now() - TIME_WINDOW_MINUTES * 60 * 1000);
-    const recentHistorySnapshot = await db.collectionGroup('history')
-        .where('timestamp', '>=', timeWindow)
-        .get();
-        
-    if (recentHistorySnapshot.empty) {
-        console.log('No recent user location history found.');
-        return { checkedHistories: 0, foundCrossings: 0 };
-    }
-    
-    const checkedHistories = recentHistorySnapshot.size;
-    console.log(`Found ${checkedHistories} recent location entries to process.`);
-
-    // 2. Group locations by geohash
-    const geohashGroups: Record<string, { userId: string, timestamp: admin.firestore.Timestamp }[]> = {};
-
-    recentHistorySnapshot.docs.forEach(doc => {
-        const historyData = doc.data();
-        const userId = doc.ref.parent.parent!.id; //  history collection is subcollection of user doc
-        const geohash = historyData.geohash.substring(0, GEOHASH_PRECISION);
-
-        if (!geohashGroups[geohash]) {
-            geohashGroups[geohash] = [];
+        // 1. Get all location history entries from the last N minutes
+        const timeWindow = new Date(Date.now() - TIME_WINDOW_MINUTES * 60 * 1000);
+        const recentHistorySnapshot = await db.collectionGroup('history')
+            .where('timestamp', '>=', timeWindow)
+            .get();
+            
+        if (recentHistorySnapshot.empty) {
+            console.log('No recent user location history found.');
+            return { checkedHistories: 0, foundCrossings: 0 };
         }
-        geohashGroups[geohash].push({ userId, timestamp: historyData.timestamp });
-    });
+        
+        const checkedHistories = recentHistorySnapshot.size;
+        console.log(`Found ${checkedHistories} recent location entries to process.`);
 
-    // 3. Find crossings within each geohash group
-    let foundCrossings = 0;
-    const notificationPromises: Promise<any>[] = [];
+        // 2. Group locations by geohash
+        const geohashGroups: Record<string, { userId: string, timestamp: admin.firestore.Timestamp }[]> = {};
 
-    for (const geohash in geohashGroups) {
-        const usersInGeohash = geohashGroups[geohash];
-        if (usersInGeohash.length < 2) continue;
+        recentHistorySnapshot.docs.forEach(doc => {
+            const historyData = doc.data();
+            const userId = doc.ref.parent.parent!.id; //  history collection is subcollection of user doc
+            const geohash = historyData.geohash.substring(0, GEOHASH_PRECISION);
 
-        // Compare every user with every other user in the same geohash group
-        for (let i = 0; i < usersInGeohash.length; i++) {
-            for (let j = i + 1; j < usersInGeohash.length; j++) {
-                const userA = usersInGeohash[i];
-                const userB = usersInGeohash[j];
+            if (!geohashGroups[geohash]) {
+                geohashGroups[geohash] = [];
+            }
+            geohashGroups[geohash].push({ userId, timestamp: historyData.timestamp });
+        });
 
-                // Ensure it's not a self-crossing
-                if (userA.userId === userB.userId) continue;
+        // 3. Find crossings within each geohash group
+        let foundCrossings = 0;
+        const notificationPromises: Promise<any>[] = [];
 
-                // Check if the times are within the window (e.g., 5 minutes of each other)
-                const timeDiff = Math.abs(userA.timestamp.toMillis() - userB.timestamp.toMillis());
-                if (timeDiff < 5 * 60 * 1000) {
-                    // This is a "crossing" event!
-                    console.log(`Path crossing found between ${userA.userId} and ${userB.userId} at geohash ${geohash}`);
-                    foundCrossings++;
-                    
-                    // Create a notification for both users
-                    const notificationId = [userA.userId, userB.userId, geohash, Date.now()].sort().join('_');
-                    const notificationRef = db.collection('notifications').doc(notificationId);
+        for (const geohash in geohashGroups) {
+            const usersInGeohash = geohashGroups[geohash];
+            if (usersInGeohash.length < 2) continue;
 
-                    notificationPromises.push(notificationRef.set({
-                        type: 'PATH_CROSSING',
-                        participants: [userA.userId, userB.userId],
-                        geohash: geohash,
-                        timestamp: new Date(),
-                        read: false,
-                        message: `Você cruzou o caminho de um possível match!`,
-                    }));
+            // Compare every user with every other user in the same geohash group
+            for (let i = 0; i < usersInGeohash.length; i++) {
+                for (let j = i + 1; j < usersInGeohash.length; j++) {
+                    const userA = usersInGeohash[i];
+                    const userB = usersInGeohash[j];
+
+                    // Ensure it's not a self-crossing
+                    if (userA.userId === userB.userId) continue;
+
+                    // Check if the times are within the window (e.g., 5 minutes of each other)
+                    const timeDiff = Math.abs(userA.timestamp.toMillis() - userB.timestamp.toMillis());
+                    if (timeDiff < 5 * 60 * 1000) {
+                        // This is a "crossing" event!
+                        console.log(`Path crossing found between ${userA.userId} and ${userB.userId} at geohash ${geohash}`);
+                        foundCrossings++;
+                        
+                        // Create a notification for both users
+                        const notificationId = [userA.userId, userB.userId, geohash, Date.now()].sort().join('_');
+                        const notificationRef = db.collection('notifications').doc(notificationId);
+
+                        notificationPromises.push(notificationRef.set({
+                            type: 'PATH_CROSSING',
+                            participants: [userA.userId, userB.userId],
+                            geohash: geohash,
+                            timestamp: new Date(),
+                            read: false,
+                            message: `Você cruzou o caminho de um possível match!`,
+                        }));
+                    }
                 }
             }
         }
-    }
-    
-    await Promise.all(notificationPromises);
-    console.log(`Finished analysis. Found ${foundCrossings} crossings.`);
+        
+        await Promise.all(notificationPromises);
+        console.log(`Finished analysis. Found ${foundCrossings} crossings.`);
 
-    return {
-        checkedHistories,
-        foundCrossings,
-    };
+        return {
+            checkedHistories,
+            foundCrossings,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'findPathCrossingsFlow' });
+        // Return a failure state or re-throw the error
+        return { checkedHistories: 0, foundCrossings: -1 };
+    }
   }
 );

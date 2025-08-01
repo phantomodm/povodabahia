@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { logError } from '@/app/actions/logging';
 import { z } from 'genkit';
 
 const CalculateShippingInputSchema = z.object({
@@ -56,10 +57,15 @@ const calculateShippingFlow = ai.defineFlow(
     outputSchema: CalculateShippingOutputSchema,
   },
   async (input) => {
-    const { output } = await shippingCalculatorPrompt(input);
-    if (!output) {
+    try {
+        const { output } = await shippingCalculatorPrompt(input);
+        if (!output) {
+            throw new Error('Failed to calculate shipping: AI returned no output.');
+        }
+        return output;
+    } catch (error) {
+        await logError(error as Error, { flow: 'calculateShippingFlow', input });
         throw new Error('Failed to calculate shipping.');
     }
-    return output;
   }
 );

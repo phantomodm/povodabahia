@@ -5,6 +5,7 @@ import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
 import Geohash from 'latlon-geohash';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -49,9 +50,12 @@ export async function trackUserActivity(
       timestamp: new Date(),
     });
   } catch (error) {
-    // In a production app, you might want more robust error handling/logging
-    // For now, we'll log to the console and fail silently to not disrupt the user experience.
-    console.error("Error tracking user activity:", error);
+    // We log the error but fail silently to not disrupt the user experience.
+    await logError(error as Error, {
+        flow: 'trackUserActivity',
+        userId,
+        actionType,
+    });
   }
 }
 
@@ -85,6 +89,9 @@ export async function logUserLocation(userId: string, latitude: number, longitud
         }, { merge: true });
 
     } catch (error) {
-        console.error(`Error logging location for user ${userId}:`, error);
+        await logError(error as Error, {
+            flow: 'logUserLocation',
+            userId,
+        });
     }
 }

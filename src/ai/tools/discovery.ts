@@ -6,6 +6,7 @@ import { z } from 'genkit';
 import Geohash from 'latlon-geohash';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from '@/app/actions/logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -65,62 +66,63 @@ export const discoverLocationTool = ai.defineTool(
         outputSchema: z.array(PlaceSchema)
     },
     async (input) => {
-        const cityKey = input.city.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-        const cacheRef = db.collection('locations').doc(cityKey);
+        try {
+            const cityKey = input.city.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const cacheRef = db.collection('locations').doc(cityKey);
 
-        // 1. Check cache first
-        const cachedDoc = await cacheRef.get();
-        if (cachedDoc.exists) {
-            console.log(`Returning cached results for ${input.city}`);
-            return cachedDoc.data()?.places || [];
-        }
+            const cachedDoc = await cacheRef.get();
+            if (cachedDoc.exists) {
+                console.log(`Returning cached results for ${input.city}`);
+                return cachedDoc.data()?.places || [];
+            }
 
-        console.log(`No cache for ${input.city}. Fetching from Google Places API.`);
+            console.log(`No cache for ${input.city}. Fetching from Google Places API.`);
 
-        // 2. If not in cache, call the API
-        const apiKey = process.env.GOOGLE_PLACES_API_KEY;
-        if (!apiKey) {
-            throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
-        }
-        
-        const searchQuery = `principais pontos turísticos em ${input.city}`;
-        const searchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${apiKey}&language=pt-BR`;
-        
-        const searchResults: any = await fetcher(searchUrl);
-
-        if (searchResults.status !== 'OK' || searchResults.results.length === 0) {
-            throw new Error(`Could not find any tourist locations for ${input.city}`);
-        }
-        
-        // 3. Process and format results
-        const places: z.infer<typeof PlaceSchema>[] = searchResults.results
-            .filter((p: PlaceResult) => p.rating && p.user_ratings_total > 50) // Filter for places with some reviews
-            .slice(0, 5) // Take the top 5
-            .map((place: PlaceResult) => {
-                const { lat, lng } = place.geometry.location;
-                const geohash = Geohash.encode(lat, lng, 7);
-                return {
-                    name: place.name,
-                    address: place.formatted_address,
-                    rating: place.rating,
-                    type: place.types.find(t => !['point_of_interest', 'establishment'].includes(t)) || 'attraction',
-                    geohash: geohash,
-                    googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}&query_place_id=${place.place_id}`
-                };
-            });
+            const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+            if (!apiKey) {
+                throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
+            }
             
-        if (places.length === 0) {
-            throw new Error(`Could not find any suitable tourist locations for ${input.city}`);
+            const searchQuery = `principais pontos turísticos em ${input.city}`;
+            const searchUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${apiKey}&language=pt-BR`;
+            
+            const searchResults: any = await fetcher(searchUrl);
+
+            if (searchResults.status !== 'OK' || searchResults.results.length === 0) {
+                throw new Error(`Could not find any tourist locations for ${input.city}`);
+            }
+            
+            const places: z.infer<typeof PlaceSchema>[] = searchResults.results
+                .filter((p: PlaceResult) => p.rating && p.user_ratings_total > 50)
+                .slice(0, 5)
+                .map((place: PlaceResult) => {
+                    const { lat, lng } = place.geometry.location;
+                    const geohash = Geohash.encode(lat, lng, 7);
+                    return {
+                        name: place.name,
+                        address: place.formatted_address,
+                        rating: place.rating,
+                        type: place.types.find(t => !['point_of_interest', 'establishment'].includes(t)) || 'attraction',
+                        geohash: geohash,
+                        googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}&query_place_id=${place.place_id}`
+                    };
+                });
+                
+            if (places.length === 0) {
+                throw new Error(`Could not find any suitable tourist locations for ${input.city}`);
+            }
+
+            await cacheRef.set({
+                city: input.city,
+                places: places,
+                updatedAt: new Date(),
+            });
+            console.log(`Saved ${places.length} places to cache for ${input.city}`);
+
+            return places;
+        } catch (error) {
+            await logError(error as Error, { flow: 'discoverLocationTool', input });
+            throw error;
         }
-
-        // 4. Save to cache
-        await cacheRef.set({
-            city: input.city,
-            places: places,
-            updatedAt: new Date(),
-        });
-        console.log(`Saved ${places.length} places to cache for ${input.city}`);
-
-        return places;
     }
 );

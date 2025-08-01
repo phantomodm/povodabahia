@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -51,7 +52,10 @@ export async function createQuestion(formData: FormData) {
     revalidatePath("/[lang]/forum");
     return { id: docRef.id };
   } catch (error) {
-    console.error("Error creating question: ", error);
+    await logError(error as Error, {
+        flow: 'createQuestion',
+        data: parsed.data,
+    });
     return { error: "Falha ao criar pergunta." };
   }
 }
@@ -64,7 +68,7 @@ export async function getQuestions() {
         }
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-        console.error("Error getting questions: ", (error as Error).message);
+        await logError(error as Error, { flow: 'getQuestions' });
         return [];
     }
 }
@@ -89,7 +93,7 @@ export async function getQuestionById(id: string) {
         };
 
     } catch (error) {
-        console.error(`Error getting question by id ${id}:`, error);
+        await logError(error as Error, { flow: 'getQuestionById', questionId: id });
         return null;
     }
 }
@@ -139,7 +143,10 @@ export async function createAnswer(formData: FormData) {
         return { success: true };
 
     } catch (error) {
-        console.error("Error creating answer: ", error);
+        await logError(error as Error, {
+            flow: 'createAnswer',
+            questionId,
+        });
         return { error: "Falha ao publicar resposta." };
     }
 }
@@ -169,7 +176,12 @@ async function handleVote(formData: FormData, voteType: 'upvotes' | 'downvotes')
     revalidatePath(`/[lang]/forum/${questionId}`);
     return { success: true };
   } catch (error) {
-    console.error(`Error ${voteType} answer:`, error);
+    await logError(error as Error, {
+        flow: 'handleVote',
+        voteType,
+        questionId,
+        answerId,
+    });
     return { error: `Falha ao registrar voto.` };
   }
 }

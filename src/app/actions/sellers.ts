@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -62,7 +63,10 @@ export async function updateSellerApiKey(formData: FormData) {
         return { success: true };
 
     } catch (error) {
-        console.error('Error updating seller API key:', error);
+        await logError(error as Error, {
+            flow: 'updateSellerApiKey',
+            sellerId,
+        });
         return { error: 'Falha ao salvar a chave de API.' };
     }
 }
@@ -98,7 +102,7 @@ export async function getSellerProfile(sellerId?: string) {
       return null;
     }
   } catch (error) {
-    console.error('Error getting seller profile:', error);
+    await logError(error as Error, { flow: 'getSellerProfile', sellerId: finalSellerId });
     return null;
   }
 }

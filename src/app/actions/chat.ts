@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -103,7 +104,12 @@ export async function sendMessage(senderId: string, receiverId: string, content:
         return { success: true };
 
     } catch (error) {
-        console.error("Error sending message:", error);
+        await logError(error as Error, {
+            flow: 'sendMessage',
+            senderId,
+            receiverId,
+            chatType,
+        });
         return { error: "Failed to send message." };
     }
 }

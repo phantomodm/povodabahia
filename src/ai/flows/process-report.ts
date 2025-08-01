@@ -11,7 +11,8 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { moderateContent, ModerateContentOutput } from './moderate-content';
+import { moderateContent } from './moderate-content';
+import { logError } from '@/app/actions/logging';
 
 const ProcessReportInputSchema = z.object({
   reportContent: z.string().describe('The raw, user-submitted content of the news report.'),
@@ -68,46 +69,49 @@ const processReportFlow = ai.defineFlow(
     outputSchema: ProcessReportOutputSchema,
   },
   async (input) => {
-    // Step 1: Moderate the content
-    const moderationResult = await moderateContent({ text: input.reportContent });
-    if (!moderationResult.isSafe) {
-      return {
-        isSafe: false,
-        reason: moderationResult.reason,
-        title: 'Conteúdo Impróprio',
-        summary: '',
-        category: 'N/A',
-        imageUrl: '',
-      };
+    try {
+        // Step 1: Moderate the content
+        const moderationResult = await moderateContent({ text: input.reportContent });
+        if (!moderationResult.isSafe) {
+          return {
+            isSafe: false,
+            reason: moderationResult.reason,
+            title: 'Conteúdo Impróprio',
+            summary: '',
+            category: 'N/A',
+            imageUrl: '',
+          };
+        }
+
+        // Step 2: Generate title, summary, category, and image prompt
+        const { output: enhancedContent } = await reportEnhancerPrompt(input);
+        if (!enhancedContent) {
+            throw new Error('Failed to enhance report content.');
+        }
+
+        // Step 3: Generate the image in parallel
+        const { media } = await ai.generate({
+            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            prompt: enhancedContent.imagePrompt,
+            config: {
+                responseModalities: ['TEXT', 'IMAGE'],
+            },
+        });
+
+        if (!media) {
+            throw new Error('Failed to generate an image for the report.');
+        }
+
+        return {
+          isSafe: true,
+          title: enhancedContent.title,
+          summary: enhancedContent.summary,
+          category: enhancedContent.category,
+          imageUrl: media.url,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'processReportFlow', input });
+        throw error;
     }
-
-    // Step 2: Generate title, summary, category, and image prompt
-    const { output: enhancedContent } = await reportEnhancerPrompt(input);
-    if (!enhancedContent) {
-        throw new Error('Failed to enhance report content.');
-    }
-
-    // Step 3: Generate the image in parallel
-    const imageGenerationPromise = ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: enhancedContent.imagePrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    });
-
-    // Await the image generation
-    const { media } = await imageGenerationPromise;
-    if (!media) {
-        throw new Error('Failed to generate an image for the report.');
-    }
-
-    return {
-      isSafe: true,
-      title: enhancedContent.title,
-      summary: enhancedContent.summary,
-      category: enhancedContent.category,
-      imageUrl: media.url,
-    };
   }
 );

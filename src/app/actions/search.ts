@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -55,7 +56,7 @@ export async function appSearch(query: string) {
     return results;
 
   } catch (error) {
-    console.error("Error during app search:", error);
+    await logError(error as Error, { flow: 'appSearch', query: normalizedQuery });
     return [];
   }
 }

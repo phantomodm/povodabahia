@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -62,8 +63,8 @@ export async function createReport(formData: FormData) {
     revalidatePath("/[lang]/journalism");
     return { id: docRef.id };
   } catch (error) {
-    console.error("Error creating report: ", error);
     const errorMessage = error instanceof Error ? error.message : "Falha ao criar reportagem.";
+    await logError(error as Error, { flow: 'createReport' });
     return { error: errorMessage };
   }
 }
@@ -76,7 +77,7 @@ export async function getReports() {
         }
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-        console.error("Error getting reports: ", error);
+        await logError(error as Error, { flow: 'getReports' });
         return [];
     }
 }
@@ -88,7 +89,7 @@ export async function deleteReport(id: string) {
         revalidatePath("/[lang]/journalism");
         return { success: true };
     } catch (error) {
-        console.error("Error deleting report: ", error);
+        await logError(error as Error, { flow: 'deleteReport', reportId: id });
         return { error: "Falha ao deletar reportagem." };
     }
 }

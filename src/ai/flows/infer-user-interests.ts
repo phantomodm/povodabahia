@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from '@/app/actions/logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -46,72 +47,80 @@ export const inferUserInterestsFlow = ai.defineFlow(
     }),
   },
   async () => {
-    console.log('Starting user interest inference...');
+    try {
+        console.log('Starting user interest inference...');
 
-    // 1. Fetch all product view activities
-    const activitySnapshot = await db
-      .collection('user_activity')
-      .where('actionType', '==', 'VIEW_PRODUCT')
-      .get();
+        // 1. Fetch all product view activities
+        const activitySnapshot = await db
+          .collection('user_activity')
+          .where('actionType', '==', 'VIEW_PRODUCT')
+          .get();
 
-    if (activitySnapshot.empty) {
-      console.log('No user activity found.');
-      return { processedUserCount: 0, totalActivityCount: 0, updatedUsers: [] };
+        if (activitySnapshot.empty) {
+          console.log('No user activity found.');
+          return { processedUserCount: 0, totalActivityCount: 0, updatedUsers: [] };
+        }
+
+        const totalActivityCount = activitySnapshot.size;
+        console.log(`Found ${totalActivityCount} VIEW_PRODUCT activities.`);
+
+        // 2. Process activities and aggregate by user
+        const userCategoryViews: Record<string, Record<string, number>> = {};
+
+        activitySnapshot.docs.forEach((doc) => {
+          const activity = doc.data();
+          const userId = activity.userId;
+          const category = activity.payload?.productCategory;
+
+          if (userId && category) {
+            if (!userCategoryViews[userId]) {
+              userCategoryViews[userId] = {};
+            }
+            if (!userCategoryViews[userId][category]) {
+              userCategoryViews[userId][category] = 0;
+            }
+            userCategoryViews[userId][category]++;
+          }
+        });
+
+        // 3. Determine interests and update user profiles
+        const updatedUsers: string[] = [];
+        const userIds = Object.keys(userCategoryViews);
+
+        for (const userId of userIds) {
+          const categoryCounts = userCategoryViews[userId];
+          const interests: string[] = [];
+
+          for (const category in categoryCounts) {
+            if (categoryCounts[category] >= MIN_VIEWS_FOR_INTEREST) {
+              interests.push(category);
+            }
+          }
+
+          if (interests.length > 0) {
+            try {
+              const userRef = db.collection('users').doc(userId);
+              await userRef.set({ interests: interests }, { merge: true });
+              updatedUsers.push(userId);
+              console.log(`Updated interests for user ${userId}:`, interests);
+            } catch (error) {
+              await logError(error as Error, {
+                  flow: 'inferUserInterestsFlow.updateUser',
+                  userId: userId,
+              });
+            }
+          }
+        }
+
+        console.log('Finished interest inference.');
+        return {
+          processedUserCount: userIds.length,
+          totalActivityCount,
+          updatedUsers,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'inferUserInterestsFlow' });
+        return { processedUserCount: 0, totalActivityCount: 0, updatedUsers: [] };
     }
-
-    const totalActivityCount = activitySnapshot.size;
-    console.log(`Found ${totalActivityCount} VIEW_PRODUCT activities.`);
-
-    // 2. Process activities and aggregate by user
-    const userCategoryViews: Record<string, Record<string, number>> = {};
-
-    activitySnapshot.docs.forEach((doc) => {
-      const activity = doc.data();
-      const userId = activity.userId;
-      const category = activity.payload?.productCategory;
-
-      if (userId && category) {
-        if (!userCategoryViews[userId]) {
-          userCategoryViews[userId] = {};
-        }
-        if (!userCategoryViews[userId][category]) {
-          userCategoryViews[userId][category] = 0;
-        }
-        userCategoryViews[userId][category]++;
-      }
-    });
-
-    // 3. Determine interests and update user profiles
-    const updatedUsers: string[] = [];
-    const userIds = Object.keys(userCategoryViews);
-
-    for (const userId of userIds) {
-      const categoryCounts = userCategoryViews[userId];
-      const interests: string[] = [];
-
-      for (const category in categoryCounts) {
-        if (categoryCounts[category] >= MIN_VIEWS_FOR_INTEREST) {
-          interests.push(category);
-        }
-      }
-
-      if (interests.length > 0) {
-        try {
-          const userRef = db.collection('users').doc(userId);
-          await userRef.set({ interests: interests }, { merge: true });
-          updatedUsers.push(userId);
-          console.log(`Updated interests for user ${userId}:`, interests);
-        } catch (error) {
-          console.error(`Failed to update profile for user ${userId}:`, error);
-        }
-      }
-    }
-
-    console.log('Finished interest inference.');
-    return {
-      processedUserCount: userIds.length,
-      totalActivityCount,
-      updatedUsers,
-    };
   }
 );

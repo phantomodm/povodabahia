@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -26,7 +27,7 @@ async function getTotalUsers() {
     const userRecords = await admin.auth().listUsers();
     return userRecords.users.length;
   } catch (error) {
-    console.error("Error getting total users:", error);
+    await logError(error as Error, { flow: 'getTotalUsers' });
     return 0;
   }
 }
@@ -36,7 +37,7 @@ async function getTotalDocuments(collectionName: string) {
         const snapshot = await db.collection(collectionName).get();
         return snapshot.size;
     } catch (error) {
-        console.error(`Error getting total documents for ${collectionName}:`, error);
+        await logError(error as Error, { flow: 'getTotalDocuments', collectionName });
         return 0;
     }
 }
@@ -61,7 +62,7 @@ async function getPromotionStats() {
         };
 
     } catch (error) {
-        console.error("Error getting promotion stats:", error);
+        await logError(error as Error, { flow: 'getPromotionStats' });
         return {
             activeCampaigns: 0,
             totalDailyBudget: 0,

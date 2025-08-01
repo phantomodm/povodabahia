@@ -12,6 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import wav from 'wav';
+import { logError } from '@/app/actions/logging';
 
 const GenerateSpeechInputSchema = z.object({
   text: z.string().describe('The text to be converted to speech.'),
@@ -71,34 +72,37 @@ const generateSpeechFlow = ai.defineFlow(
     outputSchema: GenerateSpeechOutputSchema,
   },
   async ({ text }) => {
-    const { media } = await ai.generate({
-        model: 'googleai/gemini-2.5-flash-preview-tts',
-        config: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-                voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: 'Algenib' }, // A pleasant voice
+    try {
+        const { media } = await ai.generate({
+            model: 'googleai/gemini-2.5-flash-preview-tts',
+            config: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                    voiceConfig: {
+                        prebuiltVoiceConfig: { voiceName: 'Algenib' }, // A pleasant voice
+                    },
                 },
             },
-        },
-        prompt: text,
-    });
+            prompt: text,
+        });
 
-    if (!media?.url) {
-        throw new Error('No audio media was returned from the AI model.');
+        if (!media?.url) {
+            throw new Error('No audio media was returned from the AI model.');
+        }
+
+        const audioBuffer = Buffer.from(
+          media.url.substring(media.url.indexOf(',') + 1),
+          'base64'
+        );
+        
+        const wavBase64 = await toWav(audioBuffer);
+
+        return {
+          audioDataUri: 'data:audio/wav;base64,' + wavBase64,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'generateSpeechFlow' });
+        throw error;
     }
-
-    // The media URL from Gemini is a data URI with raw PCM data. We need to convert it to WAV.
-    // e.g., 'data:audio/pcm;rate=24000;bit-depth=16;channels=1;base64,....'
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-    
-    const wavBase64 = await toWav(audioBuffer);
-
-    return {
-      audioDataUri: 'data:audio/wav;base64,' + wavBase64,
-    };
   }
 );

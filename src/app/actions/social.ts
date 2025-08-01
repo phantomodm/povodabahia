@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -59,7 +60,7 @@ export async function createPost(formData: FormData) {
     revalidatePath("/[lang]/social");
     return { success: true };
   } catch (error) {
-    console.error("Error creating post:", error);
+    await logError(error as Error, { flow: 'createPost', userId: user.uid });
     return { error: "Falha ao criar o post." };
   }
 }
@@ -105,7 +106,7 @@ export async function createComment(formData: FormData) {
     return { success: true };
 
   } catch (error) {
-    console.error("Error creating comment:", error);
+    await logError(error as Error, { flow: 'createComment', userId: user.uid, postId: parsed.data.postId });
     return { error: "Falha ao criar o comentário." };
   }
 }
@@ -142,7 +143,7 @@ export async function getPosts() {
         return posts;
 
     } catch (error) {
-        console.error("Error getting posts:", error);
+        await logError(error as Error, { flow: 'getPosts' });
         return [];
     }
 }
@@ -164,7 +165,7 @@ export async function deletePost(id: string) {
         revalidatePath("/[lang]/social");
         return { success: true };
     } catch (error) {
-        console.error("Error deleting post:", error);
+        await logError(error as Error, { flow: 'deletePost', postId: id });
         return { error: "Falha ao deletar o post." };
     }
 }
@@ -179,7 +180,7 @@ export async function likePost(id: string) {
         revalidatePath("/[lang]/social");
         return { success: true };
     } catch (error) {
-        console.error("Error liking post:", error);
+        await logError(error as Error, { flow: 'likePost', postId: id });
         return { error: "Falha ao curtir o post." };
     }
 }

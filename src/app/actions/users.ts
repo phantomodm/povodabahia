@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -45,8 +46,7 @@ export async function getUserProfile(uid: string) {
       return { id: uid, subscriptionTier: 'free' };
     }
   } catch (error) {
-    console.error('Error getting user profile:', error);
-    // Return null or throw an error, depending on desired error handling.
+    await logError(error as Error, { flow: 'getUserProfile', uid });
     return null;
   }
 }
@@ -116,8 +116,7 @@ export async function updateUserProfile(formData: FormData) {
             dataToUpdate.psychologicalProfile = psychologicalProfile;
             console.log("Psychological profile generated.");
         } catch (aiError) {
-            console.error("AI profile generation failed, but saving user data anyway:", aiError);
-            // We don't block the user profile update if the AI flow fails
+            await logError(aiError as Error, { flow: 'updateUserProfile.inferPsychologicalProfile', userId: user.uid });
         }
     }
 
@@ -130,7 +129,7 @@ export async function updateUserProfile(formData: FormData) {
     revalidatePath('/[lang]/dating/onboarding');
     return { success: true };
   } catch (error) {
-    console.error('Error updating user profile:', error);
+    await logError(error as Error, { flow: 'updateUserProfile', userId: user.uid });
     return { error: 'Falha ao atualizar o perfil.' };
   }
 }
@@ -161,7 +160,7 @@ export async function getAllUsers() {
 
         return { data: users };
     } catch (error) {
-        console.error("Error getting all users:", error);
+        await logError(error as Error, { flow: 'getAllUsers' });
         return { error: "Failed to fetch user list." };
     }
 }
@@ -199,8 +198,7 @@ export async function getNotificationsForUser() {
 
     return { data: notifications };
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    await logError(error as Error, { flow: 'getNotificationsForUser', userId: user.uid });
     return { error: 'Failed to fetch notifications.', data: [] };
   }
 }
-

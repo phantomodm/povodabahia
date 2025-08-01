@@ -14,6 +14,7 @@ import { AI } from 'genkit';
 import { googleAI } from '@genkit-ai/googleai';
 import { z } from 'genkit';
 import { getSellerProfile } from '@/app/actions/sellers';
+import { logError } from '@/app/actions/logging';
 
 const ProcessProductInputSchema = z.object({
   name: z.string().describe('The name of the product.'),
@@ -60,13 +61,6 @@ Based on the information, provide the following:
  */
 async function getSellerAI(sellerId: string): Promise<AI> {
     const sellerProfile = await getSellerProfile(sellerId);
-
-    // Future enhancement: Add logic here to support multiple AI providers.
-    // Example:
-    // if (sellerProfile?.openAIApiKey) {
-    //   const { openAI } = await import('@genkit-ai/openai');
-    //   return new AI({ plugins: [openAI({ apiKey: sellerProfile.openAIApiKey })] });
-    // }
     
     if (sellerProfile?.googleApiKey) {
         return new AI({
@@ -76,8 +70,6 @@ async function getSellerAI(sellerId: string): Promise<AI> {
         });
     }
 
-    // Fallback to the default application-wide AI instance if no key is found
-    // This could be changed to throw an error to enforce seller-provided keys.
     return ai;
 }
 
@@ -89,38 +81,37 @@ const processProductFlow = ai.defineFlow(
     outputSchema: ProcessProductOutputSchema,
   },
   async (input) => {
-    
-    const sellerAI = await getSellerAI(input.sellerId);
-    
-    // Define the prompt using the dynamic AI instance
-    const productEnhancerPrompt = sellerAI.definePrompt(productEnhancerPromptTemplate);
-    
-    // Step 1: Generate enhanced description, category, and image prompt
-    const { output: enhancedContent } = await productEnhancerPrompt(input);
-    if (!enhancedContent) {
-        throw new Error('Failed to enhance product content.');
+    try {
+        const sellerAI = await getSellerAI(input.sellerId);
+        
+        const productEnhancerPrompt = sellerAI.definePrompt(productEnhancerPromptTemplate);
+        
+        const { output: enhancedContent } = await productEnhancerPrompt(input);
+        if (!enhancedContent) {
+            throw new Error('Failed to enhance product content.');
+        }
+
+        const { media } = await sellerAI.generate({
+            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            prompt: enhancedContent.imagePrompt,
+            config: {
+                responseModalities: ['TEXT', 'IMAGE'],
+            },
+        });
+
+        if (!media) {
+            throw new Error('Failed to generate an image for the product.');
+        }
+
+        return {
+          enhancedDescription: enhancedContent.enhancedDescription,
+          category: enhancedContent.category,
+          imageUrl: media.url,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'processProductFlow', input });
+        throw error;
     }
-
-    // Step 2: Generate the image in parallel
-    const imageGenerationPromise = sellerAI.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: enhancedContent.imagePrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    });
-
-    // Await the image generation
-    const { media } = await imageGenerationPromise;
-    if (!media) {
-        throw new Error('Failed to generate an image for the product.');
-    }
-
-    return {
-      enhancedDescription: enhancedContent.enhancedDescription,
-      category: enhancedContent.category,
-      imageUrl: media.url,
-    };
   }
 );
 

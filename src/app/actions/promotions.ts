@@ -5,6 +5,7 @@ import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -68,7 +69,7 @@ export async function createPromotion(formData: FormData) {
         console.log(`Video generated and updated for promotion ${docRef.id}`);
     }).catch(error => {
         console.error(`Video generation failed for promotion ${docRef.id}:`, error);
-        // We don't need to throw an error to the user, the promotion is still created.
+        logError(error, { flow: 'createPromotion.generateVideo', promotionId: docRef.id });
     });
 
 
@@ -78,7 +79,7 @@ export async function createPromotion(formData: FormData) {
     revalidatePath("/[lang]/community");
     return { id: docRef.id };
   } catch (error) {
-    console.error("Error creating promotion: ", error);
+    await logError(error as Error, { flow: 'createPromotion', data: parsed.data });
     return { error: "Falha ao criar promoção." };
   }
 }
@@ -150,7 +151,7 @@ export async function getPromotions() {
         return promotions;
 
     } catch (error) {
-        console.error("Error getting promotions: ", error);
+        await logError(error as Error, { flow: 'getPromotions', userId: user?.uid });
         return [];
     }
 }
@@ -161,6 +162,6 @@ export async function trackClick(promotionId: string) {
         const promoRef = db.collection("promotions").doc(promotionId);
         await promoRef.update({ clicks: FieldValue.increment(1) });
     } catch (error) {
-        console.error(`Error tracking click for promotion ${promotionId}:`, error);
+        await logError(error as Error, { flow: 'trackClick', promotionId });
     }
 }

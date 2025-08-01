@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -72,7 +73,11 @@ export async function createOrder(
 
     return { success: true };
   } catch (error) {
-    console.error('Error creating order:', error);
+    await logError(error as Error, {
+        flow: 'createOrder',
+        userId: user.uid,
+        paymentIntentId,
+    });
     return { error: 'Failed to save order.' };
   }
 }
@@ -110,7 +115,10 @@ export async function getOrdersForUser() {
         return { data: orders };
 
     } catch (error) {
-        console.error('Error fetching user orders:', error);
+        await logError(error as Error, {
+            flow: 'getOrdersForUser',
+            userId: user.uid,
+        });
         return { error: 'Failed to fetch orders.', data: [] };
     }
 }

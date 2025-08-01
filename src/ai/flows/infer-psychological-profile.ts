@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { logError } from '@/app/actions/logging';
 import { z } from 'genkit';
 
 const InferPsychologicalProfileInputSchema = z.object({
@@ -54,10 +55,15 @@ export const inferPsychologicalProfileFlow = ai.defineFlow(
     outputSchema: InferPsychologicalProfileOutputSchema,
   },
   async (input) => {
-    const { output } = await profileInferPrompt(input);
-    if (!output) {
-        throw new Error('Failed to generate psychological profile.');
+    try {
+        const { output } = await profileInferPrompt(input);
+        if (!output) {
+            throw new Error('Failed to generate psychological profile.');
+        }
+        return output;
+    } catch (error) {
+        await logError(error as Error, { flow: 'inferPsychologicalProfileFlow' });
+        throw error;
     }
-    return output;
   }
 );

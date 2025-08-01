@@ -128,7 +128,7 @@ export async function getProducts() {
         }
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-        console.error("Error getting products: ", error);
+        await logError(error as Error, { flow: 'getProducts' });
         return [];
     }
 }
@@ -141,7 +141,7 @@ export async function deleteProduct(id: string) {
         revalidatePath("/[lang]/seller/products");
         return { success: true };
     } catch (error) {
-        console.error("Error deleting product: ", error);
+        await logError(error as Error, { flow: 'deleteProduct', productId: id });
         return { error: "Falha ao deletar produto." };
     }
 }
@@ -220,8 +220,11 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
     return { success: true, created: createdCount, updated: updatedCount, deleted: deletedCount };
 
   } catch (error) {
-    console.error("Error bulk updating products: ", error);
     const errorMessage = error instanceof Error ? error.message : "Falha ao processar o arquivo CSV.";
+    await logError(error as Error, {
+        flow: 'bulkUpdateProducts',
+        sellerId,
+    });
     return { error: errorMessage };
   }
 }
@@ -274,7 +277,10 @@ export async function updateSale(formData: FormData) {
     
     return { success: true };
   } catch (error) {
-    console.error("Error updating sale:", error);
+    await logError(error as Error, {
+        flow: 'updateSale',
+        productId,
+    });
     return { error: "Falha ao atualizar a promoção." };
   }
 }
@@ -312,7 +318,10 @@ export async function updateProduct(productId: string, formData: FormData) {
     
     return { success: true };
   } catch (error) {
-    console.error("Error updating product:", error);
+    await logError(error as Error, {
+        flow: 'updateProduct',
+        productId,
+    });
     return { error: "Falha ao atualizar o produto." };
   }
 }

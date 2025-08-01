@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from '@/app/actions/logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -30,17 +31,23 @@ import { z } from 'genkit';
 
 // Mock function to simulate fetching and analyzing user data
 const getTravelTrends = async () => {
-  // In a real app, this would query a collection like 'user_activity'
-  // and perform aggregation to find the most viewed/searched/liked locations.
-  console.log("Analyzing user travel data to identify trends...");
-  const mockTrends = [
-    { location: 'Pelourinho', score: 150 },
-    { location: 'Farol da Barra', score: 120 },
-    { location: 'Praia do Forte', score: 90 },
-  ];
-  const topTrend = mockTrends[0];
-  console.log(`Top trend identified: ${topTrend.location}`);
-  return topTrend;
+  try {
+    // In a real app, this would query a collection like 'user_activity'
+    // and perform aggregation to find the most viewed/searched/liked locations.
+    console.log("Analyzing user travel data to identify trends...");
+    const mockTrends = [
+      { location: 'Pelourinho', score: 150 },
+      { location: 'Farol da Barra', score: 120 },
+      { location: 'Praia do Forte', score: 90 },
+    ];
+    const topTrend = mockTrends[0];
+    console.log(`Top trend identified: ${topTrend.location}`);
+    return topTrend;
+  } catch (error) {
+      await logError(error as Error, { flow: 'getTravelTrends' });
+      // Return a default or handle error appropriately
+      return { location: 'Pelourinho', score: 0 };
+  }
 };
 
 
@@ -79,58 +86,63 @@ export const generateTravelArticleFromTrendsFlow = ai.defineFlow(
     }),
   },
   async () => {
-    // Step 1: Analyze data to find trends
-    const trend = await getTravelTrends();
+    try {
+        // Step 1: Analyze data to find trends
+        const trend = await getTravelTrends();
 
-    // Step 2: Generate title, content, category, and image prompt based on the trend
-    const { output: generatedContent } = await articleFromTrendPrompt({ location: trend.location });
-    if (!generatedContent) {
-        throw new Error('Failed to generate article content from trend.');
-    }
-
-    // Step 3: Save the article to Firestore immediately with a placeholder image
-    const docRef = await db.collection("reports").add({
-      author: "Analista de Viagens Bot",
-      avatar: `https://i.pravatar.cc/150?u=travelbot`,
-      handle: "@tendencias_bot",
-      isVerified: true,
-      corroborations: 0,
-      comments: 0,
-      createdAt: new Date(),
-      originalContent: generatedContent.content,
-      title: generatedContent.title,
-      summary: generatedContent.content.substring(0, 150) + '...',
-      category: generatedContent.category,
-      imageUrl: 'https://placehold.co/600x400', // Placeholder
-      status: 'processing', // Add a status field
-    });
-
-    // Step 4: Trigger image generation asynchronously and update the doc later
-    ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: generatedContent.imagePrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    }).then(async ({ media }) => {
-        if (media) {
-            await docRef.update({ imageUrl: media.url, status: 'published' });
-            console.log(`Image for article ${docRef.id} has been generated and updated.`);
-        } else {
-            await docRef.update({ status: 'failed' });
-            console.error(`Image generation failed for article ${docRef.id}.`);
+        // Step 2: Generate title, content, category, and image prompt based on the trend
+        const { output: generatedContent } = await articleFromTrendPrompt({ location: trend.location });
+        if (!generatedContent) {
+            throw new Error('Failed to generate article content from trend.');
         }
-    }).catch(error => {
-        console.error(`Error during async image generation for article ${docRef.id}:`, error);
-        docRef.update({ status: 'failed' });
-    });
-    
-    console.log(`Successfully created article ${docRef.id} for trend: ${trend.location}. Image generation is in progress.`);
 
-    // Return immediately to the client
-    return {
-      articleId: docRef.id,
-      trend: trend.location,
-    };
+        // Step 3: Save the article to Firestore immediately with a placeholder image
+        const docRef = await db.collection("reports").add({
+          author: "Analista de Viagens Bot",
+          avatar: `https://i.pravatar.cc/150?u=travelbot`,
+          handle: "@tendencias_bot",
+          isVerified: true,
+          corroborations: 0,
+          comments: 0,
+          createdAt: new Date(),
+          originalContent: generatedContent.content,
+          title: generatedContent.title,
+          summary: generatedContent.content.substring(0, 150) + '...',
+          category: generatedContent.category,
+          imageUrl: 'https://placehold.co/600x400', // Placeholder
+          status: 'processing', // Add a status field
+        });
+
+        // Step 4: Trigger image generation asynchronously and update the doc later
+        ai.generate({
+            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            prompt: generatedContent.imagePrompt,
+            config: {
+                responseModalities: ['TEXT', 'IMAGE'],
+            },
+        }).then(async ({ media }) => {
+            if (media) {
+                await docRef.update({ imageUrl: media.url, status: 'published' });
+                console.log(`Image for article ${docRef.id} has been generated and updated.`);
+            } else {
+                await docRef.update({ status: 'failed' });
+                throw new Error(`Image generation failed for article ${docRef.id}.`);
+            }
+        }).catch(async (error) => {
+            await logError(error, { flow: 'generateTravelArticleFromTrendsFlow.imageGen', articleId: docRef.id });
+            await docRef.update({ status: 'failed' });
+        });
+        
+        console.log(`Successfully created article ${docRef.id} for trend: ${trend.location}. Image generation is in progress.`);
+
+        // Return immediately to the client
+        return {
+          articleId: docRef.id,
+          trend: trend.location,
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'generateTravelArticleFromTrendsFlow' });
+        throw error;
+    }
   }
 );

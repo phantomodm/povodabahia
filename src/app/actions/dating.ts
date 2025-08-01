@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -87,7 +88,11 @@ export async function likeUser(likedUserId: string) {
     return { success: true, ...matchData };
     
   } catch (error) {
-    console.error('Error liking user:', error);
+    await logError(error as Error, {
+        flow: 'likeUser',
+        currentUserId,
+        likedUserId,
+    });
     return { error: 'Failed to process like.' };
   }
 }
@@ -129,7 +134,10 @@ export async function getUsersWhoLikedMe() {
 
         return { data: usersData };
     } catch (error) {
-        console.error('Error fetching users who liked me:', error);
+        await logError(error as Error, {
+            flow: 'getUsersWhoLikedMe',
+            currentUserId: currentUser.uid,
+        });
         return { error: 'Failed to fetch likes.' };
     }
 }
@@ -217,7 +225,11 @@ export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: 
     return { data: potentialMatches };
 
   } catch (error) {
-    console.error('Error getting potential matches:', error);
+    await logError(error as Error, {
+        flow: 'getPotentialMatches',
+        currentUserId: currentUserId,
+        filters: filters,
+    });
     return { error: 'Failed to fetch potential matches.' };
   }
 }
@@ -243,7 +255,11 @@ export async function dislikeUser(dislikedUserId: string) {
         await dislikesSentRef.set({ dislikedAt: FieldValue.serverTimestamp() });
         return { success: true };
     } catch (error) {
-        console.error('Error disliking user:', error);
+        await logError(error as Error, {
+            flow: 'dislikeUser',
+            currentUserId,
+            dislikedUserId,
+        });
         return { error: 'Failed to process dislike.' };
     }
 }

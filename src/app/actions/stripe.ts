@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
+import { logError } from './logging';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -74,7 +75,7 @@ export async function createPaymentIntent(items: CartItem[]) {
       clientSecret: paymentIntent.client_secret,
     };
   } catch (error: any) {
-    console.error('Error creating Payment Intent:', error);
+    await logError(error, { flow: 'createPaymentIntent' });
     return {
       error: error.message,
     };
@@ -88,29 +89,29 @@ export async function createSubscription(planId: string) {
         return { error: 'User not authenticated.' };
     }
 
-    const userRef = db.collection('users').doc(user.uid);
-    const userDoc = await userRef.get();
-    const userData = userDoc.data();
-
-    let customerId = userData?.stripeCustomerId;
-
-    if (!customerId) {
-        const customer = await stripe.customers.create({
-            email: user.email,
-            name: user.name,
-            metadata: {
-                firebaseUID: user.uid,
-            },
-        });
-        customerId = customer.id;
-        await userRef.set({ stripeCustomerId: customerId }, { merge: true });
-    }
-
-    // In a real app, you would have multiple plan IDs from your Stripe dashboard
-    // For this prototype, we'll hardcode one.
-    const priceId = 'price_1PRkKxRqyWJ3s2vPl7S68zIn';
-
     try {
+        const userRef = db.collection('users').doc(user.uid);
+        const userDoc = await userRef.get();
+        const userData = userDoc.data();
+
+        let customerId = userData?.stripeCustomerId;
+
+        if (!customerId) {
+            const customer = await stripe.customers.create({
+                email: user.email,
+                name: user.name,
+                metadata: {
+                    firebaseUID: user.uid,
+                },
+            });
+            customerId = customer.id;
+            await userRef.set({ stripeCustomerId: customerId }, { merge: true });
+        }
+
+        // In a real app, you would have multiple plan IDs from your Stripe dashboard
+        // For this prototype, we'll hardcode one.
+        const priceId = 'price_1PRkKxRqyWJ3s2vPl7S68zIn';
+
         const subscription = await stripe.subscriptions.create({
             customer: customerId,
             items: [{ price: priceId }],
@@ -129,7 +130,7 @@ export async function createSubscription(planId: string) {
             clientSecret: paymentIntent.client_secret,
         };
     } catch (error: any) {
-        console.error('Error creating subscription:', error);
+        await logError(error, { flow: 'createSubscription', userId: user.uid, planId });
         return { error: error.message };
     }
 }
@@ -139,17 +140,23 @@ export async function manageSubscription() {
     if (!user) {
         return { error: 'User not authenticated.' };
     }
-    const userDoc = await db.collection('users').doc(user.uid).get();
-    const customerId = userDoc.data()?.stripeCustomerId;
 
-    if (!customerId) {
-        return { error: 'No customer ID found for user.' };
+    try {
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        const customerId = userDoc.data()?.stripeCustomerId;
+
+        if (!customerId) {
+            return { error: 'No customer ID found for user.' };
+        }
+
+        const portalSession = await stripe.billingPortal.sessions.create({
+            customer: customerId,
+            return_url: `${process.env.NEXT_PUBLIC_APP_URL}/`, // Redirect back to the homepage
+        });
+
+        return { url: portalSession.url };
+    } catch (error: any) {
+        await logError(error, { flow: 'manageSubscription', userId: user.uid });
+        return { error: error.message };
     }
-
-    const portalSession = await stripe.billingPortal.sessions.create({
-        customer: customerId,
-        return_url: `${process.env.NEXT_PUBLIC_APP_URL}/`, // Redirect back to the homepage
-    });
-
-    return { url: portalSession.url };
 }
