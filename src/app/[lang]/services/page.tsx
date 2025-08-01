@@ -8,9 +8,8 @@ import { Briefcase, Wrench, Sparkles, Paintbrush, Plug, Droplets, User, Siren, S
 import Link from "next/link";
 import { ServiceSearch } from "@/components/ServiceSearch";
 import { Card, CardContent } from "@/components/ui/card";
-import { getServiceProviders } from "@/app/actions/services";
 
-const allServiceCategories = [
+const serviceCategories = [
     { name: "Diarista", icon: Sparkles, query: "diarista" },
     { name: "Encanador", icon: Droplets, query: "encanador" },
     { name: "Eletricista", icon: Plug, query: "eletricista" },
@@ -28,14 +27,6 @@ const allServiceCategories = [
 export default async function ServicesLandingPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   const t = dictionary.services;
-  
-  // Fetch all providers to determine which categories to show
-  const { providers } = await getServiceProviders();
-  
-  const availableCategoryQueries = new Set(providers.map((p: any) => p.mainService?.toLowerCase().replace(/\s/g, '')));
-
-  const serviceCategories = allServiceCategories.filter(cat => availableCategoryQueries.has(cat.query));
-
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
