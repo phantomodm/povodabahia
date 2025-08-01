@@ -4,6 +4,6 @@
 // For a real application, this could be a different view or curated feed.
 import SocialPage from '../social/page';
 
-export default async function TimelinePage() {
+export default function TimelinePage() {
     return <SocialPage />;
 }

@@ -105,14 +105,14 @@ export default function SocialPage() {
 
   if (loading || authLoading || !dictionary) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary!}>
-        <AppHeader lang={lang} dictionary={dictionary!} />
-        <div className="p-4 max-w-2xl mx-auto space-y-4">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-48 w-full" />
-        </main>
-      </MainLayout>
+        <MainLayout lang={lang} dictionary={dictionary!}>
+            <AppHeader lang={lang} dictionary={dictionary!} />
+            <div className="p-4 max-w-2xl mx-auto space-y-4">
+                <Skeleton className="h-40 w-full" />
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-48 w-full" />
+            </div>
+        </MainLayout>
     );
   }
 
@@ -150,7 +150,7 @@ export default function SocialPage() {
                   <p className="whitespace-pre-wrap">{post.content}</p>
                 </CardContent>
                 <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                    <form action={likePost.bind(null, post.id)} className="flex items-center">
+                    <form action={likePost.bind(null, post.id)}>
                         <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`} type="submit">
                             <Heart className="w-5 h-5"/> {post.likes}
                         </Button>
