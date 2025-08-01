@@ -13,7 +13,7 @@ import { useParams } from 'next/navigation';
 export default function HomePage() {
   const params = useParams<{ lang: Locale }>();
   const { lang } = params;
-  const { isLocal, loading: locationLoading } = useLocation();
+  const { displayMode, loading: locationLoading } = useLocation();
   const [dictionary, setDictionary] = useState<any>(null);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function HomePage() {
     )
   }
 
-  return isLocal 
+  return displayMode === 'local'
     ? <LocalHome lang={lang} dictionary={dictionary} /> 
     : <TouristHome lang={lang} dictionary={dictionary} />;
 }

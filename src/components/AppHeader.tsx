@@ -30,6 +30,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useCart } from "@/hooks/use-cart.tsx";
 import { Badge } from "./ui/badge";
 import { manageSubscription } from "@/app/actions/stripe";
+import { ModeSwitcher } from "./ModeSwitcher";
 
 
 type AppHeaderProps = {
@@ -175,6 +176,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       </div>
 
       <div className="flex items-center gap-1">
+        <ModeSwitcher />
         <LocaleSwitcher />
          <Button asChild variant="ghost" size="icon" className="relative">
             <Link href={`/${lang}/checkout`}>
@@ -241,4 +243,3 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
     </header>
   );
 }
-

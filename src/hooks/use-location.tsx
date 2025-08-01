@@ -15,10 +15,13 @@ const CITIES = {
 };
 const MAX_DISTANCE_FOR_DETECTION = 50; // in km
 
+type UserMode = 'auto' | 'local' | 'tourist';
+
 type LocationState = {
   city: string;
   isLocal: boolean | null;
-  setLocation: (city: string) => void;
+  displayMode: 'local' | 'tourist';
+  setUserMode: (mode: 'local' | 'tourist') => void;
   loading: boolean;
   geohash: string | null;
 };
@@ -32,10 +35,20 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const [isLocal, setIsLocal] = useState<boolean | null>(null);
   const [geohash, setGeohash] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userMode, _setUserMode] = useState<UserMode>('auto');
 
-  const setLocation = (newLocation: string) => {
-    setCityState(newLocation.split(',')[0].trim()); // Just take the city part for now
-  }
+  // Load userMode from localStorage
+  useEffect(() => {
+    const savedMode = localStorage.getItem('povo_user_mode') as UserMode | null;
+    if (savedMode && (savedMode === 'local' || savedMode === 'tourist')) {
+      _setUserMode(savedMode);
+    }
+  }, []);
+
+  const setUserMode = (mode: 'local' | 'tourist') => {
+    localStorage.setItem('povo_user_mode', mode);
+    _setUserMode(mode);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -76,13 +89,15 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     setLoading(false);
   }, [coords, geoError, user]);
 
+  const displayMode = userMode === 'auto' ? (isLocal ? 'local' : 'tourist') : userMode;
 
   const value = {
     city,
-    setLocation,
     isLocal,
     loading,
     geohash,
+    displayMode,
+    setUserMode,
   };
 
   return (
