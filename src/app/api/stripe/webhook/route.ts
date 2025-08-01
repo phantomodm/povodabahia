@@ -30,6 +30,14 @@ export async function POST(req: NextRequest) {
 
   // Handle the event
   switch (event.type) {
+    case 'payment_intent.succeeded':
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        // Check if this payment is for an immediate service
+        if (paymentIntent.metadata.type === 'immediate_service_fee') {
+            await handleServicePaymentSuccess(paymentIntent);
+        }
+        break;
+
     case 'invoice.paid':
         const invoice = event.data.object as Stripe.Invoice;
         // This event occurs for both new subscriptions and renewals.
@@ -56,17 +64,42 @@ export async function POST(req: NextRequest) {
 
 
 /**
+ * Updates an immediate service request's status to 'paid' after successful payment.
+ * @param paymentIntent The successful Stripe Payment Intent object.
+ */
+async function handleServicePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
+    const serviceRequestId = paymentIntent.metadata.serviceRequestId;
+    if (!serviceRequestId) {
+        console.error('Service request ID missing from payment intent metadata.');
+        return;
+    }
+
+    try {
+        const requestRef = db.collection('immediate_requests').doc(serviceRequestId);
+        await requestRef.update({
+            status: 'paid', // Update status to paid, provider can now go to the location
+            paymentIntentId: paymentIntent.id
+        });
+        console.log(`Successfully marked immediate request ${serviceRequestId} as paid.`);
+        // Here you would also trigger a notification to the provider.
+    } catch (error) {
+        console.error(`Failed to update immediate request ${serviceRequestId} status to paid:`, error);
+    }
+}
+
+
+/**
  * Updates the user's subscription tier in Firestore based on their Stripe subscription status.
  * @param subscription The Stripe subscription object.
  * @param newTier The new tier to set for the user ('premium' or 'free').
  */
 async function handleSubscriptionChange(subscription: Stripe.Subscription, newTier: 'premium' | 'free') {
     const customerId = subscription.customer as string;
-    const customer = await stripe.customers.retrieve(customerId) as Stripe.Customer;
-    const firebaseUID = customer.metadata.firebaseUID;
+    try {
+        const customer = await stripe.customers.retrieve(customerId) as Stripe.Customer;
+        const firebaseUID = customer.metadata.firebaseUID;
 
-    if (firebaseUID) {
-        try {
+        if (firebaseUID) {
             const userRef = db.collection('users').doc(firebaseUID);
             await userRef.set({
                 subscriptionTier: newTier,
@@ -75,10 +108,10 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription, newTi
                 stripeSubscriptionStatus: subscription.status,
             }, { merge: true });
             console.log(`Successfully updated subscription for user ${firebaseUID} to ${newTier}.`);
-        } catch (error) {
-            console.error(`Failed to update user subscription status in Firestore for user ${firebaseUID}:`, error);
+        } else {
+            console.error(`No firebaseUID found in metadata for customer ${customerId}.`);
         }
-    } else {
-        console.error(`No firebaseUID found in metadata for customer ${customerId}.`);
+    } catch (error) {
+         console.error(`Failed to update user subscription status in Firestore for customer ${customerId}:`, error);
     }
 }

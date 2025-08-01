@@ -7,6 +7,7 @@ import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
+import { remoteConfig } from '@/lib/firebase';
 
 const ImmediateRequestSchema = z.object({
   serviceType: z.string().min(1, "O tipo de serviço é obrigatório."),
@@ -18,8 +19,12 @@ const isAvailableNow = (availability: any) => {
     if (!availability || !availability.hours) return false;
 
     const now = new Date();
-    const today = now.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]; // ex: 'segunda-feira'
-    const currentTime = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hour12: false }); // ex: '14:30'
+    // Adjust for UTC-3 (Bahia time) - This is a simplification. A robust solution would use a timezone library.
+    now.setHours(now.getHours() - 3);
+
+    const dayOfWeek = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const today = dayOfWeek[now.getDay()];
+    const currentTime = now.toTimeString().substring(0, 5); // ex: '14:30'
 
     const todayOverride = availability.dateOverrides?.find((o: any) => o.date === now.toISOString().split('T')[0]);
     if (todayOverride?.isUnavailable) {
@@ -78,7 +83,7 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
         userName: user.name || user.email,
         serviceType,
         description: problemDescription,
-        status: 'searching', // searching -> assigned -> on_route -> completed
+        status: 'searching', // searching -> assigned -> paid -> on_route -> completed
         createdAt: new Date(),
         notifiedProviders: availableProviders.map(p => p.id),
         assignedProviderId: null,
@@ -244,7 +249,8 @@ export async function acceptImmediateRequest(requestId: string) {
     if (serviceQuery.empty) {
         return { error: 'No service provider profile found for this user.' };
     }
-    const serviceDocId = serviceQuery.docs[0].id;
+    const serviceDoc = serviceQuery.docs[0];
+    const serviceDocId = serviceDoc.id;
     
     const requestRef = db.collection('immediate_requests').doc(requestId);
 
@@ -259,10 +265,24 @@ export async function acceptImmediateRequest(requestId: string) {
                 throw new Error("Esta solicitação não está mais disponível.");
             }
 
+            // --- Fee Calculation ---
+            // For now, using hardcoded values. In a real app, get this from Remote Config.
+            const transportationFee = 10.00; // R$ 10,00
+            const platformFeePercentage = 5; // 5%
+            const platformFee = (transportationFee * (platformFeePercentage / 100));
+            const totalAmount = transportationFee + platformFee;
+            // --- End Fee Calculation ---
+
             transaction.update(requestRef, {
-                status: 'assigned',
+                status: 'assigned', // This means assigned, but pending payment
                 assignedProviderId: serviceDocId,
-                assignedAt: FieldValue.serverTimestamp()
+                providerName: serviceDoc.data().name || 'Profissional',
+                assignedAt: FieldValue.serverTimestamp(),
+                fees: {
+                    transportation: transportationFee,
+                    platform: platformFee,
+                },
+                totalAmount: totalAmount
             });
         });
 
@@ -309,6 +329,11 @@ export async function updateImmediateRequestStatus(requestId: string, newStatus:
     // Security check: ensure the provider updating the status is the one assigned to the job.
     if (requestData?.assignedProviderId !== serviceDocId) {
       return { error: 'You are not authorized to update this request.' };
+    }
+    
+    // Logic check: Can only go to 'on_route' from 'paid' status
+    if (newStatus === 'on_route' && requestData.status !== 'paid') {
+        return { error: 'Cannot start route until payment is confirmed.' };
     }
 
     await requestRef.update({

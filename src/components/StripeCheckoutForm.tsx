@@ -22,10 +22,12 @@ type StripeCheckoutFormProps = {
   cart?: Cart;
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
   isSubscription?: boolean;
+  isService?: boolean;
+  serviceRequestId?: string;
   totalAmount?: number;
 };
 
-export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, totalAmount = 0 }: StripeCheckoutFormProps) {
+export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, isService = false, serviceRequestId, totalAmount = 0 }: StripeCheckoutFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const { cart: cartData, removeItem, clearCart } = useCart();
@@ -58,11 +60,13 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
     } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         setMessage('Payment succeeded! 🎉');
         
-        if (!isSubscription && cartData.items.length > 0) {
-            // Save the order to the database
+        if (!isSubscription && !isService && cartData.items.length > 0) {
+            // Save the order to the database for marketplace items
             await createOrder(cartData.items, paymentIntent.id, finalTotal);
             clearCart();
         }
+
+        // For services, the webhook will handle the status update.
         
         setPaymentSucceeded(true);
     }
@@ -77,8 +81,8 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
   const deliveryFee = cart ? cart.deliveryFee : 0;
 
   const finalTotal = useMemo(() => {
-      return isSubscription ? totalAmount : subtotal + deliveryFee;
-  }, [isSubscription, totalAmount, subtotal, deliveryFee]);
+      return isSubscription || isService ? totalAmount : subtotal + deliveryFee;
+  }, [isSubscription, isService, totalAmount, subtotal, deliveryFee]);
 
   const formatCurrency = (value: number) => {
     return `R$ ${value.toFixed(2).replace('.', ',')}`;
@@ -89,7 +93,11 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
       return (
         <div className="text-center p-8">
             <h2 className="text-2xl font-bold text-primary">Pagamento Aprovado!</h2>
-            <p className="text-muted-foreground">Obrigado pela sua compra. Você receberá uma confirmação em breve.</p>
+             {isService ? (
+                <p className="text-muted-foreground">O profissional foi notificado e está a caminho. Você pode acompanhar o status na página 'Minhas Solicitações'.</p>
+             ) : (
+                <p className="text-muted-foreground">Obrigado pela sua compra. Você receberá uma confirmação em breve.</p>
+             )}
         </div>
       )
   }
@@ -162,20 +170,33 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, t
     </div>
   )
 
+  const getButtonText = () => {
+      if (isProcessing) {
+          return <LoaderCircle className="animate-spin" />;
+      }
+      if (isSubscription) {
+          return `Assinar - ${formatCurrency(finalTotal)}`;
+      }
+      if (isService) {
+          return `Pagar Taxa Inicial - ${formatCurrency(finalTotal)}`;
+      }
+      return `${t.placeOrder} - ${formatCurrency(finalTotal)}`;
+  }
+
   return (
-    <div className={!isSubscription ? "grid md:grid-cols-2 gap-8" : ""}>
+    <div className={!isSubscription && !isService ? "grid md:grid-cols-2 gap-8" : ""}>
         <div>
              <form id="payment-form" onSubmit={handleSubmit}>
                 <PaymentElement id="payment-element" />
                 <Button disabled={isProcessing || !stripe || !elements} id="submit" className='w-full mt-4 h-12 text-lg'>
                     <span id="button-text">
-                    {isProcessing ?  <LoaderCircle className="animate-spin" /> : `${t.placeOrder} - ${formatCurrency(finalTotal)}`}
+                        {getButtonText()}
                     </span>
                 </Button>
                 {message && <div id="payment-message" className='text-center text-sm text-destructive mt-2'>{message}</div>}
             </form>
         </div>
-        {!isSubscription && cart && renderOrderSummary()}
+        {!isSubscription && !isService && cart && renderOrderSummary()}
     </div>
   );
 }

@@ -67,6 +67,53 @@ export async function createPaymentIntent(items: CartItem[]) {
   }
 }
 
+export async function createPaymentIntentForService(serviceRequestId: string) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: 'User not authenticated.' };
+    }
+
+    try {
+        const requestRef = db.collection('immediate_requests').doc(serviceRequestId);
+        const requestDoc = await requestRef.get();
+
+        if (!requestDoc.exists) {
+            return { error: 'Service request not found.' };
+        }
+        const requestData = requestDoc.data()!;
+
+        if (requestData.userId !== user.uid) {
+            return { error: 'You are not authorized to pay for this request.' };
+        }
+
+        const amountInCents = Math.round(requestData.totalAmount * 100);
+        if (amountInCents <= 0) {
+            return { error: 'Invalid amount for payment.' };
+        }
+
+        const paymentIntent = await stripe.paymentIntents.create({
+            amount: amountInCents,
+            currency: 'brl',
+            metadata: {
+                serviceRequestId: serviceRequestId,
+                userId: user.uid,
+                type: 'immediate_service_fee'
+            },
+            automatic_payment_methods: {
+                enabled: true,
+            },
+        });
+
+        return {
+            clientSecret: paymentIntent.client_secret,
+        };
+
+    } catch (error: any) {
+        await logError(error, { flow: 'createPaymentIntentForService', serviceRequestId });
+        return { error: error.message };
+    }
+}
+
 
 export async function createSubscription(planId: string) {
     const user = await getAuthenticatedUser();
