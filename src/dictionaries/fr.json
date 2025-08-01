@@ -43,6 +43,7 @@
         "dating": "Rencontres",
         "likes": "J'aime",
         "tourism": "Tourisme",
+        "offers": "Offres",
         "seller_dashboard": "Tableau de bord vendeur",
         "admin_dashboard": "Tableau de bord admin"
     },
@@ -56,6 +57,7 @@
         "notifications": "Notifications",
         "food": "Livraison",
         "market": "Vitrine Bahianaise",
+        "offers": "Offres",
         "services": "Annuaire des services",
         "dating": "Rencontre Tropicale",
         "profile": "Mon Profil",

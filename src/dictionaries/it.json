@@ -43,6 +43,7 @@
         "dating": "Incontri",
         "likes": "Mi Piace",
         "tourism": "Turismo",
+        "offers": "Offerte",
         "seller_dashboard": "Pannello Venditore",
         "admin_dashboard": "Pannello Amministratore"
     },
@@ -56,6 +57,7 @@
         "notifications": "Notifiche",
         "food": "Consegna",
         "market": "Vetrina Baiana",
+        "offers": "Offerte",
         "services": "Elenco Servizi",
         "dating": "Incontro Tropicale",
         "profile": "Il Mio Profilo",

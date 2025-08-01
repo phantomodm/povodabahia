@@ -43,6 +43,7 @@
         "dating": "Dating",
         "likes": "Likes",
         "tourism": "Tourism",
+        "offers": "Offers",
         "seller_dashboard": "Seller Dashboard",
         "admin_dashboard": "Admin Dashboard"
     },
@@ -56,6 +57,7 @@
         "notifications": "Notifications",
         "food": "Delivery",
         "market": "Bahian Showcase",
+        "offers": "Offers",
         "services": "Services Directory",
         "dating": "Tropical Encounter",
         "profile": "My Profile",

@@ -43,6 +43,7 @@
         "dating": "出会い",
         "likes": "いいね",
         "tourism": "観光",
+        "offers": "オファー",
         "seller_dashboard": "販売者ダッシュボード",
         "admin_dashboard": "管理者ダッシュボード"
     },
@@ -56,6 +57,7 @@
         "notifications": "お知らせ",
         "food": "配達",
         "market": "バイーアのショーケース",
+        "offers": "オファー",
         "services": "サービスディレクトリ",
         "dating": "トロピカルな出会い",
         "profile": "マイプロフィール",

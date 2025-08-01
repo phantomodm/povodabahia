@@ -43,6 +43,7 @@
         "dating": "Paquera",
         "likes": "Curtidas",
         "tourism": "Turismo",
+        "offers": "Ofertas",
         "seller_dashboard": "Painel do Vendedor",
         "admin_dashboard": "Painel do Admin"
     },
@@ -56,6 +57,7 @@
         "notifications": "Avisos",
         "food": "Delivery",
         "market": "Vitrine Baiana",
+        "offers": "Ofertas",
         "services": "Guia de Serviços",
         "dating": "Encontro Tropical",
         "profile": "Meu Perfil",

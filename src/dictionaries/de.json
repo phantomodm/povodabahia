@@ -43,6 +43,7 @@
         "dating": "Dating",
         "likes": "Likes",
         "tourism": "Tourismus",
+        "offers": "Angebote",
         "seller_dashboard": "Verkäufer-Dashboard",
         "admin_dashboard": "Admin-Dashboard"
     },
@@ -56,6 +57,7 @@
         "notifications": "Benachrichtigungen",
         "food": "Lieferung",
         "market": "Vitrine Baiana",
+        "offers": "Angebote",
         "services": "Dienstleistungsverzeichnis",
         "dating": "Tropisches Treffen",
         "profile": "Mein Profil",

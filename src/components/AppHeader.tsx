@@ -11,7 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye, Cog, FileText, ListTodo } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye, Cog, FileText, ListTodo, BadgePercent } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -52,6 +52,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
   const menuItems = [
       { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
+      { href: `/${lang}/offers`, label: tNav.offers, icon: BadgePercent },
       { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
       { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
@@ -89,6 +90,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         return tHeader.food;
       case 'market':
         return tHeader.market;
+       case 'offers':
+        return tHeader.offers;
       case 'services':
         return tHeader.services;
        case 'profile':
