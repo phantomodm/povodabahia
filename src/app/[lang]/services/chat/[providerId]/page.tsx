@@ -16,6 +16,7 @@ import { db } from "@/lib/firebase";
 import { collection, query, orderBy, onSnapshot, Timestamp } from "firebase/firestore";
 import { sendMessage } from "@/app/actions/chat";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getUserProfile } from "@/app/actions/users";
 
 type Message = {
     id: string;
@@ -35,17 +36,25 @@ function ServiceChatClient({ dictionary, lang, providerId }: { dictionary: Await
   
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
+  const [providerProfile, setProviderProfile] = useState<any>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
   const [isPending, startTransition] = useTransition();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const t = dictionary.services;
   
-  // In a real app, you'd fetch provider details from a database
-  const providerDetails = {
-    id: providerId,
-    name: "Encanador Veloz",
-    avatar: "https://i.pravatar.cc/150?u=encanador-veloz"
-  }
+  useEffect(() => {
+      const fetchProviderProfile = async () => {
+          setLoadingProfile(true);
+          const profile = await getUserProfile(providerId);
+          setProviderProfile(profile);
+          setLoadingProfile(false);
+      }
+      if(providerId) {
+          fetchProviderProfile();
+      }
+  }, [providerId]);
+
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -87,11 +96,16 @@ function ServiceChatClient({ dictionary, lang, providerId }: { dictionary: Await
       });
   }
   
-  if (authLoading) {
+  if (authLoading || loadingProfile) {
       return (
         <div className="flex flex-col h-screen">
-          <Skeleton className="h-[73px] w-full" />
-          <Skeleton className="h-[73px] w-full" />
+          <AppHeader lang={lang} dictionary={dictionary} showBackButton />
+           <div className="p-4 border-b flex items-center gap-3 sticky top-[73px] bg-background z-10">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+            </div>
+          </div>
           <div className="flex-1 p-4 space-y-4">
             <Skeleton className="h-10 w-3/4" />
             <Skeleton className="h-10 w-1/2 ml-auto" />
@@ -120,10 +134,10 @@ function ServiceChatClient({ dictionary, lang, providerId }: { dictionary: Await
       
       <div className="p-4 border-b flex items-center gap-3 sticky top-[73px] bg-background z-10">
         <Avatar>
-            <AvatarImage src={providerDetails.avatar} />
-            <AvatarFallback>{providerDetails.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={providerProfile?.avatar} />
+            <AvatarFallback>{providerProfile?.name?.charAt(0)}</AvatarFallback>
         </Avatar>
-        <h2 className="text-xl font-bold">{providerDetails.name}</h2>
+        <h2 className="text-xl font-bold">{providerProfile?.name}</h2>
         {videoChatEnabled && (
             <Link href={`/${lang}/services/call/${providerId}`} className="ml-auto">
                 <Button variant="outline" size="icon">

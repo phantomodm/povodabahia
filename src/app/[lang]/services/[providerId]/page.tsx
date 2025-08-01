@@ -43,7 +43,9 @@ const getProviderData = async (providerId: string) => {
       ],
       services: providerData.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
       description: providerData.bio || "Este profissional ainda não adicionou uma descrição.",
-      reviewsList: reviewsList
+      reviewsList: reviewsList,
+      // We need the user ID for the chat functionality
+      userId: providerData.userId 
     };
 }
 
@@ -102,7 +104,7 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
 
             <div className="grid grid-cols-2 gap-2">
                  <Button variant="outline" className="h-12"><Phone className="mr-2"/> {t.call}</Button>
-                 <Link href={`/${lang}/services/chat/${provider.id}`} className="w-full">
+                 <Link href={`/${lang}/services/chat/${provider.userId}`} className="w-full">
                   <Button className="h-12 bg-accent hover:bg-accent/90 w-full"><MessageSquare className="mr-2"/> {t.chat}</Button>
                 </Link>
             </div>
