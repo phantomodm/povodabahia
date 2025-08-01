@@ -96,3 +96,5 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
     </MainLayout>
   );
 }
+
+    
