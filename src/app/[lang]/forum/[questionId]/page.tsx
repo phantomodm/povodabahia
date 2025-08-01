@@ -3,15 +3,17 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getQuestionById, createAnswer, upvoteAnswer, downvoteAnswer } from "@/app/actions/forum";
+import { getQuestionById, createAnswer, upvoteAnswer, downvoteAnswer, createCommentOnAnswer, upvoteAnswerComment, downvoteAnswerComment } from "@/app/actions/forum";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ThumbsUp, ThumbsDown, Send } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Send, MessageCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
 
 export default async function QuestionDetailPage({ params: { lang, questionId } }: { params: { lang: Locale, questionId: string }}) {
   const dictionary = await getDictionary(lang);
@@ -99,6 +101,48 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
                                     </div>
                                 </div>
                                 <p className="whitespace-pre-wrap text-muted-foreground">{answer.content}</p>
+                                
+                                <Collapsible className="mt-4">
+                                    <CollapsibleTrigger asChild>
+                                        <Button variant="link" className="p-0 h-auto text-sm text-muted-foreground">
+                                           <MessageCircle className="mr-2 h-4 w-4"/> {answer.commentsCount || 0} Comentários
+                                        </Button>
+                                    </CollapsibleTrigger>
+                                    <CollapsibleContent className="mt-2 space-y-3">
+                                        {answer.comments?.map((comment: any) => (
+                                            <div key={comment.id} className="flex items-start gap-2 text-xs">
+                                                <Avatar className="h-6 w-6">
+                                                    <AvatarImage src={comment.authorAvatar} />
+                                                    <AvatarFallback>{comment.author.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                <div className="flex-grow bg-muted p-2 rounded-md">
+                                                    <p><span className="font-bold">{comment.author}</span> {comment.content}</p>
+                                                    <div className="flex items-center gap-2 mt-1 text-muted-foreground">
+                                                         <form action={upvoteAnswerComment}>
+                                                            <input type="hidden" name="questionId" value={questionId} />
+                                                            <input type="hidden" name="answerId" value={answer.id} />
+                                                            <input type="hidden" name="commentId" value={comment.id} />
+                                                            <button type="submit" className="flex items-center gap-1 hover:text-primary"><ThumbsUp className="h-3 w-3"/>{comment.upvotes || 0}</button>
+                                                         </form>
+                                                         <form action={downvoteAnswerComment}>
+                                                            <input type="hidden" name="questionId" value={questionId} />
+                                                            <input type="hidden" name="answerId" value={answer.id} />
+                                                            <input type="hidden" name="commentId" value={comment.id} />
+                                                            <button type="submit" className="flex items-center gap-1 hover:text-destructive"><ThumbsDown className="h-3 w-3"/>{comment.downvotes || 0}</button>
+                                                         </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <form action={createCommentOnAnswer} className="flex gap-2 items-center">
+                                            <input type="hidden" name="questionId" value={questionId} />
+                                            <input type="hidden" name="answerId" value={answer.id} />
+                                            <Input name="commentContent" placeholder="Adicionar um comentário..." className="h-8 text-xs" required/>
+                                            <Button type="submit" size="sm" variant="ghost">Comentar</Button>
+                                        </form>
+                                    </CollapsibleContent>
+                                </Collapsible>
+
                             </div>
                         </div>
                     </Card>
@@ -132,5 +176,3 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
     </MainLayout>
   );
 }
-
-    

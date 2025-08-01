@@ -68,7 +68,16 @@ export async function getQuestionById(id: string) {
         }
 
         const answersSnap = await questionRef.collection("answers").orderBy("createdAt", "asc").get();
-        const answers = answersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        
+        const answers = await Promise.all(answersSnap.docs.map(async (answerDoc) => {
+            const commentsSnap = await answerDoc.ref.collection("comments").orderBy("createdAt", "asc").get();
+            const comments = commentsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            return {
+                id: answerDoc.id,
+                ...answerDoc.data(),
+                comments: comments
+            };
+        }));
 
         return {
             id: questionSnap.id,
@@ -118,6 +127,7 @@ export async function createAnswer(formData: FormData) {
                 createdAt: new Date(),
                 upvotes: 0,
                 downvotes: 0,
+                commentsCount: 0,
             });
 
             transaction.update(questionRef, { answers: FieldValue.increment(1) });
@@ -176,4 +186,106 @@ export async function upvoteAnswer(formData: FormData) {
 
 export async function downvoteAnswer(formData: FormData) {
   return handleVote(formData, 'downvotes');
+}
+
+
+const CommentOnAnswerSchema = z.object({
+    questionId: z.string().min(1),
+    answerId: z.string().min(1),
+    commentContent: z.string().min(1, "O comentário não pode estar vazio."),
+});
+
+
+export async function createCommentOnAnswer(formData: FormData) {
+    const parsed = CommentOnAnswerSchema.safeParse({
+        questionId: formData.get("questionId"),
+        answerId: formData.get("answerId"),
+        commentContent: formData.get("commentContent"),
+    });
+
+    if (!parsed.success) {
+        return { error: parsed.error.errors[0].message };
+    }
+    
+    const { questionId, answerId, commentContent } = parsed.data;
+
+    try {
+        const answerRef = db.collection("questions").doc(questionId).collection("answers").doc(answerId);
+        const newCommentRef = answerRef.collection("comments").doc();
+
+        await db.runTransaction(async (transaction) => {
+            const answerDoc = await transaction.get(answerRef);
+            if (!answerDoc.exists) {
+                throw new Error("A resposta não existe!");
+            }
+
+            transaction.set(newCommentRef, {
+                content: commentContent,
+                author: "Leitor Anônimo",
+                authorAvatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
+                createdAt: new Date(),
+                upvotes: 0,
+                downvotes: 0,
+            });
+
+            transaction.update(answerRef, { commentsCount: FieldValue.increment(1) });
+        });
+
+        revalidatePath(`/[lang]/forum/${questionId}`);
+        return { success: true };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'createCommentOnAnswer',
+            ...parsed.data,
+        });
+        return { error: "Falha ao publicar comentário." };
+    }
+}
+
+
+const VoteOnAnswerCommentSchema = z.object({
+  questionId: z.string().min(1),
+  answerId: z.string().min(1),
+  commentId: z.string().min(1),
+});
+
+
+async function handleCommentVote(formData: FormData, voteType: 'upvotes' | 'downvotes') {
+    const parsed = VoteOnAnswerCommentSchema.safeParse({
+        questionId: formData.get("questionId"),
+        answerId: formData.get("answerId"),
+        commentId: formData.get("commentId"),
+    });
+
+    if (!parsed.success) {
+        return { error: "IDs inválidos." };
+    }
+
+    const { questionId, answerId, commentId } = parsed.data;
+
+    try {
+        const commentRef = db.collection("questions").doc(questionId).collection("answers").doc(answerId).collection("comments").doc(commentId);
+        await commentRef.update({
+            [voteType]: FieldValue.increment(1)
+        });
+        revalidatePath(`/[lang]/forum/${questionId}`);
+        return { success: true };
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'handleCommentVote',
+            voteType,
+            ...parsed.data
+        });
+        return { error: `Falha ao registrar voto.` };
+    }
+}
+
+
+export async function upvoteAnswerComment(formData: FormData) {
+  return handleCommentVote(formData, 'upvotes');
+}
+
+export async function downvoteAnswerComment(formData: FormData) {
+  return handleCommentVote(formData, 'downvotes');
 }
