@@ -1,4 +1,6 @@
 
+'use client';
+
 import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -8,18 +10,61 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Siren, Send } from "lucide-react";
+import { Siren, Send, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useFormState, useFormStatus } from "react-dom";
+import { sendImmediateRequest } from "@/app/actions/requests";
+import { useToast } from "@/hooks/use-toast";
+
+const initialState = {
+  success: false,
+  error: null,
+  foundProviders: 0,
+};
 
 // In a real app, this would come from a shared config or database
 const URGENT_SERVICE_CATEGORIES = [
     { name: "Encanador", value: "Encanador" },
     { name: "Eletricista", value: "Eletricista" },
     { name: "Chaveiro", value: "Chaveiro" },
+    { name: "Diarista", value: "Diarista" },
 ];
 
-export default async function UrgentRequestPage({ params }: { params: { lang: Locale } }) {
-  const dictionary = await getDictionary(params.lang);
-  // const t = dictionary.services.urgent;
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full h-12 text-lg" variant="destructive" disabled={pending}>
+            {pending ? <LoaderCircle className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}
+            Enviar Pedido Imediato
+        </Button>
+    )
+}
+
+export default function ImmediateRequestPage({ params }: { params: { lang: Locale } }) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const { toast } = useToast();
+  const [state, formAction] = useFormState(sendImmediateRequest, initialState);
+
+  useEffect(() => {
+    const fetchDict = async () => {
+      const d = await getDictionary(params.lang);
+      setDictionary(d);
+    }
+    fetchDict();
+  }, [params.lang]);
+
+  useEffect(() => {
+      if (state.error) {
+          toast({ title: "Erro ao Enviar", description: state.error, variant: "destructive" });
+      }
+      if (state.success) {
+          toast({ title: "Pedido Enviado!", description: `Sua solicitação foi enviada para ${state.foundProviders} profissionais disponíveis. O primeiro a aceitar entrará em contato.` });
+      }
+  }, [state, toast]);
+
+  if (!dictionary) {
+    return <div>Carregando...</div>;
+  }
 
   return (
     <MainLayout lang={params.lang} dictionary={dictionary}>
@@ -27,16 +72,16 @@ export default async function UrgentRequestPage({ params }: { params: { lang: Lo
       <div className="p-4 max-w-2xl mx-auto space-y-6">
         <CardHeader className="p-0 text-center">
             <Siren className="w-16 h-16 mx-auto text-destructive" />
-            <CardTitle className="text-3xl font-headline mt-4 text-destructive">Pedido Urgente</CardTitle>
+            <CardTitle className="text-3xl font-headline mt-4 text-destructive">Serviço Imediato</CardTitle>
             <CardDescription>
                 Seu pedido será enviado para os profissionais disponíveis mais próximos. O primeiro a aceitar entrará em contato.
             </CardDescription>
         </CardHeader>
         
-        <form action={() => {}} className="space-y-6">
+        <form action={formAction} className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Detalhes do Serviço Urgente</CardTitle>
+                    <CardTitle>Detalhes do Serviço</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
@@ -64,10 +109,9 @@ export default async function UrgentRequestPage({ params }: { params: { lang: Lo
                     </div>
                 </CardContent>
             </Card>
-            <Button type="submit" className="w-full h-12 text-lg" variant="destructive">
-              <Send className="mr-2 h-5 w-5" />
-              Enviar Pedido Urgente
-            </Button>
+             <div className="mt-6">
+                <SubmitButton />
+            </div>
         </form>
       </div>
     </MainLayout>
