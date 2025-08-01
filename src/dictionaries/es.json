@@ -276,9 +276,11 @@
         "orders": "Mis Pedidos",
         "sales": "Mis Ventas",
         "promotions": "Promociones",
+        "requests": "Solicitudes",
         "settings": "Ajustes",
         "subscription": "Mi Suscripción",
         "support": "Ayuda",
+        "quotes": "Cotizaciones",
         "back_to_app": "Volver a la App",
         "seller_plan": "Plan Artesano"
     },

@@ -276,9 +276,11 @@
         "orders": "マイ注文",
         "sales": "マイ売上",
         "promotions": "プロモーション",
+        "requests": "リクエスト",
         "settings": "設定",
         "subscription": "マイサブスクリプション",
         "support": "サポート",
+        "quotes": "見積もり",
         "back_to_app": "アプリに戻る",
         "seller_plan": "職人プラン"
     },

@@ -47,7 +47,7 @@ export function SellerSidebar({
     { id: "dashboard", icon: LineChart, href: "/seller/dashboard" },
     { id: "products", icon: Package, href: "/seller/products" },
     { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
-    { id: "quotes", icon: FileText, href: "/seller/quotes" },
+    { id: "requests", label: t.requests, icon: FileText, href: "/seller/requests" },
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
     { id: "sales", icon: LineChart, href: "/seller/sales" },
     { id: "settings", icon: Settings, href: "/seller/settings" },
@@ -77,13 +77,14 @@ export function SellerSidebar({
         </SidebarHeader>
         <SidebarMenu>
             {menuItems.map((item) => {
+                const label = item.label || t[item.id as keyof typeof t];
                 const isActive = pathname.startsWith(`/${lang}${item.href}`)
                 return (
                     <SidebarMenuItem key={item.id}>
                         <Link href={`/${lang}${item.href}`}>
-                            <SidebarMenuButton tooltip={t[item.id as keyof typeof t]} isActive={isActive}>
+                            <SidebarMenuButton tooltip={label} isActive={isActive}>
                                 <item.icon />
-                                <span className="group-data-[collapsible=icon]:hidden">{t[item.id as keyof typeof t]}</span>
+                                <span className="group-data-[collapsible=icon]:hidden">{label}</span>
                             </SidebarMenuButton>
                         </Link>
                     </SidebarMenuItem>

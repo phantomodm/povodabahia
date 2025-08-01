@@ -276,9 +276,11 @@
         "orders": "I Miei Ordini",
         "sales": "Le Mie Vendite",
         "promotions": "Promozioni",
+        "requests": "Richieste",
         "settings": "Impostazioni",
         "subscription": "Il Mio Abbonamento",
         "support": "Supporto",
+        "quotes": "Preventivi",
         "back_to_app": "Torna all'App",
         "seller_plan": "Piano Artigiano"
     },

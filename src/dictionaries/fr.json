@@ -276,9 +276,11 @@
         "orders": "Mes Commandes",
         "sales": "Mes Ventes",
         "promotions": "Promotions",
+        "requests": "Demandes",
         "settings": "Paramètres",
         "subscription": "Mon Abonnement",
         "support": "Aide",
+        "quotes": "Devis",
         "back_to_app": "Retour à l'application",
         "seller_plan": "Plan Artisan"
     },

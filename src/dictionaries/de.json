@@ -276,9 +276,11 @@
         "orders": "Meine Bestellungen",
         "sales": "Meine Verkäufe",
         "promotions": "Werbeaktionen",
+        "requests": "Anfragen",
         "settings": "Einstellungen",
         "subscription": "Mein Abonnement",
         "support": "Hilfe",
+        "quotes": "Angebote",
         "back_to_app": "Zurück zur App",
         "seller_plan": "Handwerker-Plan"
     },
