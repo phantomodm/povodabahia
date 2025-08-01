@@ -23,12 +23,11 @@ export default async function ServicesSearchPage({
   const t = dictionary.services;
   const query = searchParams?.query as string || '';
 
-  const { providers, workers } = await getServiceProviders();
-  let allProviders = [...providers, ...workers];
-
+  let { providers } = await getServiceProviders();
+  
   // Simple search filter
   if (query) {
-      allProviders = allProviders.filter(provider => 
+      providers = providers.filter((provider: any) => 
           provider.name.toLowerCase().includes(query.toLowerCase()) ||
           provider.mainService.toLowerCase().includes(query.toLowerCase())
       );
@@ -50,7 +49,7 @@ export default async function ServicesSearchPage({
         
         {/* Unified Provider List */}
         <div className="space-y-4">
-          {allProviders.map((provider) => (
+          {providers.map((provider: any) => (
             <Link key={provider.id} href={`/${lang}/services/${provider.id}`} className="block group">
               <Card className="hover:shadow-lg transition-shadow duration-200">
                 <CardContent className="p-4 flex items-center gap-4">
@@ -76,7 +75,7 @@ export default async function ServicesSearchPage({
             </Link>
           ))}
 
-          {allProviders.length === 0 && (
+          {providers.length === 0 && (
             <div className="text-center py-16 text-muted-foreground">
               <p className="font-bold text-xl">Nenhum profissional encontrado</p>
               <p>Tente refinar sua busca ou volte mais tarde.</p>

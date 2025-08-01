@@ -50,33 +50,47 @@ async function seedDatabase() {
       roles: ['customer', 'admin']
   });
 
-  // --- Service Providers (Workers) ---
-  const worker1Ref = db.collection('users').doc('worker_user_1_id');
-  batch.set(worker1Ref, {
+  const worker1UserRef = db.collection('users').doc('worker_user_1_id');
+  batch.set(worker1UserRef, {
       name: 'Encanador Veloz',
       email: 'encanador@test.com',
       roles: ['customer', 'worker'],
-      services: ['Encanador', 'Reparos Hidráulicos'],
+  });
+  
+  const worker2UserRef = db.collection('users').doc('worker_user_2_id');
+  batch.set(worker2UserRef, {
+      name: 'Maria Diarista',
+      email: 'diarista@test.com',
+      roles: ['customer', 'worker'],
+  });
+
+  // --- Service Providers (in 'services' collection) ---
+  const service1Ref = db.collection('services').doc('service_provider_1');
+  batch.set(service1Ref, {
+      userId: 'worker_user_1_id',
+      name: 'Encanador Veloz',
+      bio: 'Especialista em reparos hidráulicos residenciais e comerciais. Atendimento rápido e eficiente para vazamentos, desentupimentos e instalações.',
+      services: ['Encanador', 'Reparos Hidráulicos', 'Caça-vazamento'],
       mainService: 'Encanador',
       averageRating: 4.9,
       reviewCount: 125,
-      photos: ['https://placehold.co/150x150'],
+      avatar: 'https://i.pravatar.cc/150?u=encanador-veloz',
       availability: {
           hours: [ { day: 'Segunda-feira', startTime: '08:00', endTime: '18:00', enabled: true } ],
           dateOverrides: []
       }
   });
-  
-  const worker2Ref = db.collection('users').doc('worker_user_2_id');
-  batch.set(worker2Ref, {
+
+  const service2Ref = db.collection('services').doc('service_provider_2');
+  batch.set(service2Ref, {
+      userId: 'worker_user_2_id',
       name: 'Maria Diarista',
-      email: 'diarista@test.com',
-      roles: ['customer', 'worker'],
-      services: ['Diarista', 'Limpeza Pós-Obra'],
+      bio: 'Limpeza residencial completa, com atenção aos detalhes e produtos de qualidade. Deixo sua casa brilhando!',
+      services: ['Diarista', 'Limpeza Pós-Obra', 'Passadeira'],
       mainService: 'Diarista',
       averageRating: 4.8,
       reviewCount: 88,
-      photos: ['https://placehold.co/150x150'],
+      avatar: 'https://i.pravatar.cc/150?u=maria-diarista',
   });
 
 
@@ -135,7 +149,7 @@ async function seedDatabase() {
   batch.set(videoRef, { videoUrl: 'placeholder.mp4', prompt: 'A cinematic video of Pelourinho', locationName: 'Pelourinho', geohash: '75cmcrn', city: 'Salvador, Bahia, Brazil', createdAt: new Date() });
 
   const quoteRef = db.collection('quote_requests').doc();
-  batch.set(quoteRef, { userId: 'free_user_1', providerId: 'worker_user_1_id', description: 'Vazamento na pia da cozinha.', status: 'pending_analysis', createdAt: new Date() });
+  batch.set(quoteRef, { userId: 'free_user_1', providerId: 'service_provider_1', description: 'Vazamento na pia da cozinha.', status: 'pending_analysis', createdAt: new Date() });
   
   const locationCacheRef = db.collection('locations').doc('salvador_bahia_brazil');
   batch.set(locationCacheRef, { city: 'Salvador, Bahia, Brazil', places: [{ name: 'Pelourinho', address: 'Pelourinho, Salvador - BA', rating: 4.8, type: 'tourist_attraction', geohash: '75cmcrn', googleMapsUrl: 'https://maps.google.com' }], updatedAt: new Date() });

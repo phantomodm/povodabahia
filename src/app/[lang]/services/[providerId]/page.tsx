@@ -11,35 +11,39 @@ import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
-import { getUserProfile } from "@/app/actions/users";
+import { db } from '@/lib/firebase-admin';
 
 const getProviderData = async (providerId: string) => {
     // In a real app, you would fetch this from a database based on providerId
-    // For now, we use a combination of static data and fetched data
-    const profile = await getUserProfile(providerId);
+    const providerDoc = await db.collection('services').doc(providerId).get();
 
-    if (!profile) return null;
+    if (!providerDoc.exists) return null;
+
+    const providerData = providerDoc.data()!;
+
+    // In a real app, reviews would be a subcollection. For now, we use a placeholder.
+    const reviewsList = [
+        { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
+        { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
+    ];
 
     return {
-      id: profile.id,
-      name: profile.name || "Profissional Anônimo",
-      category: profile.mainService || "Serviços Gerais",
-      rating: profile.averageRating || 0,
-      reviews: profile.reviewCount || 0,
+      id: providerDoc.id,
+      name: providerData.name || "Profissional Anônimo",
+      category: providerData.mainService || "Serviços Gerais",
+      rating: providerData.averageRating || 0,
+      reviews: providerData.reviewCount || 0,
       verified: true, // Placeholder
       image: "https://placehold.co/1200x400",
       hint: "plumbing tools",
-      gallery: [
+      gallery: [ // Placeholder gallery
         { id: "1", url: "https://placehold.co/600x400", hint: "plumber fixing leak" },
         { id: "2", url: "https://placehold.co/600x400", hint: "plumber with tools" },
         { id: "3", url: "https://placehold.co/600x400", hint: "new bathroom faucet" },
       ],
-      services: profile.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
-      description: profile.bio || "Este profissional ainda não adicionou uma descrição.",
-      reviewsList: [ // Placeholder reviews
-        { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
-        { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
-      ]
+      services: providerData.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
+      description: providerData.bio || "Este profissional ainda não adicionou uma descrição.",
+      reviewsList: reviewsList
     };
 }
 
@@ -98,12 +102,12 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
 
             <div className="grid grid-cols-2 gap-2">
                  <Button variant="outline" className="h-12"><Phone className="mr-2"/> {t.call}</Button>
-                 <Link href={`/${lang}/services/chat/${providerId}`} className="w-full">
+                 <Link href={`/${lang}/services/chat/${provider.id}`} className="w-full">
                   <Button className="h-12 bg-accent hover:bg-accent/90 w-full"><MessageSquare className="mr-2"/> {t.chat}</Button>
                 </Link>
             </div>
             
-             <Link href={`/${lang}/services/quote/${providerId}`} className="w-full">
+             <Link href={`/${lang}/services/quote/${provider.id}`} className="w-full">
                 <Button className="h-12 w-full" size="lg">
                     <FileText className="mr-2 h-5 w-5" />
                     Solicitar Orçamento
