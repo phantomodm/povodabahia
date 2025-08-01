@@ -46,17 +46,24 @@ async function seedDatabase() {
     batch.set(ref, product);
   });
   console.log('Products queued for seeding.');
+  
+  // Seed Questions (Forum) with answers
+  const question1Ref = db.collection('questions').doc();
+  batch.set(question1Ref, { title: 'Qual a melhor moqueca de Salvador?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 2, createdAt: new Date() });
+  const answer1q1Ref = question1Ref.collection('answers').doc();
+  batch.set(answer1q1Ref, { content: 'A moqueca do Yemanjá é imperdível!', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, createdAt: new Date(), upvotes: 15, downvotes: 1 });
+  const answer2q1Ref = question1Ref.collection('answers').doc();
+  batch.set(answer2q1Ref, { content: 'Gosto muito da do Ki-Mukeka, no Rio Vermelho. Mais tradicional.', author: 'Admin User', authorAvatar: `https://i.pravatar.cc/150?u=admin`, createdAt: new Date(), upvotes: 8, downvotes: 0 });
 
-  // Seed Questions (Forum)
-  const questions = [
-    { title: 'Qual a melhor moqueca de Salvador?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 1, createdAt: new Date() },
-    { title: 'Dicas para o Carnaval 2025', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, category: 'Eventos', answers: 0, createdAt: new Date() },
-  ];
-  const qRef = db.collection('questions').doc();
-  batch.set(qRef, questions[0]);
-  const aRef = qRef.collection('answers').doc();
-  batch.set(aRef, { content: 'A moqueca do Yemanjá é imperdível!', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, createdAt: new Date(), upvotes: 5, downvotes: 0 });
-  console.log('Questions queued for seeding.');
+  const question2Ref = db.collection('questions').doc();
+  batch.set(question2Ref, { title: 'Dicas para o Carnaval 2025', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, category: 'Eventos', answers: 1, createdAt: new Date() });
+  const answer1q2Ref = question2Ref.collection('answers').doc();
+  batch.set(answer1q2Ref, { content: 'Use roupas leves, beba muita água e chegue cedo para pegar um bom lugar nos blocos!', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, createdAt: new Date(), upvotes: 22, downvotes: 0 });
+  
+  const question3Ref = db.collection('questions').doc();
+  batch.set(question3Ref, { title: 'Onde encontro artesanato de qualidade e com bom preço?', author: 'Premium User', authorAvatar: `https://i.pravatar.cc/150?u=premium`, category: 'Compras', answers: 0, createdAt: new Date() });
+  console.log('Questions and answers queued for seeding.');
+
 
   // Seed Reports (Journalism)
   const reports = [
@@ -68,12 +75,20 @@ async function seedDatabase() {
   });
   console.log('Reports queued for seeding.');
 
-  // Seed Social Posts
-  const postRef = db.collection('posts').doc();
-  batch.set(postRef, { authorId: 'free_user_1', authorName: 'Jorge M.', authorAvatar: 'https://i.pravatar.cc/150?u=jorge', authorHandle: '@jorgem', content: 'Que dia lindo para uma caminhada no Farol da Barra!', likes: 15, commentsCount: 1, createdAt: new Date() });
-  const commentRef = postRef.collection('comments').doc();
-  batch.set(commentRef, { authorId: 'free_user_2', authorName: 'Carla P.', authorAvatar: 'https://i.pravatar.cc/150?u=carla', content: 'Aproveite! O pôr do sol aí é mágico.', createdAt: new Date() });
-  console.log('Social posts queued for seeding.');
+  // Seed Social Posts with comments
+  const post1Ref = db.collection('posts').doc();
+  batch.set(post1Ref, { authorId: 'free_user_1', authorName: 'Jorge M.', authorAvatar: 'https://i.pravatar.cc/150?u=jorge', authorHandle: '@jorgem', content: 'Que dia lindo para uma caminhada no Farol da Barra!', likes: 15, commentsCount: 2, createdAt: new Date() });
+  const comment1p1Ref = post1Ref.collection('comments').doc();
+  batch.set(comment1p1Ref, { authorId: 'free_user_2', authorName: 'Carla P.', authorAvatar: 'https://i.pravatar.cc/150?u=carla', content: 'Aproveite! O pôr do sol aí é mágico.', createdAt: new Date() });
+  const comment2p1Ref = post1Ref.collection('comments').doc();
+  batch.set(comment2p1Ref, { authorId: 'premium_user', authorName: 'Premium User', authorAvatar: 'https://i.pravatar.cc/150?u=premium', content: 'Concordo! Melhor lugar da cidade.', createdAt: new Date() });
+
+  const post2Ref = db.collection('posts').doc();
+  batch.set(post2Ref, { authorId: 'free_user_2', authorName: 'Carla P.', authorAvatar: 'https://i.pravatar.cc/150?u=carla', authorHandle: '@carlap', content: 'Acabei de experimentar o acarajé da Dinha no Rio Vermelho. Simplesmente divino!', likes: 42, commentsCount: 1, createdAt: new Date() });
+  const comment1p2Ref = post2Ref.collection('comments').doc();
+  batch.set(comment1p2Ref, { authorId: 'vendor_user', authorName: 'Artesanato da Ilha', authorAvatar: 'https://i.pravatar.cc/150?u=vendor', content: 'O melhor de Salvador!', createdAt: new Date() });
+  console.log('Social posts and comments queued for seeding.');
+
 
   // Seed Chats
   const datingChatId = ['free_user_1', 'free_user_2'].sort().join('_');
