@@ -1,4 +1,6 @@
 
+'use client';
+
 import { MainLayout } from "@/components/MainLayout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,13 +15,17 @@ import { getPosts, createPost, deletePost, createComment } from "@/app/actions/s
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function CommentForm({ postId }: { postId: string }) {
+    const { user } = useAuth();
     return (
         <form action={createComment} className="flex items-start gap-2 pt-4">
             <Avatar className="h-8 w-8">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" alt="Seu avatar" />
-                <AvatarFallback>EU</AvatarFallback>
+                <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
+                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
             <Textarea
                 name="commentContent"
@@ -37,22 +43,16 @@ function CommentForm({ postId }: { postId: string }) {
     )
 }
 
-export default async function SocialPage({ params }: { params: { lang: Locale }}) {
-  const { lang } = params;
-  const dictionary = await getDictionary(lang);
-  const posts = await getPosts();
-
-  return (
-    <MainLayout lang={lang} dictionary={dictionary}>
-      <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 space-y-4 max-w-2xl mx-auto">
+function CreatePostCard() {
+    const { user } = useAuth();
+    return (
         <Card>
             <form action={createPost}>
               <CardHeader className="p-4">
                 <div className="flex items-center gap-4">
                     <Avatar>
-                      <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704c" alt="Seu avatar" />
-                      <AvatarFallback>EU</AvatarFallback>
+                      <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
+                      <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
                     </Avatar>
                     <Textarea 
                       name="content"
@@ -77,6 +77,47 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
               </CardFooter>
             </form>
         </Card>
+    )
+}
+
+export default function SocialPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const [posts, setPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    const fetchData = async () => {
+        setLoading(true);
+        const [dict, postData] = await Promise.all([
+            getDictionary(lang),
+            getPosts()
+        ]);
+        setDictionary(dict);
+        setPosts(postData);
+        setLoading(false);
+    }
+    fetchData();
+  }, [lang]);
+
+  if (loading || authLoading || !dictionary) {
+    return (
+      <MainLayout lang={lang} dictionary={dictionary!}>
+        <AppHeader lang={lang} dictionary={dictionary!} />
+        <div className="p-4 max-w-2xl mx-auto space-y-4">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  return (
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} />
+      <div className="p-4 space-y-4 max-w-2xl mx-auto">
+        {user && <CreatePostCard />}
 
         <div className="space-y-4">
           {posts.map((post) => {
@@ -135,10 +176,14 @@ export default async function SocialPage({ params }: { params: { lang: Locale }}
                         </div>
                     </>
                  )}
-                <Separator />
-                <div className="p-4">
-                    <CommentForm postId={post.id} />
-                </div>
+                {user && (
+                    <>
+                        <Separator />
+                        <div className="p-4">
+                            <CommentForm postId={post.id} />
+                        </div>
+                    </>
+                )}
               </Card>
             )
           })}
