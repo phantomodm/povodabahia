@@ -1,25 +1,8 @@
 
 "use server";
 
-import 'dotenv/config';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
-
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
-
+import { db } from '@/lib/firebase-admin';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processProduct } from "@/ai/flows/process-product";

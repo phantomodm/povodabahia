@@ -1,24 +1,8 @@
 
 'use server';
 
-import 'dotenv/config';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db, auth } from '@/lib/firebase-admin';
 import { logError } from './logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
-
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -145,7 +129,7 @@ export async function updateUserProfile(formData: FormData) {
 export async function getAllUsers() {
     // In a real app, you would add a check here to ensure the caller is an admin.
     try {
-        const userRecords = await admin.auth().listUsers();
+        const userRecords = await auth.listUsers();
         
         const users = await Promise.all(userRecords.users.map(async (user) => {
              const profile = await getUserProfile(user.uid);

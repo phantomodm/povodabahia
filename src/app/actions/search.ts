@@ -1,23 +1,8 @@
 
 'use server';
 
-import 'dotenv/config';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
 
 // A simple text search simulation. In a production app, use a dedicated search service like Algolia or Elasticsearch.
 const performSearch = async (collection: string, searchField: string, query: string) => {

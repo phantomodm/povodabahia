@@ -4,22 +4,8 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import Geohash from 'latlon-geohash';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db } from '@/lib/firebase-admin';
 import { logError } from '@/app/actions/logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
 
 type PlaceResult = {
     name: string;

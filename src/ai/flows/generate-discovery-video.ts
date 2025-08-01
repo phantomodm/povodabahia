@@ -10,22 +10,9 @@
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db } from '@/lib/firebase-admin';
 import { discoverLocationTool } from '../tools/discovery';
 import { logError } from '@/app/actions/logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
 
 const GenerateDiscoveryVideoInputSchema = z.object({
     city: z.string().describe("The city to generate a discovery video for, e.g., 'Ilhéus, Bahia, Brazil'"),

@@ -2,21 +2,9 @@
 'use server';
 
 import 'dotenv/config';
+import { db } from '@/lib/firebase-admin';
 import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
 import { logError } from '@/app/actions/logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
 
 /**
  * @fileOverview An AI flow to find users whose paths have crossed.

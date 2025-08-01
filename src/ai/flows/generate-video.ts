@@ -16,22 +16,8 @@
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db } from '@/lib/firebase-admin';
 import { logError } from '@/app/actions/logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
 
 const GenerateVideoInputSchema = z.object({
   productId: z.string().describe('The ID of the product to generate a video for.'),

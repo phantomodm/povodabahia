@@ -1,11 +1,24 @@
+
 import admin from 'firebase-admin';
+import { getApps } from 'firebase-admin/app';
 
-// This file is intentionally left without initialization logic.
-// Firebase Admin will be initialized on-demand in each server action
-// that requires it to ensure robust authentication in all server-side contexts.
+if (!getApps().length) {
+    try {
+        const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+        if (serviceAccount) {
+            admin.initializeApp({
+                credential: admin.credential.cert(JSON.parse(serviceAccount)),
+            });
+        } else {
+            // This will use the default credentials if running in a Google Cloud environment
+            admin.initializeApp();
+        }
+    } catch (error) {
+        console.error("Firebase Admin initialization error:", error);
+    }
+}
 
-const
-  db = admin.firestore(),
-  auth = admin.auth();
+const db = admin.firestore();
+const auth = admin.auth();
 
 export { db, auth };

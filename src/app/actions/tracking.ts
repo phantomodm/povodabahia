@@ -1,24 +1,9 @@
 
 "use server";
 
-import 'dotenv/config';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
 import Geohash from 'latlon-geohash';
+import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
 
 type TrackableAction = "VIEW_PRODUCT";
 

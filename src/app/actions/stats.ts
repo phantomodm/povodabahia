@@ -1,30 +1,15 @@
 
 "use server";
 
-import 'dotenv/config';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import { db, auth } from '@/lib/firebase-admin';
 import { logError } from './logging';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
 
 // In a real app with a large user base, this would be slow.
 // A better approach would be to use a dedicated counter document that is
 // incremented with a Cloud Function trigger on user creation.
 async function getTotalUsers() {
   try {
-    const userRecords = await admin.auth().listUsers();
+    const userRecords = await auth.listUsers();
     return userRecords.users.length;
   } catch (error) {
     await logError(error as Error, { flow: 'getTotalUsers' });

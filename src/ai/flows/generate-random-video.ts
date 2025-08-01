@@ -10,21 +10,7 @@
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
-
-if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serviceAccount) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccount)),
-    });
-  } else {
-    admin.initializeApp();
-  }
-}
-const db = admin.firestore();
-
+import { db } from '@/lib/firebase-admin';
 
 export async function generateRandomVideo(): Promise<{ videoId: string, prompt: string }> {
   return generateRandomVideoFlow();
