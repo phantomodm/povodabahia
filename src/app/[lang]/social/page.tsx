@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useParams } from "next/navigation";
 
 function CommentForm({ postId }: { postId: string }) {
     const { user } = useAuth();
@@ -80,7 +81,9 @@ function CreatePostCard() {
     )
 }
 
-export default function SocialPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function SocialPage() {
+  const params = useParams<{ lang: Locale }>();
+  const lang = params.lang;
   const [dictionary, setDictionary] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
