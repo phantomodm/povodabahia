@@ -5,6 +5,7 @@ import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 
 const ImmediateRequestSchema = z.object({
   serviceType: z.string().min(1, "O tipo de serviço é obrigatório."),
@@ -61,7 +62,7 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
         .get();
 
     if (providersSnapshot.empty) {
-      return { error: `Nenhum profissional de '${serviceType}' encontrado.` };
+      return { success: true, error: null, foundProviders: 0 };
     }
 
     // 2. Filter providers by current availability
@@ -69,14 +70,11 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
         const providerData = doc.data();
         return isAvailableNow(providerData.availability);
     });
-
-    if (availableProviders.length === 0) {
-      return { error: `Nenhum profissional de '${serviceType}' está disponível no momento.` };
-    }
     
     // 3. Create the request document
     const requestRef = await db.collection('immediate_requests').add({
         userId: user.uid,
+        userName: user.name || user.email,
         serviceType,
         description: problemDescription,
         status: 'searching', // searching -> assigned -> completed
@@ -85,8 +83,12 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
     });
     
     // 4. (Future Step) Send push notifications via FCM
-    const fcmTokens = availableProviders.map(p => p.data().fcmToken).filter(Boolean);
-    console.log(`[Simulation] Sending FCM notification for request ${requestRef.id} to ${fcmTokens.length} tokens.`);
+    if (availableProviders.length > 0) {
+        const fcmTokens = availableProviders.map(p => p.data().fcmToken).filter(Boolean);
+        console.log(`[Simulation] Sending FCM notification for request ${requestRef.id} to ${fcmTokens.length} tokens.`);
+    }
+
+    revalidatePath('/[lang]/profile/requests');
 
     return { 
         success: true,

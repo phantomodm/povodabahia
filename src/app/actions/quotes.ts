@@ -44,17 +44,36 @@ export async function getQuotesForUser() {
                 ...data,
                 providerName,
                 createdAt: data.createdAt.toDate().toISOString(),
+                type: 'quote' // Add a type identifier
             }
         }));
 
-        return { data: quotes };
+        const immediateRequestsSnapshot = await db.collection('immediate_requests')
+            .where('userId', '==', user.uid)
+            .orderBy('createdAt', 'desc')
+            .get();
+
+        const immediateRequests = immediateRequestsSnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                createdAt: data.createdAt.toDate().toISOString(),
+                type: 'immediate' // Add a type identifier
+            }
+        });
+        
+        const allRequests = [...quotes, ...immediateRequests];
+        allRequests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+        return { data: allRequests };
 
     } catch (error) {
         await logError(error as Error, {
             flow: 'getQuotesForUser',
             userId: user.uid,
         });
-        return { error: 'Failed to fetch quotes.', data: [] };
+        return { error: 'Failed to fetch requests.', data: [] };
     }
 }
 
@@ -162,3 +181,4 @@ export async function submitQuoteToUser(prevState: any, formData: FormData) {
         return { error: "Falha ao enviar orçamento." };
     }
 }
+

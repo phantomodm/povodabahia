@@ -11,7 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "./ui/button";
-import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye, Cog, FileText } from "lucide-react";
+import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspaper, Home, MessagesSquare, Utensils, Store, Briefcase, Heart, LogIn, LogOut, ShoppingCart, User, CreditCard, ShoppingBag, Landmark, Sparkles, Eye, Cog, FileText, ListTodo } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
@@ -212,9 +212,9 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                        <Link href={`/${lang}/profile/quotes`}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            {tProfileMenu.my_quotes}
+                        <Link href={`/${lang}/profile/requests`}>
+                            <ListTodo className="mr-2 h-4 w-4" />
+                            {tProfileMenu.my_requests}
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleManageSubscription}>
@@ -241,3 +241,4 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
     </header>
   );
 }
+
