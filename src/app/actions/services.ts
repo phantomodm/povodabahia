@@ -25,7 +25,7 @@ export async function getServiceProviders() {
         // Filter for individual workers who have onboarded for services
         const workers = allUsers
             .filter(user => user.services && Array.isArray(user.services) && user.services.length > 0)
-            .map(worker => ({
+            .map((worker: any) => ({
                 id: worker.id,
                 name: worker.name || "Profissional Anônimo",
                 mainService: worker.services[0], // Show their primary service
@@ -41,7 +41,7 @@ export async function getServiceProviders() {
         if (includeCompanies) {
             providers = allUsers
                 .filter(user => user.subscriptionTier === 'vendor')
-                .map(vendor => ({
+                .map((vendor: any) => ({
                     id: vendor.id,
                     name: vendor.name || "Loja Anônima",
                     // This is a placeholder; a real app would have a category field for companies

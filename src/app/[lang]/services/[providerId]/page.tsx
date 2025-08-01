@@ -11,36 +11,54 @@ import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+import { getUserProfile } from "@/app/actions/users";
 
-const provider = {
-  id: "1",
-  name: "Encanador Veloz",
-  category: "plumber",
-  rating: 4.9,
-  reviews: 125,
-  verified: true,
-  image: "https://placehold.co/1200x400",
-  hint: "plumbing tools",
-  gallery: [
-    { id: "1", url: "https://placehold.co/600x400", hint: "plumber fixing leak" },
-    { id: "2", url: "https://placehold.co/600x400", hint: "plumber with tools" },
-    { id: "3", url: "https://placehold.co/600x400", hint: "new bathroom faucet" },
-  ],
-  services: [
-    { id: "s1", name: "Reparo de Vazamentos", price: "A partir de R$ 80,00" },
-    { id: "s2", name: "Desentupimento de Pias e Ralos", price: "A partir de R$ 120,00" },
-    { id: "s3", name: "Instalação de Torneiras e Chuveiros", price: "Sob consulta" },
-  ],
-  description: "Serviços de encanador com mais de 10 anos de experiência em Salvador. Atendimento rápido, preço justo e garantia de qualidade. Especializado em reparos de emergência e instalações.",
-  reviewsList: [
-    { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
-    { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
-  ]
-};
+const getProviderData = async (providerId: string) => {
+    // In a real app, you would fetch this from a database based on providerId
+    // For now, we use a combination of static data and fetched data
+    const profile = await getUserProfile(providerId);
+
+    if (!profile) return null;
+
+    return {
+      id: profile.id,
+      name: profile.name || "Profissional Anônimo",
+      category: profile.mainService || "Serviços Gerais",
+      rating: profile.averageRating || 0,
+      reviews: profile.reviewCount || 0,
+      verified: true, // Placeholder
+      image: "https://placehold.co/1200x400",
+      hint: "plumbing tools",
+      gallery: [
+        { id: "1", url: "https://placehold.co/600x400", hint: "plumber fixing leak" },
+        { id: "2", url: "https://placehold.co/600x400", hint: "plumber with tools" },
+        { id: "3", url: "https://placehold.co/600x400", hint: "new bathroom faucet" },
+      ],
+      services: profile.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
+      description: profile.bio || "Este profissional ainda não adicionou uma descrição.",
+      reviewsList: [ // Placeholder reviews
+        { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
+        { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
+      ]
+    };
+}
+
 
 export default async function ProviderPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
   const dictionary = await getDictionary(lang);
   const t = dictionary.services;
+  const provider = await getProviderData(providerId);
+
+  if (!provider) {
+    return (
+        <MainLayout lang={lang} dictionary={dictionary}>
+            <AppHeader lang={lang} dictionary={dictionary} showBackButton />
+            <div className="p-4 text-center">
+                <p>Profissional não encontrado.</p>
+            </div>
+        </MainLayout>
+    )
+  }
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -61,7 +79,7 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
 
         <div className="p-4 -mt-12 space-y-4">
             <Card className="p-4">
-                <Badge variant="secondary">{t.categories[provider.category as keyof typeof t.categories]}</Badge>
+                <Badge variant="secondary">{provider.category}</Badge>
                 <h1 className="text-3xl font-headline text-primary mt-2">{provider.name}</h1>
                 <div className="flex items-center text-muted-foreground text-sm gap-4 mt-1">
                     <div className="flex items-center gap-1">
@@ -124,7 +142,7 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
             <div>
                 <h2 className="text-xl font-headline mb-4">{t.servicesListTitle}</h2>
                 <div className="space-y-3">
-                    {provider.services.map(service => (
+                    {provider.services.map((service: any) => (
                         <Card key={service.id}>
                             <CardContent className="p-4">
                                 <p className="font-bold">{service.name}</p>

@@ -7,7 +7,80 @@ async function seedDatabase() {
 
   const batch = db.batch();
 
-  // Seed Questions (Forum) with answers
+  // --- Users ---
+  const user1Ref = db.collection('users').doc('free_user_1');
+  batch.set(user1Ref, {
+      name: 'Jorge M.',
+      email: 'jorge@test.com',
+      subscriptionTier: 'free',
+      interests: ['Música ao Vivo', 'Culinária', 'Fotografia'],
+      roles: ['customer']
+  });
+
+  const user2Ref = db.collection('users').doc('free_user_2');
+  batch.set(user2Ref, {
+      name: 'Carla P.',
+      email: 'carla@test.com',
+      subscriptionTier: 'free',
+      interests: ['Praia', 'Dança', 'Viajar'],
+      roles: ['customer']
+  });
+  
+  const premiumUserRef = db.collection('users').doc('premium_user');
+  batch.set(premiumUserRef, {
+      name: 'Usuario Premium',
+      email: 'premium@test.com',
+      subscriptionTier: 'premium',
+      roles: ['customer']
+  });
+
+  const vendorUserRef = db.collection('users').doc('vendor_user');
+  batch.set(vendorUserRef, {
+      name: 'Artesanato da Ilha',
+      email: 'vendor@test.com',
+      subscriptionTier: 'vendor',
+      roles: ['customer', 'vendor']
+  });
+  
+  const adminUserRef = db.collection('users').doc('admin_user');
+  batch.set(adminUserRef, {
+      name: 'Admin User',
+      email: 'admin@test.com',
+      subscriptionTier: 'free',
+      roles: ['customer', 'admin']
+  });
+
+  // --- Service Providers (Workers) ---
+  const worker1Ref = db.collection('users').doc('worker_user_1_id');
+  batch.set(worker1Ref, {
+      name: 'Encanador Veloz',
+      email: 'encanador@test.com',
+      roles: ['customer', 'worker'],
+      services: ['Encanador', 'Reparos Hidráulicos'],
+      mainService: 'Encanador',
+      averageRating: 4.9,
+      reviewCount: 125,
+      photos: ['https://placehold.co/150x150'],
+      availability: {
+          hours: [ { day: 'Segunda-feira', startTime: '08:00', endTime: '18:00', enabled: true } ],
+          dateOverrides: []
+      }
+  });
+  
+  const worker2Ref = db.collection('users').doc('worker_user_2_id');
+  batch.set(worker2Ref, {
+      name: 'Maria Diarista',
+      email: 'diarista@test.com',
+      roles: ['customer', 'worker'],
+      services: ['Diarista', 'Limpeza Pós-Obra'],
+      mainService: 'Diarista',
+      averageRating: 4.8,
+      reviewCount: 88,
+      photos: ['https://placehold.co/150x150'],
+  });
+
+
+  // --- Questions (Forum) with answers ---
   const question1Ref = db.collection('questions').doc();
   batch.set(question1Ref, { title: 'Qual a melhor moqueca de Salvador?', content: 'Estou visitando a cidade e queria uma recomendação de restaurante para comer uma autêntica moqueca baiana. Onde vocês indicam?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 2, createdAt: new Date() });
   const answer1q1Ref = question1Ref.collection('answers').doc();
@@ -24,7 +97,7 @@ async function seedDatabase() {
   batch.set(question3Ref, { title: 'Onde encontro artesanato de qualidade e com bom preço?', content: 'Queria comprar algumas lembrancinhas autênticas da Bahia, mas fugindo um pouco do óbvio do Mercado Modelo. Alguma sugestão?', author: 'Premium User', authorAvatar: `https://i.pravatar.cc/150?u=premium`, category: 'Compras', answers: 0, createdAt: new Date() });
   console.log('Questions and answers queued for seeding.');
 
-  // Seed Social Posts with comments
+  // --- Social Posts with comments ---
   const post1Ref = db.collection('posts').doc();
   batch.set(post1Ref, { authorId: 'free_user_1', authorName: 'Jorge M.', authorAvatar: 'https://i.pravatar.cc/150?u=jorge', authorHandle: '@jorgem', content: 'Que dia lindo para uma caminhada no Farol da Barra!', likes: 15, commentsCount: 2, createdAt: new Date() });
   const comment1p1Ref = post1Ref.collection('comments').doc();
@@ -38,7 +111,7 @@ async function seedDatabase() {
   batch.set(comment1p2Ref, { authorId: 'vendor_user', authorName: 'Artesanato da Ilha', authorAvatar: 'https://i.pravatar.cc/150?u=vendor', content: 'O melhor de Salvador!', createdAt: new Date() });
   console.log('Social posts and comments queued for seeding.');
 
-  // Seed other collections
+  // --- Seed other collections ---
   const datingChatId = ['free_user_1', 'free_user_2'].sort().join('_');
   const datingChatRef = db.collection('dating_chats').doc(datingChatId);
   batch.set(datingChatRef, { participants: ['free_user_1', 'free_user_2'], lastMessage: 'Vamos combinar!', lastMessageTimestamp: new Date() });
