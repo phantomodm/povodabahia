@@ -10,11 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Siren, Send, LoaderCircle } from "lucide-react";
+import { Siren, Send, LoaderCircle, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { sendImmediateRequest } from "@/app/actions/requests";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import Link from "next/link";
 
 const initialState = {
   success: false,
@@ -57,13 +59,35 @@ export default function ImmediateRequestPage({ params }: { params: { lang: Local
       if (state.error) {
           toast({ title: "Erro ao Enviar", description: state.error, variant: "destructive" });
       }
-      if (state.success) {
-          toast({ title: "Pedido Enviado!", description: `Sua solicitação foi enviada para ${state.foundProviders} profissionais disponíveis. O primeiro a aceitar entrará em contato.` });
-      }
+      // Toast on success is good, but we will also show a persistent message.
   }, [state, toast]);
 
   if (!dictionary) {
     return <div>Carregando...</div>;
+  }
+  
+  if (state.success) {
+      return (
+        <MainLayout lang={params.lang} dictionary={dictionary}>
+            <AppHeader lang={params.lang} dictionary={dictionary} showBackButton />
+             <div className="p-4 max-w-2xl mx-auto space-y-6 text-center">
+                <CheckCircle2 className="w-24 h-24 mx-auto text-green-500" />
+                <h1 className="text-3xl font-headline">Solicitação Enviada!</h1>
+                {state.foundProviders > 0 ? (
+                    <p className="text-lg text-muted-foreground">
+                        Sua solicitação foi enviada para <strong>{state.foundProviders}</strong> profissionais disponíveis. O primeiro a aceitar entrará em contato com você em breve pelo chat do aplicativo.
+                    </p>
+                ) : (
+                     <p className="text-lg text-muted-foreground">
+                        Não encontramos profissionais disponíveis para esta categoria no momento. Tente novamente em alguns minutos ou busque um profissional no nosso <Link href={`/${params.lang}/services`} className="underline font-bold">guia de serviços</Link> para agendar um horário.
+                    </p>
+                )}
+                <Button asChild>
+                    <Link href={`/${params.lang}/`}>Voltar para o Início</Link>
+                </Button>
+             </div>
+        </MainLayout>
+      )
   }
 
   return (
