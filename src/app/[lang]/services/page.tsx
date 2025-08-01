@@ -3,9 +3,10 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { Briefcase, Wrench, Sparkles, Paintbrush, Plug, Droplets, User } from "lucide-react";
+import { Briefcase, Wrench, Sparkles, Paintbrush, Plug, Droplets, User, Siren } from "lucide-react";
 import Link from "next/link";
 import { ServiceSearch } from "@/components/ServiceSearch";
+import { Card, CardContent } from "@/components/ui/card";
 
 const serviceCategories = [
     { name: "Diarista", icon: Sparkles, query: "diarista" },
@@ -33,6 +34,18 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
         <section className="max-w-xl mx-auto">
             <ServiceSearch lang={lang} searchPlaceholder={t.searchPlaceholder} />
         </section>
+
+        <Link href={`/${lang}/services/urgent`}>
+            <Card className="max-w-xl mx-auto bg-destructive/10 border-destructive/50 hover:bg-destructive/20 cursor-pointer transition-colors">
+                <CardContent className="p-4 flex items-center gap-4 text-destructive">
+                    <Siren className="w-8 h-8" />
+                    <div className="text-left">
+                        <p className="font-bold text-lg">Precisa de Ajuda Urgente?</p>
+                        <p className="text-sm">Encontre um profissional disponível agora mesmo.</p>
+                    </div>
+                </CardContent>
+            </Card>
+        </Link>
 
         <section>
             <h2 className="text-2xl font-headline mb-6">Ou navegue por categorias populares</h2>
