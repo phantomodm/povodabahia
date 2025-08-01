@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
-import { useToast } from "./ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
 
 const TOTAL_STEPS = 2;
@@ -126,7 +126,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                         <h3 className="font-semibold text-2xl">Cadastro Concluído!</h3>
                         <p className="text-muted-foreground">Fique de olho no seu app para receber notificações de novos serviços na sua área. Boa sorte!</p>
                         <Button asChild>
-                           <Link href={`/${lang}/services`}>Voltar para Serviços</Link>
+                           <a href={`/${lang}/services`}>Voltar para Serviços</a>
                         </Button>
                     </CardContent>
                 );
