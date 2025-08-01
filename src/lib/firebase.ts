@@ -6,6 +6,7 @@ import { getAuth, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, Phone
 import { getRemoteConfig, fetchAndActivate, getBoolean, getNumber, RemoteConfig } from "firebase/remote-config";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
+import { getMessaging } from "firebase/messaging";
 
 
 // Your web app's Firebase configuration
@@ -27,8 +28,10 @@ const auth = getAuth(app);
 
 let remoteConfig: RemoteConfig | null = null;
 let analytics;
+let messaging = null;
 
 if (typeof window !== 'undefined') {
+    messaging = getMessaging(app);
     remoteConfig = getRemoteConfig(app);
     remoteConfig.settings.minimumFetchIntervalMillis = process.env.NEXT_PUBLIC_APP_MODE === 'development' ? 0 : 3600000;
     
@@ -73,6 +76,4 @@ if (typeof window !== 'undefined') {
 }
 
 
-export { app, db, auth, remoteConfig, getBoolean, getNumber, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, PhoneAuthProvider, RecaptchaVerifier };
-
-    
+export { app, db, auth, remoteConfig, messaging, getBoolean, getNumber, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, PhoneAuthProvider, RecaptchaVerifier };
