@@ -1,7 +1,6 @@
 
 import 'dotenv/config';
 import { db } from '@/lib/firebase-admin';
-import admin from 'firebase-admin';
 
 async function seedDatabase() {
   console.log('Starting database seed...');
