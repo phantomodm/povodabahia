@@ -286,6 +286,7 @@
         "dashboard": "Panel de Control",
         "moderate": "Moderación",
         "users": "Usuarios",
+        "logs": "Logs",
         "platform_admin": "Admin de la Plataforma"
     },
     "seller_dashboard": {

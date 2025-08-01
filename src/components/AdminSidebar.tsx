@@ -16,7 +16,8 @@ import {
   Home,
   Shield,
   LayoutGrid,
-  Users
+  Users,
+  AlertTriangle
 } from "lucide-react"
 
 import Link from "next/link"
@@ -41,6 +42,7 @@ export function AdminSidebar({
     { id: "dashboard", label: t.dashboard, icon: LayoutGrid, href: "/admin/dashboard", tooltip: "Visão geral e estatísticas da plataforma." },
     { id: "users", label: t.users, icon: Users, href: "/admin/users", tooltip: "Gerenciar todos os usuários registrados." },
     { id: "moderate", label: t.moderate, icon: Shield, href: "/admin/moderate", tooltip: "Moderar conteúdo e gerenciar IA." },
+    { id: "logs", label: "Logs de Erro", icon: AlertTriangle, href: "/admin/logs", tooltip: "Visualizar erros da aplicação." },
   ]
 
   return (

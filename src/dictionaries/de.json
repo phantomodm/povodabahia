@@ -285,6 +285,7 @@
         "dashboard": "Dashboard",
         "moderate": "Moderation",
         "users": "Benutzer",
+        "logs": "Logs",
         "platform_admin": "Plattform-Admin"
     },
     "seller_dashboard": {

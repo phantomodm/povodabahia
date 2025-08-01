@@ -25,6 +25,7 @@ import { z } from "zod";
 import { processProduct } from "@/ai/flows/process-product";
 import { FieldValue } from "firebase-admin/firestore";
 import { getUserProfile } from './users';
+import { logError } from './logging';
 
 const ProductSchema = z.object({
   name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
@@ -110,6 +111,11 @@ export async function createProduct(formData: FormData) {
   } catch (error) {
     console.error("Error creating product: ", error);
     const errorMessage = error instanceof Error ? error.message : "Falha ao criar produto.";
+    await logError(error as Error, {
+      flow: 'createProduct',
+      productName: parsed.data.name,
+      sellerId: sellerId,
+    });
     return { error: errorMessage };
   }
 }
