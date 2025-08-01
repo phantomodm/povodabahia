@@ -3,7 +3,7 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { Briefcase, Wrench, Sparkles, Paintbrush, Plug, Droplets, User, Siren } from "lucide-react";
+import { Briefcase, Wrench, Sparkles, Paintbrush, Plug, Droplets, User, Siren, Stethoscope, Bike, Dog, Cat } from "lucide-react";
 import Link from "next/link";
 import { ServiceSearch } from "@/components/ServiceSearch";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,10 @@ const serviceCategories = [
     { name: "Diarista", icon: Sparkles, query: "diarista" },
     { name: "Encanador", icon: Droplets, query: "encanador" },
     { name: "Eletricista", icon: Plug, query: "eletricista" },
+    { name: "Veterinário", icon: Stethoscope, query: "veterinario" },
+    { name: "Passeador de Cães", icon: Dog, query: "dogwalker" },
+    { name: "Moto-entrega", icon: Bike, query: "bikedelivery" },
+    { name: "Babá de Pet", icon: Cat, query: "petsitter" },
     { name: "Pintor", icon: Paintbrush, query: "pintor" },
     { name: "Pedreiro", icon: Wrench, query: "pedreiro" },
     { name: "Autônomo", icon: User, query: "autonomo" }
@@ -40,7 +44,7 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
                 <CardContent className="p-4 flex items-center gap-4 text-destructive">
                     <Siren className="w-8 h-8" />
                     <div className="text-left">
-                        <p className="font-bold text-lg">Precisa de Ajuda Urgente?</p>
+                        <p className="font-bold text-lg">Precisa de Ajuda Imediata?</p>
                         <p className="text-sm">Encontre um profissional disponível agora mesmo.</p>
                     </div>
                 </CardContent>
@@ -49,7 +53,7 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
 
         <section>
             <h2 className="text-2xl font-headline mb-6">Ou navegue por categorias populares</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {serviceCategories.map((cat) => (
                     <Link key={cat.name} href={`/${lang}/services/search?query=${cat.query}`} className="group">
                         <div className="p-4 border rounded-lg hover:bg-primary/10 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
