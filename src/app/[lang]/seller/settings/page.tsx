@@ -2,7 +2,7 @@
 'use client';
 
 import { getProducts, updateSale } from "@/app/actions/products";
-import { updateSellerApiKey } from "@/app/actions/sellers";
+import { getSellerProfile, updateSellerApiKey } from "@/app/actions/sellers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,8 @@ import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Settings, Palette } from "lucide-react";
+import { AvailabilitySettings } from "@/components/AvailabilitySettings";
 
 function SaleForm({ product }: { product: any }) {
 
@@ -112,22 +113,31 @@ export default function SellerSettingsPage() {
     }, []);
 
     if (loading) {
-        return <Skeleton className="h-96 w-full p-6" />
+        return (
+            <div className="p-6 space-y-6">
+                <Skeleton className="h-12 w-1/3" />
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-80 w-full" />
+                <Skeleton className="h-56 w-full" />
+            </div>
+        )
     }
 
     return (
-        <div className="p-6 space-y-6">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Configurações de API</CardTitle>
-                    <CardDescription>Conecte suas próprias chaves de API para usar os serviços de IA generativa.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <ApiSettingsForm apiKey={sellerProfile?.googleApiKey} />
-                </CardContent>
-            </Card>
+        <div className="p-4 md:p-6 space-y-6">
+             <CardHeader className="p-0">
+                <CardTitle className="text-3xl font-headline text-primary flex items-center gap-3">
+                    <Settings className="w-8 h-8"/>
+                    Configurações da Loja
+                </CardTitle>
+                <CardDescription>
+                    Gerencie a disponibilidade, promoções, integrações e mais.
+                </CardDescription>
+            </CardHeader>
+            
+            <AvailabilitySettings initialAvailability={sellerProfile?.availability} />
 
-            <Card>
+             <Card>
                 <CardHeader>
                     <CardTitle>Gerenciar Promoções de Produtos</CardTitle>
                     <CardDescription>Defina preços promocionais e datas de término para seus produtos.</CardDescription>
@@ -166,6 +176,17 @@ export default function SellerSettingsPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Configurações de API</CardTitle>
+                    <CardDescription>Conecte suas próprias chaves de API para usar os serviços de IA generativa.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ApiSettingsForm apiKey={sellerProfile?.googleApiKey} />
+                </CardContent>
+            </Card>
+
         </div>
     );
 }

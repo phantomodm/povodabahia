@@ -91,3 +91,48 @@ export async function getSellerProfile(sellerId?: string) {
     return null;
   }
 }
+
+const availabilitySchema = z.object({
+  hours: z.array(z.object({
+    day: z.string(),
+    startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: "Formato de hora inválido. Use HH:MM" }),
+    endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: "Formato de hora inválido. Use HH:MM" }),
+    enabled: z.boolean(),
+  })),
+  dateOverrides: z.array(z.object({
+    date: z.string(),
+    isUnavailable: z.boolean()
+  })),
+});
+
+/**
+ * Updates a provider's availability settings.
+ */
+export async function updateProviderAvailability(data: any) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return { error: 'Usuário não autenticado.' };
+  }
+
+  const parsed = availabilitySchema.safeParse(data);
+
+  if (!parsed.success) {
+    console.log(parsed.error.flatten());
+    return { error: "Dados de disponibilidade inválidos." };
+  }
+  
+  try {
+    const userRef = db.collection('users').doc(user.uid);
+    await userRef.set({ availability: parsed.data }, { merge: true });
+    
+    revalidatePath('/[lang]/seller/settings');
+    return { success: true };
+
+  } catch (error) {
+     await logError(error as Error, {
+        flow: 'updateProviderAvailability',
+        userId: user.uid,
+    });
+    return { error: 'Falha ao atualizar a disponibilidade.' };
+  }
+}
