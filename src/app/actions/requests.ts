@@ -83,7 +83,7 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
         userName: user.name || user.email,
         serviceType,
         description: problemDescription,
-        status: 'searching', // searching -> assigned -> paid -> on_route -> completed
+        status: 'searching', // searching -> assigned -> paid -> on_route -> completed -> canceled
         createdAt: new Date(),
         notifiedProviders: availableProviders.map(p => p.id),
         assignedProviderId: null,

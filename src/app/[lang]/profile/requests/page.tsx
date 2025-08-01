@@ -30,7 +30,7 @@ const quoteStatusConfig = {
 const immediateStatusConfig = {
     searching: { text: "Buscando Profissionais", icon: Hourglass, color: "bg-yellow-500" },
     assigned: { text: "Aguardando Pagamento", icon: Wallet, color: "bg-orange-500" },
-    paid: { text: "Pago", icon: CheckCircle2, color: "bg-green-500" },
+    paid: { text: "Pago, Profissional a Caminho", icon: CheckCircle2, color: "bg-green-500" },
     on_route: { text: "Profissional a Caminho", icon: Car, color: "bg-blue-500" },
     completed: { text: "Concluído", icon: CheckCircle2, color: "bg-primary" },
     canceled: { text: "Cancelado", icon: XCircle, color: "bg-red-500" },

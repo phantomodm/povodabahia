@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { format } from "date-fns";
 import { ptBR } from 'date-fns/locale';
 import { getRequestsForProvider, submitQuoteToUser, acceptImmediateRequest, updateImmediateRequestStatus } from "@/app/actions/requests";
-import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send, BrainCircuit, Wrench, Clock, Coins, Siren, MessageSquare, Car } from "lucide-react";
+import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send, BrainCircuit, Wrench, Clock, Coins, Siren, MessageSquare, Car, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,6 +30,16 @@ const quoteStatusConfig = {
     rejected: { text: "Rejeitado", icon: AlertCircle, color: "bg-red-500" },
     scheduled: { text: "Agendado", icon: CheckCircle2, color: "bg-green-600" },
     completed: { text: "Concluído", icon: CheckCircle2, color: "bg-primary" },
+    default: { text: "Pendente", icon: Hourglass, color: "bg-gray-500" },
+};
+
+const immediateStatusConfig = {
+    searching: { text: "Buscando Profissionais", icon: Hourglass, color: "bg-yellow-500" },
+    assigned: { text: "Aguardando Pagamento", icon: Wallet, color: "bg-orange-500" },
+    paid: { text: "Pago, pronto para iniciar", icon: CheckCircle2, color: "bg-green-500" },
+    on_route: { text: "Profissional a Caminho", icon: Car, color: "bg-blue-500" },
+    completed: { text: "Concluído", icon: CheckCircle2, color: "bg-primary" },
+    canceled: { text: "Cancelado", icon: XCircle, color: "bg-red-500" },
     default: { text: "Pendente", icon: Hourglass, color: "bg-gray-500" },
 };
 
@@ -178,6 +188,7 @@ const ImmediateRequestCard = ({ request, lang }: { request: any, lang: string })
     const acceptAction = acceptImmediateRequest.bind(null, request.id);
     const onRouteAction = updateImmediateRequestStatus.bind(null, request.id, 'on_route');
     const completeAction = updateImmediateRequestStatus.bind(null, request.id, 'completed');
+    const statusInfo = immediateStatusConfig[request.status as keyof typeof immediateStatusConfig] || immediateStatusConfig.default;
 
     return (
         <Card className="bg-green-500/10 border-green-500/30">
@@ -192,21 +203,33 @@ const ImmediateRequestCard = ({ request, lang }: { request: any, lang: string })
                             {request.serviceType} solicitado por {request.userName}
                         </p>
                     </div>
-                    {request.status === 'searching' && (
-                        <form action={acceptAction}>
-                            <ActionButton pendingText="Aceitando..." variant="secondary" size="sm">
-                                <CheckCircle2 className="mr-2 h-4 w-4" />
-                                Aceitar Serviço
-                            </ActionButton>
-                        </form>
-                    )}
+                    <Badge variant={request.status === 'searching' ? 'destructive' : 'secondary'}>
+                        <statusInfo.icon className="mr-2 h-3 w-3" />
+                        {statusInfo.text}
+                    </Badge>
                 </div>
                 
                  <div className="mt-2 pt-2 border-t">
                     <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.description}</p>
                  </div>
                  
+                {request.status === 'searching' && (
+                    <form action={acceptAction}>
+                        <ActionButton pendingText="Aceitando..." variant="secondary" size="sm">
+                            <CheckCircle2 className="mr-2 h-4 w-4" />
+                            Aceitar Serviço
+                        </ActionButton>
+                    </form>
+                )}
+                 
                  {request.status === 'assigned' && (
+                     <div className="text-sm font-semibold text-orange-600 p-2 bg-orange-500/10 rounded-md flex items-center gap-2">
+                        <Wallet className="w-4 h-4" />
+                        <p>Aguardando pagamento do cliente para iniciar o serviço.</p>
+                     </div>
+                 )}
+                 
+                 {request.status === 'paid' && (
                     <div className="flex flex-wrap gap-2 pt-2 border-t">
                        <form action={onRouteAction}>
                             <ActionButton pendingText="Atualizando..." variant="outline" size="sm">
