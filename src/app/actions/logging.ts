@@ -16,10 +16,11 @@ export async function logError(error: Error, context?: Record<string, any>) {
       stack: error.stack,
       context: context || {},
     });
-  } catch (loggingError) {
+  } catch (loggingError: any) {
     // If logging to Firestore fails, log to the console as a last resort.
-    console.error("Failed to log error to Firestore:", loggingError);
-    console.error("Original error:", error);
+    // We also stringify the objects to prevent serialization errors.
+    console.error("Failed to log error to Firestore:", JSON.stringify(loggingError, null, 2));
+    console.error("Original error:", JSON.stringify({ message: error.message, stack: error.stack }, null, 2));
   }
 }
 
