@@ -105,14 +105,17 @@ export default function SocialPage() {
 
   if (loading || authLoading || !dictionary) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary!}>
-        <AppHeader lang={lang} dictionary={dictionary!} />
-        <div className="p-4 max-w-2xl mx-auto space-y-4">
+      <div className="flex flex-col min-h-screen bg-background text-foreground">
+        <header className="p-4 border-b">
+            <Skeleton className="h-10 w-full" />
+        </header>
+        <main className="flex-1 p-4 space-y-4 max-w-2xl mx-auto">
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-48 w-full" />
-        </div>
-      </MainLayout>
+        </main>
+        <footer className="h-16 border-t" />
+      </div>
     );
   }
 
