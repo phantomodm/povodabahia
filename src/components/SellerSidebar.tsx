@@ -21,7 +21,8 @@ import {
   Settings,
   Store,
   CreditCard,
-  LifeBuoy
+  LifeBuoy,
+  FileText
 } from "lucide-react"
 
 import Link from "next/link"
@@ -46,6 +47,7 @@ export function SellerSidebar({
     { id: "dashboard", icon: LineChart, href: "/seller/dashboard" },
     { id: "products", icon: Package, href: "/seller/products" },
     { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
+    { id: "quotes", icon: FileText, href: "/seller/quotes" },
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
     { id: "sales", icon: LineChart, href: "/seller/sales" },
     { id: "settings", icon: Settings, href: "/seller/settings" },
