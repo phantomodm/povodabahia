@@ -68,38 +68,39 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
                     day: 'numeric', month: 'long'
                 });
                 return (
-                    <Card key={answer.id}>
-                        <CardHeader>
-                             <div className="flex items-center gap-3 text-sm">
-                                <Avatar className="h-8 w-8">
-                                    <AvatarImage src={answer.authorAvatar} />
-                                    <AvatarFallback>{answer.author.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <p className="font-bold">{answer.author}</p>
-                                    <p className="text-muted-foreground">respondeu em {answerDate}</p>
-                                </div>
+                    <Card key={answer.id} className="overflow-hidden">
+                        <div className="flex">
+                            <div className="p-4 flex flex-col items-center justify-start space-y-2 bg-muted/50">
+                                <form action={upvoteAnswer}>
+                                    <input type="hidden" name="questionId" value={questionId} />
+                                    <input type="hidden" name="answerId" value={answer.id} />
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" type="submit">
+                                        <ThumbsUp className="h-5 w-5" />
+                                    </Button>
+                                </form>
+                                <span className="font-bold text-lg">{answer.upvotes - answer.downvotes}</span>
+                                <form action={downvoteAnswer}>
+                                    <input type="hidden" name="questionId" value={questionId} />
+                                    <input type="hidden" name="answerId" value={answer.id} />
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" type="submit">
+                                        <ThumbsDown className="h-5 w-5" />
+                                    </Button>
+                                </form>
                             </div>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="whitespace-pre-wrap">{answer.content}</p>
-                        </CardContent>
-                        <CardFooter className="gap-2">
-                            <form action={upvoteAnswer}>
-                                <input type="hidden" name="questionId" value={questionId} />
-                                <input type="hidden" name="answerId" value={answer.id} />
-                                <Button variant="outline" size="sm" className="gap-2" type="submit">
-                                    <ThumbsUp className="h-4 w-4" /> {answer.upvotes}
-                                </Button>
-                            </form>
-                             <form action={downvoteAnswer}>
-                                <input type="hidden" name="questionId" value={questionId} />
-                                <input type="hidden" name="answerId" value={answer.id} />
-                                <Button variant="outline" size="sm" className="gap-2" type="submit">
-                                    <ThumbsDown className="h-4 w-4" /> {answer.downvotes}
-                                </Button>
-                            </form>
-                        </CardFooter>
+                            <div className="flex-grow p-4">
+                                <div className="flex items-center gap-3 text-sm mb-2">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={answer.authorAvatar} />
+                                        <AvatarFallback>{answer.author.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-bold">{answer.author}</p>
+                                        <p className="text-muted-foreground">respondeu em {answerDate}</p>
+                                    </div>
+                                </div>
+                                <p className="whitespace-pre-wrap text-muted-foreground">{answer.content}</p>
+                            </div>
+                        </div>
                     </Card>
                 )
             })}
@@ -108,7 +109,7 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
         {/* New Answer Form */}
         <Card>
             <CardHeader>
-                <CardTitle className="text-2xl font-headline">Sua Resposta</CardTitle>
+                <CardTitle className="text-2xl font-headline">Deixe sua Resposta</CardTitle>
             </CardHeader>
             <CardContent>
                 <form action={createAnswer} className="space-y-4">

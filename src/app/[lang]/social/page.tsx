@@ -125,7 +125,7 @@ export default function SocialPage({ params: { lang } }: { params: { lang: Local
             const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: ptBR });
             
             return (
-              <Card key={post.id}>
+              <Card key={post.id} className="overflow-hidden">
                 <CardHeader className="p-4">
                   <div className="flex items-start gap-3">
                     <Avatar>
@@ -157,33 +157,26 @@ export default function SocialPage({ params: { lang } }: { params: { lang: Local
                       <Share2 className="w-5 h-5"/> Compartilhar
                     </Button>
                 </CardFooter>
-                 {post.comments && post.comments.length > 0 && (
-                    <>
-                        <Separator />
-                        <div className="p-4 space-y-4">
+                 
+                <div className="bg-muted/50 p-4">
+                     {post.comments && post.comments.length > 0 && (
+                        <div className="space-y-4">
                             {post.comments.map((comment: any) => (
                                 <div key={comment.id} className="flex items-start gap-3">
                                     <Avatar className="h-8 w-8">
                                         <AvatarImage src={comment.authorAvatar} alt={`Avatar de ${comment.authorName}`} />
                                         <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
                                     </Avatar>
-                                    <div className="bg-muted rounded-lg p-3 flex-grow">
+                                    <div className="bg-background rounded-lg p-3 flex-grow">
                                         <p className="font-bold text-sm">{comment.authorName}</p>
                                         <p className="text-sm">{comment.content}</p>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                    </>
-                 )}
-                {user && (
-                    <>
-                        <Separator />
-                        <div className="p-4">
-                            <CommentForm postId={post.id} />
-                        </div>
-                    </>
-                )}
+                     )}
+                    {user && <CommentForm postId={post.id} />}
+                </div>
               </Card>
             )
           })}
