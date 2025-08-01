@@ -9,9 +9,10 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { format } from "date-fns";
 import { ptBR } from 'date-fns/locale';
 import { getQuotesForUser } from "@/app/actions/quotes";
-import { FileText, Hourglass, CheckCircle2, AlertCircle, Send, Siren } from "lucide-react";
+import { FileText, Hourglass, CheckCircle2, AlertCircle, Send, Siren, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cancelImmediateRequest } from "@/app/actions/requests";
 
 
 const quoteStatusConfig = {
@@ -28,7 +29,7 @@ const immediateStatusConfig = {
     searching: { text: "Buscando Profissionais", icon: Hourglass, color: "bg-yellow-500" },
     assigned: { text: "Profissional a Caminho", icon: CheckCircle2, color: "bg-green-500" },
     completed: { text: "Concluído", icon: CheckCircle2, color: "bg-primary" },
-    canceled: { text: "Cancelado", icon: AlertCircle, color: "bg-red-500" },
+    canceled: { text: "Cancelado", icon: XCircle, color: "bg-red-500" },
     default: { text: "Pendente", icon: Hourglass, color: "bg-gray-500" },
 };
 
@@ -83,6 +84,9 @@ const QuoteRequestCard = ({ request }: { request: any }) => {
 
 const ImmediateRequestCard = ({ request }: { request: any }) => {
     const statusInfo = immediateStatusConfig[request.status as keyof typeof immediateStatusConfig] || immediateStatusConfig.default;
+    
+    const cancelAction = cancelImmediateRequest.bind(null, request.id);
+
     return (
         <AccordionItem value={request.id} key={request.id}>
             <AccordionTrigger>
@@ -90,7 +94,7 @@ const ImmediateRequestCard = ({ request }: { request: any }) => {
                     <div>
                         <p className="font-bold flex items-center gap-2"><Siren className="w-4 h-4 text-destructive" /> Pedido Imediato: {request.serviceType}</p>
                         <p className="text-sm text-muted-foreground">
-                            {format(new Date(request.createdAt), "dd 'de' MMMM, yyyy", { locale: ptBR })}
+                            {format(new Date(request.createdAt), "dd 'de' MMMM, yyyy 'às' HH:mm", { locale: ptBR })}
                         </p>
                     </div>
                     <div className="text-right">
@@ -104,11 +108,19 @@ const ImmediateRequestCard = ({ request }: { request: any }) => {
             <AccordionContent>
                 <div className="p-4 bg-muted/50 rounded-b-md space-y-4">
                     <div>
-                    <h4 className="font-semibold mb-1">Descrição do Problema:</h4>
-                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                        {request.description}
-                    </p>
+                        <h4 className="font-semibold mb-1">Descrição da Emergência:</h4>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                            {request.description}
+                        </p>
                     </div>
+                    {request.status === 'searching' && (
+                        <form action={cancelAction}>
+                            <Button variant="destructive" size="sm">
+                                <XCircle className="mr-2 h-4 w-4" />
+                                Cancelar Pedido
+                            </Button>
+                        </form>
+                    )}
                 </div>
             </AccordionContent>
         </AccordionItem>
@@ -152,3 +164,4 @@ export default async function RequestsPage() {
         </div>
     )
 }
+

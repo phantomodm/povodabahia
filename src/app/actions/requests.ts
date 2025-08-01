@@ -105,3 +105,51 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
     return { success: false, error: errorMessage, foundProviders: 0 };
   }
 }
+
+/**
+ * Allows a user to cancel an immediate request they submitted.
+ * @param requestId The ID of the immediate request to cancel.
+ */
+export async function cancelImmediateRequest(requestId: string) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: "Usuário não autenticado." };
+    }
+
+    if (!requestId) {
+        return { error: "ID da solicitação é obrigatório." };
+    }
+
+    try {
+        const requestRef = db.collection('immediate_requests').doc(requestId);
+        const requestDoc = await requestRef.get();
+
+        if (!requestDoc.exists) {
+            return { error: "Solicitação não encontrada." };
+        }
+
+        const requestData = requestDoc.data();
+        if (requestData?.userId !== user.uid) {
+            return { error: "Você não tem permissão para cancelar esta solicitação." };
+        }
+
+        if (requestData.status !== 'searching') {
+            return { error: "Esta solicitação não pode mais ser cancelada." };
+        }
+
+        await requestRef.update({
+            status: 'canceled'
+        });
+
+        revalidatePath('/[lang]/profile/requests');
+        return { success: true };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'cancelImmediateRequest',
+            userId: user.uid,
+            requestId,
+        });
+        return { error: "Falha ao cancelar a solicitação." };
+    }
+}
