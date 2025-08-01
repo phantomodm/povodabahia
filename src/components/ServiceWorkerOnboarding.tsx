@@ -6,8 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "./ui/button";
 import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
-// In a real app, this would come from a server action
-// import { registerWorker } from "@/app/actions/services";
+import { updateUserProfile } from "@/app/actions/users";
 import { useToast } from "./ui/use-toast";
 import { Badge } from "./ui/badge";
 
@@ -15,15 +14,15 @@ const TOTAL_STEPS = 2;
 
 // In a real app, this would come from a config or database
 const AVAILABLE_SERVICES = [
-  { id: "diarista", name: "Diarista" },
-  { id: "limpeza", name: "Limpeza Pós-Obra" },
-  { id: "encanador", name: "Encanador" },
-  { id: "eletricista", name: "Eletricista" },
-  { id: "pintor", name: "Pintor" },
-  { id: "pedreiro", name: "Pedreiro" },
-  { id: "montador", name: "Montador de Móveis" },
-  { id: "carpinteiro", name: "Carpinteiro" },
-  { id: "jardineiro", name: "Jardineiro" },
+  { id: "Diarista", name: "Diarista" },
+  { id: "Limpeza Pós-Obra", name: "Limpeza Pós-Obra" },
+  { id: "Encanador", name: "Encanador" },
+  { id: "Eletricista", name: "Eletricista" },
+  { id: "Pintor", name: "Pintor" },
+  { id: "Pedreiro", name: "Pedreiro" },
+  { id: "Montador de Móveis", name: "Montador de Móveis" },
+  { id: "Carpinteiro", name: "Carpinteiro" },
+  { id: "Jardineiro", name: "Jardineiro" },
 ];
 
 export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
@@ -49,15 +48,17 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
 
     const handleSubmit = () => {
         startTransition(async () => {
-            // const result = await registerWorker(preferredServices);
-            // In a real app, we'd call the server action above.
-            // For now, we simulate success.
-            const result = { success: true };
-            if (result.success) {
+            const formData = new FormData();
+            preferredServices.forEach(service => {
+                formData.append('services', service.id);
+            });
+
+            const result = await updateUserProfile(formData);
+            if (result.error) {
+                 toast({ title: "Erro ao cadastrar", description: result.error, variant: "destructive" });
+            } else {
                 toast({ title: "Cadastro realizado com sucesso!", description: "Você começará a receber notificações de serviços em breve." });
                 setStep(step + 1); // Move to a "completed" view
-            } else {
-                 toast({ title: "Erro ao cadastrar", description: "Houve um problema ao salvar suas preferências.", variant: "destructive" });
             }
         });
     };

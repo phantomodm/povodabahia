@@ -62,6 +62,7 @@ const UpdateProfileSchema = z.object({
   relationshipStatus: z.string().optional(),
   interests: z.array(z.string()).optional(),
   photos: z.array(z.string().url()).optional(),
+  services: z.array(z.string()).optional(),
 });
 
 /**
@@ -77,6 +78,7 @@ export async function updateUserProfile(formData: FormData) {
 
   const interests = formData.getAll('interests').map(String);
   const photos = formData.getAll('photos').map(String);
+  const services = formData.getAll('services').map(String);
   
   const parsed = UpdateProfileSchema.safeParse({
     name: formData.get('name') || undefined,
@@ -88,7 +90,8 @@ export async function updateUserProfile(formData: FormData) {
     datingBio: formData.get('datingBio') || undefined,
     relationshipStatus: formData.get('relationshipStatus') || undefined,
     interests: interests.length > 0 ? interests : undefined,
-    photos: photos.length > 0 ? photos : undefined
+    photos: photos.length > 0 ? photos : undefined,
+    services: services.length > 0 ? services : undefined,
   });
 
   if (!parsed.success) {
