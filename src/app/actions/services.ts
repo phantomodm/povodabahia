@@ -6,6 +6,7 @@ import { logError } from './logging';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { estimateServiceCost } from '@/ai/flows/estimate-service-cost';
 
 /**
  * Fetches service providers from the dedicated 'services' collection.
@@ -63,12 +64,25 @@ export async function requestQuote(prevState: any, formData: FormData) {
     try {
         const { providerId, problemDescription } = parsed.data;
 
+        const providerDoc = await db.collection('services').doc(providerId).get();
+        if (!providerDoc.exists) {
+            return { error: "Provedor de serviço não encontrado." };
+        }
+        const providerData = providerDoc.data()!;
+
+        // Call the AI flow to get an estimate
+        const aiEstimate = await estimateServiceCost({
+            serviceType: providerData.mainService,
+            description: problemDescription
+        });
+
         await db.collection('quote_requests').add({
             userId: user.uid,
             providerId: providerId,
             description: problemDescription,
             status: 'pending_analysis',
             createdAt: new Date(),
+            aiEstimate: aiEstimate, // Save the AI estimate to the request
         });
 
         revalidatePath(`/services/quote/${providerId}`);

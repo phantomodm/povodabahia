@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { format } from "date-fns";
 import { ptBR } from 'date-fns/locale';
 import { getQuotesForProvider, submitQuoteToUser } from "@/app/actions/quotes";
-import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send } from "lucide-react";
+import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send, BrainCircuit, Wrench, Clock, Coins } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,7 +43,7 @@ function SubmitQuoteButton() {
     )
 }
 
-function QuoteForm({ requestId }: { requestId: string }) {
+function QuoteForm({ requestId, suggestedPrice }: { requestId: string, suggestedPrice?: number }) {
     const { toast } = useToast();
     const [state, formAction] = useFormState(submitQuoteToUser, { success: false, error: null });
 
@@ -67,7 +67,7 @@ function QuoteForm({ requestId }: { requestId: string }) {
                     name="amount"
                     type="number"
                     step="0.01"
-                    placeholder="Ex: 150.00"
+                    placeholder={`Sugestão: R$ ${suggestedPrice?.toFixed(2)}`}
                     required
                 />
             </div>
@@ -150,14 +150,48 @@ export default function ProviderQuotesPage() {
                                 <AccordionContent>
                                    <div className="p-4 bg-muted/50 rounded-b-md space-y-4">
                                      <div>
-                                        <h4 className="font-semibold mb-1">Descrição do Problema:</h4>
+                                        <h4 className="font-semibold mb-1">Descrição do Cliente:</h4>
                                         <p className="text-sm text-muted-foreground whitespace-pre-wrap">
                                             {quote.description}
                                         </p>
                                      </div>
+                                     
+                                     {quote.aiEstimate && (
+                                        <Card className="bg-primary/5 border-primary/20">
+                                            <CardHeader className="pb-2">
+                                                <CardTitle className="text-base flex items-center gap-2 text-primary">
+                                                   <BrainCircuit className="w-5 h-5" />
+                                                   Análise da IA
+                                                </CardTitle>
+                                            </CardHeader>
+                                            <CardContent className="text-sm grid grid-cols-2 md:grid-cols-3 gap-4">
+                                                <div className="flex items-center gap-2">
+                                                    <Coins className="w-5 h-5 text-primary/80"/>
+                                                    <div>
+                                                        <p className="font-bold">R$ {quote.aiEstimate.estimatedMinPrice.toFixed(2)} - R$ {quote.aiEstimate.estimatedMaxPrice.toFixed(2)}</p>
+                                                        <p className="text-xs text-muted-foreground">Custo Estimado</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Clock className="w-5 h-5 text-primary/80"/>
+                                                    <div>
+                                                        <p className="font-bold">{quote.aiEstimate.estimatedTime}</p>
+                                                        <p className="text-xs text-muted-foreground">Tempo Estimado</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2 col-span-2 md:col-span-1">
+                                                    <Wrench className="w-5 h-5 text-primary/80"/>
+                                                    <div>
+                                                         <p className="font-bold">Materiais</p>
+                                                         <p className="text-xs text-muted-foreground">{quote.aiEstimate.potentialMaterials.join(', ')}</p>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                     )}
 
                                      {quote.status === 'pending_analysis' && (
-                                        <QuoteForm requestId={quote.id} />
+                                        <QuoteForm requestId={quote.id} suggestedPrice={quote.aiEstimate?.estimatedMaxPrice}/>
                                      )}
                                      
                                      {quote.amount && quote.status !== 'pending_analysis' && (
