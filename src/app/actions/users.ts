@@ -165,3 +165,42 @@ export async function getAllUsers() {
         return { error: "Failed to fetch user list." };
     }
 }
+
+
+/**
+ * Fetches notifications for the currently authenticated user.
+ */
+export async function getNotificationsForUser() {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return { error: 'User not authenticated.', data: [] };
+  }
+
+  try {
+    const notificationsSnapshot = await db
+      .collection('notifications')
+      .where('participants', 'array-contains', user.uid)
+      .orderBy('timestamp', 'desc')
+      .limit(30)
+      .get();
+      
+    if (notificationsSnapshot.empty) {
+        return { data: [] };
+    }
+
+    const notifications = notificationsSnapshot.docs.map(doc => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        ...data,
+        timestamp: data.timestamp.toDate().toISOString(),
+      };
+    });
+
+    return { data: notifications };
+  } catch (error) {
+    console.error('Error fetching notifications:', error);
+    return { error: 'Failed to fetch notifications.', data: [] };
+  }
+}
+
