@@ -8,8 +8,8 @@ import {
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { ptBR } from 'date-fns/locale';
-import { getQuotesForUser } from "@/app/actions/quotes";
-import { FileText, Hourglass, CheckCircle2, AlertCircle, Send, Siren, XCircle } from "lucide-react";
+import { getRequestsForUser } from "@/app/actions/requests";
+import { FileText, Hourglass, CheckCircle2, AlertCircle, Send, Siren, XCircle, Car } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cancelImmediateRequest } from "@/app/actions/requests";
@@ -27,7 +27,8 @@ const quoteStatusConfig = {
 
 const immediateStatusConfig = {
     searching: { text: "Buscando Profissionais", icon: Hourglass, color: "bg-yellow-500" },
-    assigned: { text: "Profissional a Caminho", icon: CheckCircle2, color: "bg-green-500" },
+    assigned: { text: "Profissional a Caminho", icon: Car, color: "bg-blue-500" },
+    on_route: { text: "Profissional a Caminho", icon: Car, color: "bg-blue-500" },
     completed: { text: "Concluído", icon: CheckCircle2, color: "bg-primary" },
     canceled: { text: "Cancelado", icon: XCircle, color: "bg-red-500" },
     default: { text: "Pendente", icon: Hourglass, color: "bg-gray-500" },
@@ -98,7 +99,7 @@ const ImmediateRequestCard = ({ request }: { request: any }) => {
                         </p>
                     </div>
                     <div className="text-right">
-                        <Badge variant={request.status === 'searching' ? 'default' : 'secondary'}>
+                        <Badge variant={request.status === 'canceled' ? 'destructive' : 'secondary'}>
                                 <statusInfo.icon className="mr-2 h-3 w-3" />
                                 {statusInfo.text}
                         </Badge>
@@ -129,7 +130,7 @@ const ImmediateRequestCard = ({ request }: { request: any }) => {
 
 
 export default async function RequestsPage() {
-    const { data: requests, error } = await getQuotesForUser();
+    const { data: requests, error } = await getRequestsForUser();
 
     if (error) {
         return (
@@ -164,4 +165,3 @@ export default async function RequestsPage() {
         </div>
     )
 }
-

@@ -10,8 +10,8 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { ptBR } from 'date-fns/locale';
-import { getRequestsForProvider, submitQuoteToUser, acceptImmediateRequest } from "@/app/actions/requests";
-import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send, BrainCircuit, Wrench, Clock, Coins, Siren, MessageSquare } from "lucide-react";
+import { getRequestsForProvider, submitQuoteToUser, acceptImmediateRequest, updateImmediateRequestStatus } from "@/app/actions/requests";
+import { FileText, Hourglass, CheckCircle2, AlertCircle, LoaderCircle, Send, BrainCircuit, Wrench, Clock, Coins, Siren, MessageSquare, Car } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -157,21 +157,31 @@ const QuoteRequestCard = ({ request }: { request: any }) => {
 };
 
 
-function AcceptJobButton() {
+function ActionButton({ pendingText, children, ...props }: { pendingText: string } & React.ComponentProps<typeof Button>) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" disabled={pending} variant="secondary" size="sm">
-            {pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-            Aceitar Serviço
+        <Button type="submit" disabled={pending} {...props}>
+            {pending ? (
+                <>
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                    {pendingText}
+                </>
+            ) : (
+                children
+            )}
         </Button>
-    )
+    );
 }
 
 const ImmediateRequestCard = ({ request, lang }: { request: any, lang: string }) => {
+    
+    const acceptAction = acceptImmediateRequest.bind(null, request.id);
+    const onRouteAction = updateImmediateRequestStatus.bind(null, request.id, 'on_route');
+    const completeAction = updateImmediateRequestStatus.bind(null, request.id, 'completed');
 
     return (
         <Card className="bg-green-500/10 border-green-500/30">
-            <CardContent className="p-4">
+            <CardContent className="p-4 space-y-4">
                 <div className="flex justify-between items-start">
                     <div>
                         <div className="flex items-center gap-2 font-bold text-green-700">
@@ -182,25 +192,57 @@ const ImmediateRequestCard = ({ request, lang }: { request: any, lang: string })
                             {request.serviceType} solicitado por {request.userName}
                         </p>
                     </div>
-                    {request.status === 'searching' ? (
-                        <form action={acceptImmediateRequest.bind(null, request.id)}>
-                            <AcceptJobButton/>
+                    {request.status === 'searching' && (
+                        <form action={acceptAction}>
+                            <ActionButton pendingText="Aceitando..." variant="secondary" size="sm">
+                                <CheckCircle2 className="mr-2 h-4 w-4" />
+                                Aceitar Serviço
+                            </ActionButton>
                         </form>
-                    ) : (
-                        <div className="flex flex-col items-end gap-2">
-                            <Badge>Serviço Aceito</Badge>
-                             <Button asChild variant="outline" size="sm">
-                                <Link href={`/${lang}/services/chat/${request.userId}`}>
-                                    <MessageSquare className="mr-2 h-4 w-4" />
-                                    Conversar
-                                </Link>
-                            </Button>
-                        </div>
                     )}
                 </div>
-                 <div className="mt-4 pt-4 border-t">
+                
+                 <div className="mt-2 pt-2 border-t">
                     <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.description}</p>
                  </div>
+                 
+                 {request.status === 'assigned' && (
+                    <div className="flex flex-wrap gap-2 pt-2 border-t">
+                       <form action={onRouteAction}>
+                            <ActionButton pendingText="Atualizando..." variant="outline" size="sm">
+                                <Car className="mr-2 h-4 w-4" />
+                                Marcar como 'A Caminho'
+                            </ActionButton>
+                        </form>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href={`/${lang}/services/chat/${request.userId}`}>
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Conversar com Cliente
+                            </Link>
+                        </Button>
+                    </div>
+                 )}
+                 {request.status === 'on_route' && (
+                     <div className="flex flex-wrap gap-2 pt-2 border-t">
+                        <form action={completeAction}>
+                            <ActionButton pendingText="Finalizando..." variant="default" size="sm">
+                                <CheckCircle2 className="mr-2 h-4 w-4" />
+                                Finalizar Serviço
+                            </ActionButton>
+                        </form>
+                         <Button asChild variant="outline" size="sm">
+                            <Link href={`/${lang}/services/chat/${request.userId}`}>
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Conversar com Cliente
+                            </Link>
+                        </Button>
+                     </div>
+                 )}
+
+                 {request.status === 'completed' && (
+                     <p className="text-sm font-semibold text-green-600 pt-2 border-t">Serviço concluído com sucesso.</p>
+                 )}
+
             </CardContent>
         </Card>
     );

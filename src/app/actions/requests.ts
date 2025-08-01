@@ -1,5 +1,5 @@
 
-"use server";
+'use server';
 
 import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
@@ -78,7 +78,7 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
         userName: user.name || user.email,
         serviceType,
         description: problemDescription,
-        status: 'searching', // searching -> assigned -> completed
+        status: 'searching', // searching -> assigned -> on_route -> completed
         createdAt: new Date(),
         notifiedProviders: availableProviders.map(p => p.id),
         assignedProviderId: null,
@@ -267,6 +267,7 @@ export async function acceptImmediateRequest(requestId: string) {
         });
 
         revalidatePath('/[lang]/seller/requests');
+        revalidatePath('/[lang]/profile/requests');
         return { success: true };
     } catch (error) {
         await logError(error as Error, {
@@ -279,3 +280,52 @@ export async function acceptImmediateRequest(requestId: string) {
     }
 }
 
+/**
+ * Updates the status of an immediate request.
+ * @param requestId The ID of the immediate request to update.
+ * @param newStatus The new status to set ('on_route' or 'completed').
+ */
+export async function updateImmediateRequestStatus(requestId: string, newStatus: 'on_route' | 'completed') {
+  const provider = await getAuthenticatedUser();
+  if (!provider) {
+    return { error: 'Provider not authenticated.' };
+  }
+
+  const serviceQuery = await db.collection('services').where('userId', '==', provider.uid).limit(1).get();
+  if (serviceQuery.empty) {
+    return { error: 'No service provider profile found for this user.' };
+  }
+  const serviceDocId = serviceQuery.docs[0].id;
+
+  const requestRef = db.collection('immediate_requests').doc(requestId);
+
+  try {
+    const requestDoc = await requestRef.get();
+    if (!requestDoc.exists) {
+      return { error: 'Request not found.' };
+    }
+    const requestData = requestDoc.data();
+
+    // Security check: ensure the provider updating the status is the one assigned to the job.
+    if (requestData?.assignedProviderId !== serviceDocId) {
+      return { error: 'You are not authorized to update this request.' };
+    }
+
+    await requestRef.update({
+      status: newStatus,
+    });
+
+    revalidatePath('/[lang]/seller/requests');
+    revalidatePath('/[lang]/profile/requests');
+
+    return { success: true };
+  } catch (error) {
+    await logError(error as Error, {
+      flow: 'updateImmediateRequestStatus',
+      providerId: provider.uid,
+      requestId,
+      newStatus,
+    });
+    return { error: 'Failed to update request status.' };
+  }
+}
