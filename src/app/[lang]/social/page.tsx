@@ -11,7 +11,7 @@ import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { getPosts, createPost, deletePost, createComment } from "@/app/actions/social";
+import { getPosts, createPost, deletePost, createComment, likePost } from "@/app/actions/social";
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
@@ -105,17 +105,14 @@ export default function SocialPage() {
 
   if (loading || authLoading || !dictionary) {
     return (
-      <div className="flex flex-col min-h-screen bg-background text-foreground">
-        <header className="p-4 border-b">
-            <Skeleton className="h-10 w-full" />
-        </header>
-        <main className="flex-1 p-4 space-y-4 max-w-2xl mx-auto">
+      <MainLayout lang={lang} dictionary={dictionary!}>
+        <AppHeader lang={lang} dictionary={dictionary!} />
+        <div className="p-4 max-w-2xl mx-auto space-y-4">
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-48 w-full" />
         </main>
-        <footer className="h-16 border-t" />
-      </div>
+      </MainLayout>
     );
   }
 
@@ -153,9 +150,11 @@ export default function SocialPage() {
                   <p className="whitespace-pre-wrap">{post.content}</p>
                 </CardContent>
                 <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                    <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`}>
-                      <Heart className="w-5 h-5"/> {post.likes}
-                    </Button>
+                    <form action={likePost.bind(null, post.id)} className="flex items-center">
+                        <Button variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`} type="submit">
+                            <Heart className="w-5 h-5"/> {post.likes}
+                        </Button>
+                    </form>
                     <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`Comentar na postagem, ${post.comments.length} comentários`}>
                       <MessageCircle className="w-5 h-5"/> {post.comments.length}
                     </Button>

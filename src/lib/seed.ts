@@ -4,12 +4,24 @@ import admin from 'firebase-admin';
 import { getApps } from 'firebase-admin/app';
 
 if (!getApps().length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  const serviceAccount = {
+    "type": "service_account",
+    "project_id": "povo-da-bahia-app",
+    "private_key_id": "de81fcdfdd5a582b9500d54331aecc09d4084dcd",
+    "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDQ1R7HhYHTMT8L\nshlUXgVge6Mnn0UfNvWd+BmqOiouYLvX0lbI54ZlrdKgSvoHLj4Wx4sb/87o0mEh\nZNZfgv3oGYVNayG2ZQIuF4PrxNBzZuBJ/HWBidOS9XYkWWb7Tx0Gfrakgcuhu5k/\nlY/Kr5tiEvXh75AHj0RgjDn8Bcs28fgJHIXc4AxVT5zpx/Gw74qhe6A2czgsrfY7\n642ae+LK/O1em7Wo91ogJ9tj/sbwftTakLL7eGHg+nPIXFe2dVckWCeMCjnCXmzf\nCGXPS7zRNfcvm5RdWulAs85OgDQydst7kok2hdjvwxO2gUS8y4P3y/M3fFeK0SW7\nAp9oFDCpAgMBAAECggEAAdXdr2M9AN4t76xhDJzG71Im3PJJaTzSa9ECaLyaIk43\nWG5A1QMz6zDb6Qy/pdCCOzEFx/k3mFRBBkocmDpOgPu4cDXA1hmNK1qJjkjsjBcb\nYYsWfUz4zxHZN/iRLyRC3QvADzIU2BcOAcEOwnlIpFQGVTYFzgs0TqTs3Yovfwwd\nUXv3k8nDsu90gtTmcynYfKXSpfvioLYVnDDeksBQTBeqLZbVrpcqoODLX04+3poo\nBHt/vjRFsb+6qtTFxXXP4Rf+3HjJrCwUhfDawidYKJdZn9kAX2yiU5nhyMY3pGhX\n48ODHqHH7YwzC510i4AKC8N+TKMvjLWgppSqYxNEAQKBgQDoCiuJGi7IAlzkMK/1\njpHG89HLK2Ehlf4OJE9ou/3+vsOWJwhuNuF5L7LBus1442Tpw1qbC+VtH3q7oY/b\nbHSfeb1SnYCKcMYlwtE+r+HqBKC0s10DJb3K4UDAWRb+ezjTsQLJRb7HNNDv+oNT\ny0VFRbW7OiRKn51BTJHdm+fXLQKBgQDmZXsupabUA1L3tOkxcHUH502zWfHQ/XtR\nv2WVCacz3gTGqOcolwqrlgwZnc6Pc8GklaX+Sjvj24hsWNNUL4V0mOH2gHi7ViYw\n4O+7HnqS0+mbuxPNePGsfZQ3cdrNcCMrTJrpp30K6uOnX1M0EwrkHdjbfK8UE5GC\nj6IazTds7QKBgEpn0HQDQFMEZvMJJbNRBy/LyU8j1t6lMTUpsYj9F0JTu3XviEWH\nNZ/diq2SkAaerCJFcU1ccDIgsQNvmCidS3xD1lCijrBV30QGh4BZd9DJsRqglUfI\nF2bx+ghzyOrLanp/PUx7H+TS69i39NquyMSgyNiDmVWQfyWMPw3Xy2z1AoGAYOUI\n+0M7eCq1t+tjryEmdt52NRl8s3IHbQfbhuR6ZzvWMl5SaSWsnSELkbJmbro2FCvD\nlcBOk7N+GmL47YzWyYSKc4rwO4ktopzW9ZEJ57orowz4dQ+KRArETNUbOg8RG2Kq\nO93unqrOd1OFwH7Js8pBq30yfHUGWyxg9nib+LkCgYEAlwetMQl3K3zKpatW909g\nAz5L/JpEVgoJ/6XT2XIEXQ5mE1pKnchFHMYgtuNnGZQgc1skrjnHqkTUQcUgmTRR\nIkgig56kX1m8EXGaoGTn734T4sU7hkaxeCN9idHLlu0vuNLTPznuE2EDMzyjEYEo\nJIfIf/IOwyvCXwi9SjgKFkc=\n-----END PRIVATE KEY-----\n",
+    "client_email": "firebase-adminsdk-fbsvc@povo-da-bahia-app.iam.gserviceaccount.com",
+    "client_id": "100691981215750997426",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40povo-da-bahia-app.iam.gserviceaccount.com",
+    "universe_domain": "googleapis.com"
+  };
   if (!serviceAccount) {
       throw new Error("FIREBASE_SERVICE_ACCOUNT environment variable is not set. Cannot seed database.");
   }
   admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(serviceAccount)),
+    credential: admin.credential.cert(serviceAccount),
   });
 }
 
@@ -20,60 +32,60 @@ async function seedDatabase() {
 
   const batch = db.batch();
 
-  // Seed Users
-  const users = [
-    { uid: 'admin_user', name: 'Admin User', email: 'admin@example.com', subscriptionTier: 'admin', roles: ['admin'] },
-    { uid: 'vendor_user', name: 'Artesanato da Ilha', email: 'vendor@example.com', subscriptionTier: 'vendor', roles: ['vendor'], stripeCustomerId: 'cus_QEZQq3vG3Z8gG9', stripeSubscriptionId: 'sub_1PRkKxRqyWJ3s2vP' },
-    { uid: 'premium_user', name: 'Premium User', email: 'premium@example.com', subscriptionTier: 'premium' },
-    { uid: 'free_user_1', name: 'Jorge M.', email: 'jorge@example.com', subscriptionTier: 'free', age: 34, gender: 'male', interestedIn: 'female', datingUsername: 'JorgeM', datingBio: 'Apaixonado por samba e um bom papo na beira do mar.', interests: ['Música ao Vivo', 'Praia', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=jorge'] },
-    { uid: 'free_user_2', name: 'Carla P.', email: 'carla@example.com', subscriptionTier: 'free', age: 29, gender: 'female', interestedIn: 'male', datingUsername: 'CarlaP', datingBio: 'Fotógrafa amadora e exploradora de novos sabores em Salvador.', interests: ['Fotografia', 'Viajar', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=carla'] },
-    { uid: 'worker_user_1', name: 'Encanador Veloz', services: ['Encanador'], mainService: 'Encanador', rating: 4.9, reviews: 125, id: 'worker_user_1_id' },
-  ];
-  users.forEach(user => {
-    const { uid, ...data } = user;
-    const ref = db.collection('users').doc(uid);
-    batch.set(ref, data);
-  });
-  console.log('Users queued for seeding.');
+  // // Seed Users
+  // const users = [
+  //   { uid: 'admin_user', name: 'Admin User', email: 'admin@example.com', subscriptionTier: 'admin', roles: ['admin'] },
+  //   { uid: 'vendor_user', name: 'Artesanato da Ilha', email: 'vendor@example.com', subscriptionTier: 'vendor', roles: ['vendor'], stripeCustomerId: 'cus_QEZQq3vG3Z8gG9', stripeSubscriptionId: 'sub_1PRkKxRqyWJ3s2vP' },
+  //   { uid: 'premium_user', name: 'Premium User', email: 'premium@example.com', subscriptionTier: 'premium' },
+  //   { uid: 'free_user_1', name: 'Jorge M.', email: 'jorge@example.com', subscriptionTier: 'free', age: 34, gender: 'male', interestedIn: 'female', datingUsername: 'JorgeM', datingBio: 'Apaixonado por samba e um bom papo na beira do mar.', interests: ['Música ao Vivo', 'Praia', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=jorge'] },
+  //   { uid: 'free_user_2', name: 'Carla P.', email: 'carla@example.com', subscriptionTier: 'free', age: 29, gender: 'female', interestedIn: 'male', datingUsername: 'CarlaP', datingBio: 'Fotógrafa amadora e exploradora de novos sabores em Salvador.', interests: ['Fotografia', 'Viajar', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=carla'] },
+  //   { uid: 'worker_user_1', name: 'Encanador Veloz', services: ['Encanador'], mainService: 'Encanador', rating: 4.9, reviews: 125, id: 'worker_user_1_id' },
+  // ];
+  // users.forEach(user => {
+  //   const { uid, ...data } = user;
+  //   const ref = db.collection('users').doc(uid);
+  //   batch.set(ref, data);
+  // });
+  // console.log('Users queued for seeding.');
 
-  // Seed Products
-  const products = [
-    { name: 'Bolsa de Palha', price: 75.00, description: 'Bolsa de palha de buriti trançada à mão por artesãs locais. Perfeita para a praia ou para o dia a dia.', category: 'Acessórios', imageUrl: 'https://placehold.co/600x400', seller: 'Artesanato da Ilha', sellerId: 'vendor_user', sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", ratingCount: 1, averageRating: 5 },
-    { name: 'Berimbau Profissional', price: 250.00, description: 'Berimbau de alta qualidade, feito com madeira de biriba e cabaça selecionada. Ideal para capoeiristas.', category: 'Instrumentos', imageUrl: 'https://placehold.co/600x400', seller: 'Artesanato da Ilha', sellerId: 'vendor_user', sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", ratingCount: 0, averageRating: 0 },
-  ];
-  products.forEach(product => {
-    const ref = db.collection('products').doc();
-    batch.set(ref, product);
-  });
-  console.log('Products queued for seeding.');
+  // // Seed Products
+  // const products = [
+  //   { name: 'Bolsa de Palha', price: 75.00, description: 'Bolsa de palha de buriti trançada à mão por artesãs locais. Perfeita para a praia ou para o dia a dia.', category: 'Acessórios', imageUrl: 'https://placehold.co/600x400', seller: 'Artesanato da Ilha', sellerId: 'vendor_user', sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", ratingCount: 1, averageRating: 5 },
+  //   { name: 'Berimbau Profissional', price: 250.00, description: 'Berimbau de alta qualidade, feito com madeira de biriba e cabaça selecionada. Ideal para capoeiristas.', category: 'Instrumentos', imageUrl: 'https://placehold.co/600x400', seller: 'Artesanato da Ilha', sellerId: 'vendor_user', sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", ratingCount: 0, averageRating: 0 },
+  // ];
+  // products.forEach(product => {
+  //   const ref = db.collection('products').doc();
+  //   batch.set(ref, product);
+  // });
+  // console.log('Products queued for seeding.');
   
-  // Seed Questions (Forum) with answers
-  const question1Ref = db.collection('questions').doc();
-  batch.set(question1Ref, { title: 'Qual a melhor moqueca de Salvador?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 2, createdAt: new Date() });
-  const answer1q1Ref = question1Ref.collection('answers').doc();
-  batch.set(answer1q1Ref, { content: 'A moqueca do Yemanjá é imperdível!', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, createdAt: new Date(), upvotes: 15, downvotes: 1 });
-  const answer2q1Ref = question1Ref.collection('answers').doc();
-  batch.set(answer2q1Ref, { content: 'Gosto muito da do Ki-Mukeka, no Rio Vermelho. Mais tradicional.', author: 'Admin User', authorAvatar: `https://i.pravatar.cc/150?u=admin`, createdAt: new Date(), upvotes: 8, downvotes: 0 });
+  // // Seed Questions (Forum) with answers
+  // const question1Ref = db.collection('questions').doc();
+  // batch.set(question1Ref, { title: 'Qual a melhor moqueca de Salvador?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 2, createdAt: new Date() });
+  // const answer1q1Ref = question1Ref.collection('answers').doc();
+  // batch.set(answer1q1Ref, { content: 'A moqueca do Yemanjá é imperdível!', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, createdAt: new Date(), upvotes: 15, downvotes: 1 });
+  // const answer2q1Ref = question1Ref.collection('answers').doc();
+  // batch.set(answer2q1Ref, { content: 'Gosto muito da do Ki-Mukeka, no Rio Vermelho. Mais tradicional.', author: 'Admin User', authorAvatar: `https://i.pravatar.cc/150?u=admin`, createdAt: new Date(), upvotes: 8, downvotes: 0 });
 
-  const question2Ref = db.collection('questions').doc();
-  batch.set(question2Ref, { title: 'Dicas para o Carnaval 2025', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, category: 'Eventos', answers: 1, createdAt: new Date() });
-  const answer1q2Ref = question2Ref.collection('answers').doc();
-  batch.set(answer1q2Ref, { content: 'Use roupas leves, beba muita água e chegue cedo para pegar um bom lugar nos blocos!', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, createdAt: new Date(), upvotes: 22, downvotes: 0 });
+  // const question2Ref = db.collection('questions').doc();
+  // batch.set(question2Ref, { title: 'Dicas para o Carnaval 2025', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, category: 'Eventos', answers: 1, createdAt: new Date() });
+  // const answer1q2Ref = question2Ref.collection('answers').doc();
+  // batch.set(answer1q2Ref, { content: 'Use roupas leves, beba muita água e chegue cedo para pegar um bom lugar nos blocos!', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, createdAt: new Date(), upvotes: 22, downvotes: 0 });
   
-  const question3Ref = db.collection('questions').doc();
-  batch.set(question3Ref, { title: 'Onde encontro artesanato de qualidade e com bom preço?', author: 'Premium User', authorAvatar: `https://i.pravatar.cc/150?u=premium`, category: 'Compras', answers: 0, createdAt: new Date() });
-  console.log('Questions and answers queued for seeding.');
+  // const question3Ref = db.collection('questions').doc();
+  // batch.set(question3Ref, { title: 'Onde encontro artesanato de qualidade e com bom preço?', author: 'Premium User', authorAvatar: `https://i.pravatar.cc/150?u=premium`, category: 'Compras', answers: 0, createdAt: new Date() });
+  // console.log('Questions and answers queued for seeding.');
 
 
-  // Seed Reports (Journalism)
-  const reports = [
-      { author: "Povo da Bahia Bot", avatar: `https://i.pravatar.cc/150?u=bot`, handle: "@povo_bot", isVerified: true, corroborations: 0, comments: 0, createdAt: new Date(), originalContent: 'O festival de verão confirmou novas atrações de peso para a edição deste ano, prometendo agitar a cidade.', title: 'Festival de Verão anuncia novas atrações', summary: 'O festival de verão confirmou novas atrações de peso para a edição deste ano, prometendo agitar a cidade.', category: 'Cultura', imageUrl: 'https://placehold.co/600x400' },
-  ];
-  reports.forEach(report => {
-    const ref = db.collection('reports').doc();
-    batch.set(ref, report);
-  });
-  console.log('Reports queued for seeding.');
+  // // Seed Reports (Journalism)
+  // const reports = [
+  //     { author: "Povo da Bahia Bot", avatar: `https://i.pravatar.cc/150?u=bot`, handle: "@povo_bot", isVerified: true, corroborations: 0, comments: 0, createdAt: new Date(), originalContent: 'O festival de verão confirmou novas atrações de peso para a edição deste ano, prometendo agitar a cidade.', title: 'Festival de Verão anuncia novas atrações', summary: 'O festival de verão confirmou novas atrações de peso para a edição deste ano, prometendo agitar a cidade.', category: 'Cultura', imageUrl: 'https://placehold.co/600x400' },
+  // ];
+  // reports.forEach(report => {
+  //   const ref = db.collection('reports').doc();
+  //   batch.set(ref, report);
+  // });
+  // console.log('Reports queued for seeding.');
 
   // Seed Social Posts with comments
   const post1Ref = db.collection('posts').doc();
