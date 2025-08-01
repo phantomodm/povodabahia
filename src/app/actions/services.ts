@@ -85,10 +85,10 @@ const QuoteRequestSchema = z.object({
 
 /**
  * Handles the submission of a quote request from a user to a service provider.
- * In the future, this will trigger a Genkit flow for analysis.
+ * @param prevState The previous state of the form.
  * @param formData The form data from the quote request.
  */
-export async function requestQuote(formData: FormData) {
+export async function requestQuote(prevState: any, formData: FormData) {
     const user = await getAuthenticatedUser();
     if (!user) {
         return { error: "Você precisa estar logado para solicitar um orçamento." };
@@ -106,14 +106,6 @@ export async function requestQuote(formData: FormData) {
     try {
         const { providerId, problemDescription } = parsed.data;
 
-        // In a real app, this would create a 'quote_requests' document
-        // and trigger a Genkit flow. For now, we simulate success.
-        console.log(`Quote request for provider ${providerId} by user ${user.uid}`);
-        console.log(`Description: ${problemDescription}`);
-
-        // Placeholder for AI flow logic:
-        // const analysis = await analyzeQuoteRequest({ description: problemDescription, photos: [] });
-        
         await db.collection('quote_requests').add({
             userId: user.uid,
             providerId: providerId,
@@ -123,13 +115,14 @@ export async function requestQuote(formData: FormData) {
         });
 
         revalidatePath(`/services/quote/${providerId}`);
-        return { success: true };
+        return { success: true, error: null };
 
     } catch (error) {
+        const errorMessage = "Falha ao enviar a solicitação de orçamento.";
         await logError(error as Error, {
             flow: 'requestQuote',
             userId: user.uid,
         });
-        return { error: "Falha ao enviar a solicitação de orçamento." };
+        return { success: false, error: errorMessage };
     }
 }

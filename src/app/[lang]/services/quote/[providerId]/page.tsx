@@ -5,7 +5,7 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -87,7 +87,10 @@ export default function QuoteRequestPage({ params }: { params: { lang: Locale, p
         <form action={formAction}>
             <input type="hidden" name="providerId" value={params.providerId} />
             <Card>
-                <CardContent className="pt-6 space-y-6">
+                <CardHeader>
+                    <CardTitle>Detalhes do Serviço</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="problemDescription" className="text-lg font-semibold">Descreva o serviço que você precisa</Label>
                         <Textarea 
