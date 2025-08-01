@@ -31,7 +31,19 @@ let analytics;
 let messaging = null;
 
 if (typeof window !== 'undefined') {
-    messaging = getMessaging(app);
+    if ('serviceWorker' in navigator) {
+      const queryString = 
+        `apiKey=${firebaseConfig.apiKey}&authDomain=${firebaseConfig.authDomain}&projectId=${firebaseConfig.projectId}&storageBucket=${firebaseConfig.storageBucket}&messagingSenderId=${firebaseConfig.messagingSenderId}&appId=${firebaseConfig.appId}`;
+
+      navigator.serviceWorker.register(`/firebase-messaging-sw.js?${queryString}`, { scope: '/' })
+        .then((registration) => {
+          console.log('Service Worker registration successful with scope: ', registration.scope);
+          messaging = getMessaging(app);
+        }).catch((err) => {
+          console.log('Service Worker registration failed: ', err);
+        });
+    }
+    
     remoteConfig = getRemoteConfig(app);
     remoteConfig.settings.minimumFetchIntervalMillis = process.env.NEXT_PUBLIC_APP_MODE === 'development' ? 0 : 3600000;
     
