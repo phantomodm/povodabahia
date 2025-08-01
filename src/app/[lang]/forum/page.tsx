@@ -1,4 +1,6 @@
 
+'use client';
+
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,11 +23,45 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLocation } from "@/hooks/use-location";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function ForumPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
-  const questions = await getQuestions();
-  
+export default function ForumPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { city, geohash, loading: locationLoading } = useLocation();
+
+  useEffect(() => {
+    async function fetchData() {
+        if(locationLoading) return;
+        setLoading(true);
+
+        const [dict, questionsData] = await Promise.all([
+            getDictionary(lang),
+            getQuestions(geohash?.substring(0, 4)) // Filter by a broader geohash prefix
+        ]);
+
+        setDictionary(dict);
+        setQuestions(questionsData);
+        setLoading(false);
+    }
+    fetchData();
+  }, [lang, locationLoading, geohash]);
+
+  if (loading || locationLoading || !dictionary) {
+    return (
+      <MainLayout lang={lang} dictionary={dictionary!}>
+        <AppHeader lang={lang} dictionary={dictionary!} />
+        <div className="p-4 max-w-4xl mx-auto space-y-4">
+          <Skeleton className="h-16 w-full" />
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+        </div>
+      </MainLayout>
+    )
+  }
+
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
@@ -33,7 +69,7 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
         <div className="flex justify-between items-center">
             <div>
                 <h1 className="text-3xl font-headline text-primary">Saber Compartilhado</h1>
-                <p className="text-muted-foreground">Pergunte, responda e aprenda com a comunidade.</p>
+                <p className="text-muted-foreground">Pergunte, responda e aprenda com a comunidade em <span className="font-bold">{city}</span>.</p>
             </div>
              <Dialog>
                 <DialogTrigger asChild>
@@ -48,6 +84,7 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
                         <DialogDescription>Compartilhe sua dúvida com a comunidade.</DialogDescription>
                     </DialogHeader>
                     <form action={createQuestion} className="space-y-4">
+                        <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
                         <div className="space-y-2">
                             <Label htmlFor="title">Título da Pergunta</Label>
                             <Input id="title" name="title" placeholder="Ex: Qual a melhor praia para..." required/>
@@ -91,10 +128,15 @@ export default async function ForumPage({ params: { lang } }: { params: { lang: 
                     </Card>
                 </Link>
             ))}
+             {questions.length === 0 && (
+                <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                    <FileQuestion className="w-16 h-16" />
+                    <p className="font-bold text-xl">Nenhuma pergunta encontrada</p>
+                    <p>Seja o primeiro a fazer uma pergunta nesta área!</p>
+                </div>
+            )}
         </div>
       </div>
     </MainLayout>
   );
 }
-
-    

@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -16,11 +16,12 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams } from "next/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useLocation } from "@/hooks/use-location";
 
 
 function CommentForm({ postId }: { postId: string }) {
@@ -49,9 +50,12 @@ function CommentForm({ postId }: { postId: string }) {
 
 function CreatePostCard() {
     const { user } = useAuth();
+    const { geohash } = useLocation();
+
     return (
         <Card>
             <form action={createPost}>
+              <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
               <CardHeader className="p-4">
                 <div className="flex items-center gap-4">
                     <Avatar>
@@ -91,22 +95,24 @@ export default function SocialPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { user, loading: authLoading } = useAuth();
+  const { city, geohash, loading: locationLoading } = useLocation();
 
   useEffect(() => {
     const fetchData = async () => {
+        if(locationLoading) return;
         setLoading(true);
         const [dict, postData] = await Promise.all([
             getDictionary(lang),
-            getPosts()
+            getPosts(geohash?.substring(0, 4)) // Filter by a broader geohash prefix
         ]);
         setDictionary(dict);
         setPosts(postData);
         setLoading(false);
     }
     fetchData();
-  }, [lang]);
+  }, [lang, locationLoading, geohash]);
 
-  if (loading || authLoading || !dictionary) {
+  if (loading || authLoading || locationLoading || !dictionary) {
     return (
         <div className="flex flex-col min-h-screen bg-background">
             <header className="p-4 border-b">
@@ -210,6 +216,13 @@ export default function SocialPage() {
               </Card>
             )
           })}
+          {posts.length === 0 && (
+              <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                  <MessageCircle className="w-16 h-16" />
+                  <p className="font-bold text-xl">Nenhuma postagem encontrada</p>
+                  <p>Parece que não há postagens nesta área. Seja o primeiro a compartilhar algo!</p>
+              </div>
+          )}
         </div>
       </div>
     </MainLayout>

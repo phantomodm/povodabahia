@@ -11,6 +11,7 @@ import { getUserProfile } from "./users";
 
 const PostSchema = z.object({
   content: z.string().min(1, "O post não pode estar vazio.").max(280, "O post não pode ter mais de 280 caracteres."),
+  geohash: z.string().optional(),
 });
 
 export async function createPost(formData: FormData) {
@@ -21,6 +22,7 @@ export async function createPost(formData: FormData) {
 
   const parsed = PostSchema.safeParse({
     content: formData.get("content"),
+    geohash: formData.get("geohash"),
   });
 
   if (!parsed.success) {
@@ -36,6 +38,7 @@ export async function createPost(formData: FormData) {
       authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: parsed.data.content,
+      geohash: parsed.data.geohash,
       likes: 0,
       commentsCount: 0, // Initialize comment count
       createdAt: FieldValue.serverTimestamp(),
@@ -95,9 +98,15 @@ export async function createComment(formData: FormData) {
   }
 }
 
-export async function getPosts() {
+export async function getPosts(geohash?: string) {
     try {
-        const snapshot = await db.collection("posts").orderBy("createdAt", "desc").limit(20).get();
+        let query: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = db.collection("posts");
+
+        if (geohash) {
+             query = query.where("geohash", "==", geohash);
+        }
+
+        const snapshot = await query.orderBy("createdAt", "desc").limit(20).get();
         if (snapshot.empty) {
             return [];
         }
@@ -127,15 +136,24 @@ export async function getPosts() {
         return posts;
 
     } catch (error) {
-        await logError(error as Error, { flow: 'getPosts' });
+        await logError(error as Error, { flow: 'getPosts', geohash });
         return [];
     }
 }
 
 export async function deletePost(id: string) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: "Usuário não autenticado." };
+    }
+
     try {
-        // In a real app, you'd add security rules to ensure only the post author or an admin can delete.
         const postRef = db.collection("posts").doc(id);
+        const postDoc = await postRef.get();
+        if (!postDoc.exists || postDoc.data()?.authorId !== user.uid) {
+            return { error: "Você não tem permissão para deletar este post."}
+        }
+
         const commentsSnapshot = await postRef.collection('comments').get();
         
         const batch = db.batch();

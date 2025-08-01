@@ -11,6 +11,7 @@ const QuestionSchema = z.object({
   title: z.string().min(10, "O título precisa ter pelo menos 10 caracteres."),
   category: z.string().min(3, "A categoria precisa ter pelo menos 3 caracteres."),
   content: z.string().optional(),
+  geohash: z.string().optional(),
 });
 
 export async function createQuestion(formData: FormData) {
@@ -18,6 +19,7 @@ export async function createQuestion(formData: FormData) {
     title: formData.get("title"),
     category: formData.get("category"),
     content: formData.get("content"),
+    geohash: formData.get("geohash"),
   });
 
   if (!parsed.success) {
@@ -44,15 +46,24 @@ export async function createQuestion(formData: FormData) {
   }
 }
 
-export async function getQuestions() {
+export async function getQuestions(geohash?: string) {
     try {
-        const snapshot = await db.collection("questions").orderBy("createdAt", "desc").get();
+        let query: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = db.collection("questions");
+
+        if (geohash) {
+            // Basic geohash query, for a real app a more complex radius query would be needed.
+            // This filters for an exact match on the geohash prefix.
+            query = query.where("geohash", "==", geohash);
+        }
+        
+        const snapshot = await query.orderBy("createdAt", "desc").get();
+        
         if (snapshot.empty) {
             return [];
         }
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
-        await logError(error as Error, { flow: 'getQuestions' });
+        await logError(error as Error, { flow: 'getQuestions', geohash });
         return [];
     }
 }

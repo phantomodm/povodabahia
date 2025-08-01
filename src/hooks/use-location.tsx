@@ -6,6 +6,7 @@ import getHaversineDistance from '@/lib/haversine-distance';
 import { useGeolocation } from './use-geolocation';
 import { useAuth } from './use-auth';
 import { logUserLocation } from '@/app/actions/tracking';
+import Geohash from 'latlon-geohash';
 
 // Define known city coordinates
 const CITIES = {
@@ -19,6 +20,7 @@ type LocationState = {
   isLocal: boolean | null;
   setLocation: (city: string) => void;
   loading: boolean;
+  geohash: string | null;
 };
 
 const LocationContext = createContext<LocationState | undefined>(undefined);
@@ -28,6 +30,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const { location: coords, error: geoError } = useGeolocation();
   const [city, setCityState] = useState('Ilhéus'); // Default to Ilhéus
   const [isLocal, setIsLocal] = useState<boolean | null>(null);
+  const [geohash, setGeohash] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const setLocation = (newLocation: string) => {
@@ -36,32 +39,39 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     setLoading(true);
-    if (coords) {
-      const distanceToIlheus = getHaversineDistance(CITIES.ILHEUS, coords);
-      const distanceToSalvador = getHaversineDistance(CITIES.SALVADOR, coords);
+    let currentCoords = coords;
+    
+    // Fallback for development or when geolocation is blocked
+    if (!currentCoords && geoError) {
+        currentCoords = CITIES.ILHEUS; // Default to Ilheus for demonstration
+    }
 
-      // Determine the closest city
-      if (distanceToIlheus < distanceToSalvador && distanceToIlheus < MAX_DISTANCE_FOR_DETECTION) {
-        setCityState(CITIES.ILHEUS.name);
-        setIsLocal(true);
-      } else if (distanceToSalvador < distanceToIlheus && distanceToSalvador < MAX_DISTANCE_FOR_DETECTION) {
-        setCityState(CITIES.SALVADOR.name);
-        setIsLocal(true);
-      } else {
-        // User is a tourist, default to showing content for the closest major city
-        setCityState(distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS.name : CITIES.SALVADOR.name);
-        setIsLocal(false);
-      }
+    if (currentCoords) {
+      const distanceToIlheus = getHaversineDistance(CITIES.ILHEUS, currentCoords);
+      const distanceToSalvador = getHaversineDistance(CITIES.SALVADOR, currentCoords);
+      
+      const determinedCity = distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS : CITIES.SALVADOR;
+      setCityState(determinedCity.name);
+      
+      const isConsideredLocal = Math.min(distanceToIlheus, distanceToSalvador) < MAX_DISTANCE_FOR_DETECTION;
+      setIsLocal(isConsideredLocal);
+      
+      const newGeohash = Geohash.encode(currentCoords.latitude, currentCoords.longitude, 7);
+      setGeohash(newGeohash);
       
       // Log user location for Caminhos Conectados feature
       if (user) {
-          logUserLocation(user.uid, coords.latitude, coords.longitude);
+          logUserLocation(user.uid, currentCoords.latitude, currentCoords.longitude);
       }
 
-    } else if (geoError) {
-      // If geolocation fails, default to Ilhéus but allow override.
-      setCityState('Ilhéus');
-      setIsLocal(true); // Assume local if we can't determine otherwise
+    } else {
+       // If no coords and no error yet, we are still waiting
+       // But if there's an error and still no coords, we default
+       if(geoError) {
+           setCityState(CITIES.ILHEUS.name);
+           setIsLocal(true);
+           setGeohash(Geohash.encode(CITIES.ILHEUS.latitude, CITIES.ILHEUS.longitude, 7));
+       }
     }
     setLoading(false);
   }, [coords, geoError, user]);
@@ -71,7 +81,8 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     city,
     setLocation,
     isLocal,
-    loading
+    loading,
+    geohash,
   };
 
   return (
