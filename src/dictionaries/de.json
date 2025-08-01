@@ -115,6 +115,7 @@
     "services": {
         "title": "Dienstleistungsverzeichnis",
         "description": "Finden Sie die besten Fachleute in Ihrer Nähe.",
+        "searchPlaceholder": "Suche nach Dienstleistungen oder Fachleuten...",
         "filters": {
             "category": "Kategorie",
             "rating": "Bewertung",
@@ -354,11 +355,12 @@
         "my_account": "Mein Konto",
         "edit_profile": "Profil bearbeiten",
         "my_orders": "Meine Bestellungen",
+        "my_quotes": "Meine Angebote",
         "manage_subscription": "Abonnement verwalten",
         "logout": "Abmelden"
     },
     "tourism": {
-        "title": "Erkunden Sie Salvador",
+        "title": "Entdecken Sie Salvador",
         "description": "Entdecken Sie die historischen und kulturellen Schätze von Bahia.",
         "history": "Geschichte",
         "locations": {
