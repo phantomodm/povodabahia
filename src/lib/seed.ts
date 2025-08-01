@@ -27,7 +27,7 @@ async function seedDatabase() {
     { uid: 'premium_user', name: 'Premium User', email: 'premium@example.com', subscriptionTier: 'premium' },
     { uid: 'free_user_1', name: 'Jorge M.', email: 'jorge@example.com', subscriptionTier: 'free', age: 34, gender: 'male', interestedIn: 'female', datingUsername: 'JorgeM', datingBio: 'Apaixonado por samba e um bom papo na beira do mar.', interests: ['Música ao Vivo', 'Praia', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=jorge'] },
     { uid: 'free_user_2', name: 'Carla P.', email: 'carla@example.com', subscriptionTier: 'free', age: 29, gender: 'female', interestedIn: 'male', datingUsername: 'CarlaP', datingBio: 'Fotógrafa amadora e exploradora de novos sabores em Salvador.', interests: ['Fotografia', 'Viajar', 'Culinária'], photos: ['https://i.pravatar.cc/400?u=carla'] },
-    { uid: 'worker_user_1', name: 'Encanador Veloz', services: ['Encanador'], mainService: 'Encanador', rating: 4.9, reviews: 125 },
+    { uid: 'worker_user_1', name: 'Encanador Veloz', services: ['Encanador'], mainService: 'Encanador', rating: 4.9, reviews: 125, id: 'worker_user_1_id' },
   ];
   users.forEach(user => {
     const { uid, ...data } = user;
@@ -52,10 +52,10 @@ async function seedDatabase() {
     { title: 'Qual a melhor moqueca de Salvador?', author: 'Carla P.', authorAvatar: `https://i.pravatar.cc/150?u=carla`, category: 'Dicas Locais', answers: 1, createdAt: new Date() },
     { title: 'Dicas para o Carnaval 2025', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, category: 'Eventos', answers: 0, createdAt: new Date() },
   ];
-  questions.forEach(question => {
-    const ref = db.collection('questions').doc();
-    batch.set(ref, question);
-  });
+  const qRef = db.collection('questions').doc();
+  batch.set(qRef, questions[0]);
+  const aRef = qRef.collection('answers').doc();
+  batch.set(aRef, { content: 'A moqueca do Yemanjá é imperdível!', author: 'Jorge M.', authorAvatar: `https://i.pravatar.cc/150?u=jorge`, createdAt: new Date(), upvotes: 5, downvotes: 0 });
   console.log('Questions queued for seeding.');
 
   // Seed Reports (Journalism)
@@ -67,6 +67,46 @@ async function seedDatabase() {
     batch.set(ref, report);
   });
   console.log('Reports queued for seeding.');
+
+  // Seed Social Posts
+  const postRef = db.collection('posts').doc();
+  batch.set(postRef, { authorId: 'free_user_1', authorName: 'Jorge M.', authorAvatar: 'https://i.pravatar.cc/150?u=jorge', authorHandle: '@jorgem', content: 'Que dia lindo para uma caminhada no Farol da Barra!', likes: 15, commentsCount: 1, createdAt: new Date() });
+  const commentRef = postRef.collection('comments').doc();
+  batch.set(commentRef, { authorId: 'free_user_2', authorName: 'Carla P.', authorAvatar: 'https://i.pravatar.cc/150?u=carla', content: 'Aproveite! O pôr do sol aí é mágico.', createdAt: new Date() });
+  console.log('Social posts queued for seeding.');
+
+  // Seed Chats
+  const datingChatId = ['free_user_1', 'free_user_2'].sort().join('_');
+  const datingChatRef = db.collection('dating_chats').doc(datingChatId);
+  batch.set(datingChatRef, { participants: ['free_user_1', 'free_user_2'], lastMessage: 'Vamos combinar!', lastMessageTimestamp: new Date() });
+  const datingMsgRef = datingChatRef.collection('messages').doc();
+  batch.set(datingMsgRef, { senderId: 'free_user_1', content: 'Oi, tudo bem? Vi que também gosta de fotografia!', timestamp: new Date() });
+  const serviceChatId = ['free_user_1', 'worker_user_1_id'].sort().join('_');
+  const serviceChatRef = db.collection('service_chats').doc(serviceChatId);
+  batch.set(serviceChatRef, { participants: ['free_user_1', 'worker_user_1_id'], lastMessage: 'Preciso de um orçamento.', lastMessageTimestamp: new Date() });
+  console.log('Chats queued for seeding.');
+
+  // Seed Notifications
+  const notifRef = db.collection('notifications').doc();
+  batch.set(notifRef, { type: 'PATH_CROSSING', participants: ['free_user_1', 'free_user_2'], geohash: '75cmcrn', timestamp: new Date(), read: false, message: 'Você cruzou o caminho de um possível match!' });
+  console.log('Notifications queued for seeding.');
+  
+  // Seed User Activity & Location
+  const activityRef = db.collection('user_activity').doc();
+  batch.set(activityRef, { userId: 'free_user_1', actionType: 'VIEW_PRODUCT', payload: { productId: 'some_product_id', productName: 'Bolsa de Palha', productCategory: 'Acessórios' }, timestamp: new Date() });
+  const locationHistoryRef = db.collection('user_location_history').doc('free_user_1').collection('history').doc();
+  batch.set(locationHistoryRef, { geohash: '75cmcrn', latitude: -12.97, longitude: -38.51, timestamp: new Date() });
+  console.log('User tracking data queued for seeding.');
+
+  // Seed other collections
+  const videoRef = db.collection('videos').doc();
+  batch.set(videoRef, { videoUrl: 'placeholder.mp4', prompt: 'A cinematic video of Pelourinho', locationName: 'Pelourinho', geohash: '75cmcrn', city: 'Salvador, Bahia, Brazil', createdAt: new Date() });
+  const quoteRef = db.collection('quote_requests').doc();
+  batch.set(quoteRef, { userId: 'free_user_1', providerId: 'worker_user_1_id', description: 'Vazamento na pia da cozinha.', status: 'pending_analysis', createdAt: new Date() });
+  const locationCacheRef = db.collection('locations').doc('salvador_bahia_brazil');
+  batch.set(locationCacheRef, { city: 'Salvador, Bahia, Brazil', places: [{ name: 'Pelourinho', address: 'Pelourinho, Salvador - BA', rating: 4.8, type: 'tourist_attraction', geohash: '75cmcrn', googleMapsUrl: 'https://maps.google.com' }], updatedAt: new Date() });
+  console.log('Miscellaneous collections queued for seeding.');
+
 
   // Seed Video Prompts
   const videoPrompts = [
@@ -95,3 +135,5 @@ seedDatabase().then(() => {
     console.error(error);
     process.exit(1);
 });
+
+    
