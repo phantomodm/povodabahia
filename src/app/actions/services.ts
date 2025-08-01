@@ -7,6 +7,9 @@ import { getApps } from 'firebase-admin/app';
 import { logError } from './logging';
 import { remoteConfig } from '@/lib/firebase';
 import { getBoolean } from 'firebase/remote-config';
+import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 
 if (!getApps().length) {
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -70,5 +73,63 @@ export async function getServiceProviders() {
     } catch (error) {
         await logError(error as Error, { flow: 'getServiceProviders' });
         return { providers: [], workers: [] };
+    }
+}
+
+
+const QuoteRequestSchema = z.object({
+    providerId: z.string().min(1),
+    problemDescription: z.string().min(20, "Por favor, descreva o problema com mais detalhes."),
+    // In a future version, we would validate photo URLs here
+});
+
+/**
+ * Handles the submission of a quote request from a user to a service provider.
+ * In the future, this will trigger a Genkit flow for analysis.
+ * @param formData The form data from the quote request.
+ */
+export async function requestQuote(formData: FormData) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: "Você precisa estar logado para solicitar um orçamento." };
+    }
+
+    const parsed = QuoteRequestSchema.safeParse({
+        providerId: formData.get('providerId'),
+        problemDescription: formData.get('problemDescription'),
+    });
+
+    if (!parsed.success) {
+        return { error: parsed.error.errors[0].message };
+    }
+
+    try {
+        const { providerId, problemDescription } = parsed.data;
+
+        // In a real app, this would create a 'quote_requests' document
+        // and trigger a Genkit flow. For now, we simulate success.
+        console.log(`Quote request for provider ${providerId} by user ${user.uid}`);
+        console.log(`Description: ${problemDescription}`);
+
+        // Placeholder for AI flow logic:
+        // const analysis = await analyzeQuoteRequest({ description: problemDescription, photos: [] });
+        
+        await db.collection('quote_requests').add({
+            userId: user.uid,
+            providerId: providerId,
+            description: problemDescription,
+            status: 'pending_analysis',
+            createdAt: new Date(),
+        });
+
+        revalidatePath(`/services/quote/${providerId}`);
+        return { success: true };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'requestQuote',
+            userId: user.uid,
+        });
+        return { error: "Falha ao enviar a solicitação de orçamento." };
     }
 }

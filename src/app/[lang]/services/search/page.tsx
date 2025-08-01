@@ -69,7 +69,7 @@ export default async function ServicesSearchPage({
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     {provider.price && <p className="font-bold text-lg">{provider.price}</p>}
-                    <Button size="sm">{t.hire}</Button>
+                    <Button size="sm">Solicitar Orçamento</Button>
                   </div>
                 </CardContent>
               </Card>

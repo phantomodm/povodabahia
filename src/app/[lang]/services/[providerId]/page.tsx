@@ -3,7 +3,7 @@ import Image from "next/image";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Star, Award, Phone, MessageSquare, MapPin, GalleryHorizontal, StarHalf, StarOff } from "lucide-react";
+import { Star, Award, Phone, MessageSquare, MapPin, GalleryHorizontal, StarHalf, StarOff, FileText } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -54,6 +54,7 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
                 height={400}
                 className="w-full h-48 object-cover"
                 data-ai-hint={provider.hint}
+                aria-hidden="true"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
         </div>
@@ -78,11 +79,18 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
             </Card>
 
             <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" className="h-12"><Phone className="mr-2"/> {t.call}</Button>
-                <Link href={`/${lang}/services/chat/${providerId}`} className="w-full">
+                 <Button variant="outline" className="h-12"><Phone className="mr-2"/> {t.call}</Button>
+                 <Link href={`/${lang}/services/chat/${providerId}`} className="w-full">
                   <Button className="h-12 bg-accent hover:bg-accent/90 w-full"><MessageSquare className="mr-2"/> {t.chat}</Button>
                 </Link>
             </div>
+            
+             <Link href={`/${lang}/services/quote/${providerId}`} className="w-full">
+                <Button className="h-12 w-full" size="lg">
+                    <FileText className="mr-2 h-5 w-5" />
+                    Solicitar Orçamento
+                </Button>
+            </Link>
         </div>
 
         <div className="p-4 pt-0 space-y-6">
@@ -93,13 +101,13 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
             
              <div>
                 <h2 className="text-xl font-headline mb-4">{t.galleryTitle}</h2>
-                 <Carousel className="w-full">
+                 <Carousel className="w-full" aria-label="Galeria de fotos do trabalho do profissional">
                     <CarouselContent>
                         {provider.gallery.map((image) => (
                         <CarouselItem key={image.id} className="basis-1/2">
                             <Image
                                 src={image.url}
-                                alt="Gallery image"
+                                alt="Foto da galeria do profissional"
                                 width={300}
                                 height={200}
                                 className="w-full aspect-video object-cover rounded-lg"
@@ -108,8 +116,8 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
                         </CarouselItem>
                         ))}
                     </CarouselContent>
-                    <CarouselPrevious className="absolute left-2" />
-                    <CarouselNext className="absolute right-2" />
+                    <CarouselPrevious className="absolute left-2" aria-label="Foto anterior" />
+                    <CarouselNext className="absolute right-2" aria-label="Próxima foto" />
                 </Carousel>
             </div>
 
@@ -138,7 +146,7 @@ export default async function ProviderPage({ params: { lang, providerId } }: { p
                                         <AvatarFallback>{review.author.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <p className="font-bold text-sm">{review.author}</p>
-                                    <div className="flex items-center gap-0.5 ml-auto">
+                                    <div className="flex items-center gap-0.5 ml-auto" aria-label={`Avaliação: ${review.rating} de 5 estrelas`}>
                                         {[...Array(5)].map((_, i) => (
                                             <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground'}`}/>
                                         ))}
