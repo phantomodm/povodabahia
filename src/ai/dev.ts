@@ -17,3 +17,4 @@ import '@/ai/flows/generate-random-video.ts';
 import '@/ai/flows/generate-discovery-video.ts';
 import '@/ai/tools/discovery.ts';
 import '@/ai/flows/generate-travel-trends-article.ts';
+import '@/ai/flows/find-path-crossings.ts';

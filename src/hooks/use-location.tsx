@@ -4,6 +4,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import getHaversineDistance from '@/lib/haversine-distance';
 import { useGeolocation } from './use-geolocation';
+import { useAuth } from './use-auth';
+import { logUserLocation } from '@/app/actions/tracking';
 
 // Define known city coordinates
 const CITIES = {
@@ -22,6 +24,7 @@ type LocationState = {
 const LocationContext = createContext<LocationState | undefined>(undefined);
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
   const { location: coords, error: geoError } = useGeolocation();
   const [city, setCityState] = useState('Ilhéus'); // Default to Ilhéus
   const [isLocal, setIsLocal] = useState<boolean | null>(null);
@@ -49,13 +52,19 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         setCityState(distanceToIlheus < distanceToSalvador ? CITIES.ILHEUS.name : CITIES.SALVADOR.name);
         setIsLocal(false);
       }
+      
+      // Log user location for Caminhos Conectados feature
+      if (user) {
+          logUserLocation(user.uid, coords.latitude, coords.longitude);
+      }
+
     } else if (geoError) {
       // If geolocation fails, default to Ilhéus but allow override.
       setCityState('Ilhéus');
       setIsLocal(true); // Assume local if we can't determine otherwise
     }
     setLoading(false);
-  }, [coords, geoError]);
+  }, [coords, geoError, user]);
 
 
   const value = {
