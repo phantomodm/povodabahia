@@ -33,15 +33,15 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     // In a real app, you'd get this from remote config
     const workerEnrolledServicesLimit = 1;
 
-    const [preferredServices, setPreferredServices] = useState<typeof AVAILABLE_SERVICES>([]);
+    const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
 
-    const handleSelectService = (service: typeof AVAILABLE_SERVICES[0]) => {
+    const handleSelectService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setPreferredServices(prev => [...prev, service]);
         setAvailableServices(prev => prev.filter(s => s.id !== service.id));
     };
     
-    const handleRemoveService = (service: typeof AVAILABLE_SERVICES[0]) => {
+    const handleRemoveService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setAvailableServices(prev => [...prev, service].sort((a,b) => AVAILABLE_SERVICES.findIndex(s => s.id === a.id) - AVAILABLE_SERVICES.findIndex(s => s.id === b.id)));
         setPreferredServices(prev => prev.filter(s => s.id !== service.id));
     };
@@ -126,7 +126,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                         <h3 className="font-semibold text-2xl">Cadastro Concluído!</h3>
                         <p className="text-muted-foreground">Fique de olho no seu app para receber notificações de novos serviços na sua área. Boa sorte!</p>
                         <Button asChild>
-                           <a href={`/${lang}/services`}>Voltar para Serviços</a>
+                           <a href={`/${'pt'}/services`}>Voltar para Serviços</a>
                         </Button>
                     </CardContent>
                 );
