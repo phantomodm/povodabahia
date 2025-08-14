@@ -64,7 +64,7 @@ function AudioPlayer({ textToSpeak, title }: { textToSpeak: string, title: strin
 
 export default function JournalismPage() {
   const params = useParams<{ lang: Locale }>();
-  const lang = params.lang;
+  const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [reports, setReports] = useState<any[]>([]);
   const [promotions, setPromotions] = useState<any[]>([]);
@@ -91,8 +91,8 @@ export default function JournalismPage() {
   
   if (loading || !dictionary) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary!}>
-        <AppHeader lang={lang} dictionary={dictionary!} />
+      <MainLayout lang={lang} dictionary={dictionary || { nav: {} }}>
+        <AppHeader lang={lang} dictionary={dictionary || {}} />
         <div className="p-4 max-w-2xl mx-auto space-y-4">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-64 w-full" />
