@@ -8,6 +8,7 @@ import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
 import { getUserProfile } from "./users";
+import { moderateContent } from '@/ai/flows/moderate-content';
 
 const PostSchema = z.object({
   content: z.string().min(1, "O post não pode estar vazio.").max(280, "O post não pode ter mais de 280 caracteres."),
@@ -29,9 +30,15 @@ export async function createPost(formData: FormData) {
     return { error: parsed.error.errors[0].message };
   }
 
-  const userProfile = await getUserProfile(user.uid);
-
   try {
+    // Automatic Content Moderation
+    const moderationResult = await moderateContent({ text: parsed.data.content });
+    if (!moderationResult.isSafe) {
+        return { error: `Conteúdo impróprio: ${moderationResult.reason}` };
+    }
+
+    const userProfile = await getUserProfile(user.uid);
+
     await db.collection("posts").add({
       authorId: user.uid,
       authorName: userProfile?.name || user.email || "Usuário Anônimo",
@@ -48,7 +55,8 @@ export async function createPost(formData: FormData) {
     return { success: true };
   } catch (error) {
     await logError(error as Error, { flow: 'createPost', userId: user.uid });
-    return { error: "Falha ao criar o post." };
+    const errorMessage = error instanceof Error ? error.message : "Falha ao criar o post.";
+    return { error: errorMessage };
   }
 }
 
