@@ -55,8 +55,8 @@ export default function ForumPage() {
 
   if (loading || locationLoading || !dictionary) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary!}>
-        <AppHeader lang={lang} dictionary={dictionary!} />
+      <MainLayout lang={lang} dictionary={dictionary || { nav: {} }}>
+        <AppHeader lang={lang} dictionary={dictionary || { nav: {}, header: {}, profile_menu: {} }} />
         <div className="p-4 max-w-4xl mx-auto space-y-4">
           <Skeleton className="h-16 w-full" />
           {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
