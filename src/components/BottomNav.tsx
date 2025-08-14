@@ -19,7 +19,7 @@ export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: A
   ];
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t z-50">
+    <footer className="fixed bottom-0 left-0 right-0 bg-nav border-t z-50">
       <nav className="flex justify-around items-center h-16 max-w-2xl mx-auto">
         {navItems.map((item) => {
           const isActive = pathname === item.href || (item.href !== `/${lang}/` && pathname.startsWith(item.href));
@@ -28,12 +28,12 @@ export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: A
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center w-full h-full transition-colors duration-200",
-                isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                "flex flex-col items-center justify-center w-full h-full transition-colors duration-200 text-nav-foreground/70",
+                isActive ? "!text-nav-foreground" : "hover:text-nav-foreground"
               )}
             >
               <item.icon className="h-6 w-6" />
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className={cn("text-xs font-medium", isActive && "font-bold")}>{item.label}</span>
             </Link>
           );
         })}

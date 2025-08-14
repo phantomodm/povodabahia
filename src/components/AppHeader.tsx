@@ -122,7 +122,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const renderTitle = () => {
     const pageTitle = getTitle();
     if (typeof pageTitle === 'string') {
-        return <h1 className="text-xl font-headline text-center font-bold">{pageTitle}</h1>;
+        return <h1 className="text-xl font-headline text-center font-bold text-nav-foreground">{pageTitle}</h1>;
     }
     return pageTitle;
   }
@@ -130,16 +130,16 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const totalCartItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <header className="p-4 flex justify-between items-center sticky top-0 bg-background/80 backdrop-blur-sm z-10 border-b">
+    <header className="p-4 flex justify-between items-center sticky top-0 bg-nav text-nav-foreground z-10 border-b">
         <div className="flex items-center gap-2">
         {showBackButton ? (
-             <Link href={`/${lang}/`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+             <Link href={`/${lang}/`} className="flex items-center gap-2 text-sm hover:text-nav-foreground/80 transition-colors">
                 <ArrowLeft className="w-5 h-5" />
              </Link>
         ) : (
             <Sheet>
                 <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">{tNav.menu}</span>
                 </Button>
@@ -181,7 +181,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       <div className="flex items-center gap-1">
         <ModeSwitcher />
         <LocaleSwitcher />
-         <Button asChild variant="ghost" size="icon" className="relative">
+         <Button asChild variant="ghost" size="icon" className="relative text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
             <Link href={`/${lang}/checkout`}>
                 <ShoppingCart className="h-6 w-6" />
                 {totalCartItems > 0 && (
@@ -194,7 +194,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         {user ? (
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                     <Button variant="ghost" className="relative h-8 w-8 rounded-full text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
                         <Avatar className="h-9 w-9">
                             <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
                             <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
@@ -235,7 +235,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
             </DropdownMenu>
         ) : (
             <Link href={`/${lang}/login`}>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
                     <LogIn className="h-6 w-6" />
                     <span className="sr-only">{tNav.profile}</span>
                 </Button>
