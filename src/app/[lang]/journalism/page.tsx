@@ -29,6 +29,7 @@ import { SponsoredContent } from "@/components/SponsoredContent";
 import { useState, useEffect, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateSpeech } from "@/ai/flows/generate-speech";
+import { useParams } from "next/navigation";
 
 function AudioPlayer({ textToSpeak, title }: { textToSpeak: string, title: string }) {
     const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
@@ -61,7 +62,9 @@ function AudioPlayer({ textToSpeak, title }: { textToSpeak: string, title: strin
     );
 }
 
-export default function JournalismPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function JournalismPage() {
+  const params = useParams<{ lang: Locale }>();
+  const lang = params.lang;
   const [dictionary, setDictionary] = useState<any>(null);
   const [reports, setReports] = useState<any[]>([]);
   const [promotions, setPromotions] = useState<any[]>([]);
@@ -161,13 +164,20 @@ export default function JournalismPage({ params: { lang } }: { params: { lang: L
                   <p className="whitespace-pre-wrap">{report.summary}</p>
                   {report.imageUrl && (
                      <div className="mt-4 rounded-lg overflow-hidden border">
-                      <Image
-                        src={report.imageUrl}
-                        alt={report.title}
-                        width={600}
-                        height={400}
-                        className="w-full h-auto object-cover"
-                      />
+                      {report.status === 'processing' ? (
+                        <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center">
+                            <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
+                            <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
+                        </div>
+                      ) : (
+                        <Image
+                            src={report.imageUrl}
+                            alt={report.title}
+                            width={600}
+                            height={400}
+                            className="w-full h-auto object-cover"
+                        />
+                      )}
                      </div>
                   )}
                 </CardContent>
