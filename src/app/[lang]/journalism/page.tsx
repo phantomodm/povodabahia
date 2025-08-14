@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -26,10 +27,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { SponsoredContent } from "@/components/SponsoredContent";
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useTransition, Fragment } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateSpeech } from "@/ai/flows/generate-speech";
 import { useParams } from "next/navigation";
+import React from "react";
 
 function AudioPlayer({ textToSpeak, title }: { textToSpeak: string, title: string }) {
     const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export default function JournalismPage() {
   
   if (loading || !dictionary) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary || { nav: {} }}>
+      <MainLayout lang={lang} dictionary={dictionary || { nav: {}, header: {}, profile_menu: {} }}>
         <AppHeader lang={lang} dictionary={dictionary || { nav: {}, header: {}, profile_menu: {} }} />
         <div className="p-4 max-w-2xl mx-auto space-y-4">
             <Skeleton className="h-32 w-full" />
@@ -143,8 +145,8 @@ export default function JournalismPage() {
 
         <div className="space-y-4">
           {reports.map((report: any, index: number) => (
-            <>
-              <Card key={report.id}>
+            <React.Fragment key={report.id}>
+              <Card>
                 <CardHeader className="p-4">
                   <div className="flex items-center gap-3">
                     <Avatar>
@@ -199,7 +201,7 @@ export default function JournalismPage() {
                 </CardFooter>
               </Card>
               {index === 0 && firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}
-            </>
+            </React.Fragment>
           ))}
         </div>
       </div>
