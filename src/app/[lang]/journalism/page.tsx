@@ -92,7 +92,7 @@ export default function JournalismPage() {
   if (loading || !dictionary) {
     return (
       <MainLayout lang={lang} dictionary={dictionary || { nav: {} }}>
-        <AppHeader lang={lang} dictionary={dictionary || {}} />
+        <AppHeader lang={lang} dictionary={dictionary || { nav: {}, header: {}, profile_menu: {} }} />
         <div className="p-4 max-w-2xl mx-auto space-y-4">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-64 w-full" />
