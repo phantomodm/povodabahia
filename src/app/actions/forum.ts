@@ -6,6 +6,7 @@ import { logError } from './logging';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
+import { moderateContent } from '@/ai/flows/moderate-content';
 
 const QuestionSchema = z.object({
   title: z.string().min(10, "O título precisa ter pelo menos 10 caracteres."),
@@ -27,6 +28,12 @@ export async function createQuestion(formData: FormData) {
   }
 
   try {
+    const fullText = `${parsed.data.title} ${parsed.data.content || ''}`;
+    const moderationResult = await moderateContent({ text: fullText });
+    if (!moderationResult.isSafe) {
+        return { error: `Conteúdo impróprio: ${moderationResult.reason}` };
+    }
+
     const docRef = await db.collection("questions").add({
       ...parsed.data,
       // In a real app, author info would come from the logged-in user
