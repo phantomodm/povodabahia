@@ -26,8 +26,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocation } from "@/hooks/use-location";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useParams } from "next/navigation";
 
-export default function ForumPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function ForumPage() {
+  const params = useParams<{ lang: Locale }>();
+  const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [questions, setQuestions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
