@@ -68,7 +68,14 @@ export async function getQuestions(geohash?: string) {
         if (snapshot.empty) {
             return [];
         }
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return { 
+                id: doc.id, 
+                ...data,
+                createdAt: data.createdAt.toDate().toISOString(),
+            }
+        });
     } catch (error) {
         await logError(error as Error, { flow: 'getQuestions', geohash });
         return [];
