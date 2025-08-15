@@ -158,14 +158,14 @@
         "subscriptionTerms": "Durch das Abonnieren stimmen Sie unseren Nutzungsbedingungen zu. Die Abrechnung erfolgt monatlich.",
         "essentialPlan": {
             "title": "Plan Conexão Essencial",
-            "price": "R$ 5,00 /Monat",
+            "price": "Gratis",
             "action": "Kostenlos fortfahren",
             "features": [
                 "Erstellen und bearbeiten Sie Ihr vollständiges Profil (Limit: 5 Fotos), Ihre Biografie und grundlegende Interessen.",
                 "Profile anderer Mitglieder in Ihrer Region anzeigen.",
                 "Täglich bis zu 50 Profile liken oder ablehnen.",
                 "Benachrichtigungen bei gegenseitigem Interesse (Match!) erhalten.",
-                "Text-Chat mit Ihren Matches.",
+                "Text-Chat mit Ihren Matches (Limit: 5 Nachrichten pro Chat).",
                 "Liste der von Ihnen gelikten Profile anzeigen.",
                 "Zugang zu einer grundlegenden Liste von vorgeschlagenen Orten für Dates.",
                 "Standard-Sicherheitsfunktionen (Tipps, Melden, Blockieren)."

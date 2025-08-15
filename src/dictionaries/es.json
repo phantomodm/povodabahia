@@ -158,14 +158,14 @@
         "subscriptionTerms": "Al suscribirte, aceptas nuestros Términos de Uso. Facturación mensual.",
         "essentialPlan": {
             "title": "Plan Conexión Esencial",
-            "price": "R$ 5,00 /mes",
+            "price": "Gratis",
             "action": "Continuar Gratis",
             "features": [
                 "Crea y edita tu perfil completo (límite de 5 fotos), biografía e intereses básicos.",
                 "Ver perfiles de otros miembros en tu región.",
                 "Dar 'me gusta' o descartar hasta 50 perfiles diarios.",
                 "Recibir notificaciones de matches mutuos.",
-                "Chat de texto con tus matches.",
+                "Chat de texto con tus matches (límite de 5 mensajes por chat).",
                 "Ver la lista de perfiles a los que ya les diste 'me gusta'.",
                 "Acceso a una lista básica de lugares para citas.",
                 "Funciones de seguridad estándar (consejos, denuncias, bloqueos)."

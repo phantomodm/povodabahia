@@ -15,7 +15,7 @@
         "by": "por",
         "replies": "respostas",
         "forum": {
-            "bestMoqueca": "Melhor moqueca de Salvador?",
+            "bestMoqueca": "Qual a melhor moqueca de Salvador?",
             "carnivalTips": "Dicas para o Carnaval 2025"
         },
         "localNews": "Notícias Locais",
@@ -165,7 +165,7 @@
                 "Veja perfis de outros membros na sua região.",
                 "Curta ou descarte até 50 perfis diariamente.",
                 "Receba notificações de matches mútuos.",
-                "Converse por texto com seus matches (limite de 5 mensagens).",
+                "Converse por texto com seus matches (limite de 5 mensagens por chat).",
                 "Veja a lista de perfis que você já curtiu.",
                 "Acesso a uma lista básica de sugestões de locais para encontros.",
                 "Recursos de segurança padrão (dicas, denúncia, bloqueio)."
@@ -290,6 +290,7 @@
         "dashboard": "Painel de Controle",
         "moderate": "Moderação",
         "users": "Usuários",
+        "logs": "Logs",
         "platform_admin": "Admin da Plataforma"
     },
     "seller_dashboard": {

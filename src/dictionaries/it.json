@@ -158,14 +158,14 @@
         "subscriptionTerms": "Abbonandoti, accetti i nostri Termini di Utilizzo. Fatturazione mensile.",
         "essentialPlan": {
             "title": "Piano Connessione Essenziale",
-            "price": "R$ 5,00 /mese",
+            "price": "Gratis",
             "action": "Continua gratuitamente",
             "features": [
                 "Crea e modifica il tuo profilo completo (limite 5 foto), biografia e interessi di base.",
                 "Visualizza i profili di altri membri nella tua regione.",
                 "Metti 'mi piace' o scarta fino a 50 profili al giorno.",
                 "Ricevi notifiche in caso di match reciproci.",
-                "Chat testuale con i tuoi match.",
+                "Chat testuale con i tuoi match (limite di 5 messaggi per chat).",
                 "Vedi l'elenco dei profili a cui hai già messo 'mi piace'.",
                 "Accedi a un elenco di base di luoghi suggeriti per appuntamenti.",
                 "Funzioni di sicurezza standard (suggerimenti, segnalazioni, blocchi)."
@@ -290,6 +290,7 @@
         "dashboard": "Pannello di Controllo",
         "moderate": "Moderazione",
         "users": "Utenti",
+        "logs": "Logs",
         "platform_admin": "Amministratore della Piattaforma"
     },
     "seller_dashboard": {

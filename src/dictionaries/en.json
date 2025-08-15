@@ -158,14 +158,14 @@
         "subscriptionTerms": "By subscribing, you agree to our Terms of Use. Billed monthly.",
         "essentialPlan": {
             "title": "Essential Connection Plan",
-            "price": "R$ 5.00 /month",
+            "price": "Free",
             "action": "Continue for Free",
             "features": [
                 "Create and edit your full profile (limit 5 photos), bio, and basic interests.",
                 "View profiles of other members in your region.",
                 "Like or pass on up to 50 profiles daily.",
                 "Receive notifications on mutual matches.",
-                "Text chat with your mutual matches.",
+                "Text chat with your mutual matches (limit 5 messages per chat).",
                 "See the list of profiles you've already liked.",
                 "Access a basic list of suggested date spots.",
                 "Standard safety features (tips, reporting, blocking)."
@@ -290,6 +290,7 @@
         "dashboard": "Dashboard",
         "moderate": "Moderation",
         "users": "Users",
+        "logs": "Logs",
         "platform_admin": "Platform Admin"
     },
     "seller_dashboard": {

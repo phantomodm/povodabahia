@@ -158,14 +158,14 @@
         "subscriptionTerms": "En vous abonnant, vous acceptez nos Conditions d'utilisation. Facturation mensuelle.",
         "essentialPlan": {
             "title": "Plan Connexion Essentielle",
-            "price": "R$ 5,00 /mois",
+            "price": "Gratuit",
             "action": "Continuer gratuitement",
             "features": [
                 "Créez et modifiez votre profil complet (limite de 5 photos), votre biographie et vos centres d'intérêt de base.",
                 "Consultez les profils d'autres membres de votre région.",
                 "Aimez ou passez jusqu'à 50 profils par jour.",
                 "Recevez des notifications en cas de match mutuel.",
-                "Discutez par texte avec vos matchs.",
+                "Discutez par texte avec vos matchs (limite de 5 messages par chat).",
                 "Consultez la liste des profils que vous avez aimés.",
                 "Accédez à une liste de base de lieux de rendez-vous suggérés.",
                 "Fonctionnalités de sécurité standard (conseils, signalement, blocage)."
