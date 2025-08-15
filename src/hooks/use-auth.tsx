@@ -6,6 +6,12 @@ import { User, onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/a
 import { auth } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
+declare global {
+  interface Window {
+    recaptchaVerifier: any; // Use 'any' or a more specific type if you have one
+  }
+}
+
 type AuthState = {
   user: User | null;
   loading: boolean;

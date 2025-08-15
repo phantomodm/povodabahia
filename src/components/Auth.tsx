@@ -24,13 +24,78 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { Terminal } from "lucide-react";
+import { Terminal, LoaderCircle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useFormState, useFormStatus } from "react-dom";
+import { sendPasswordReset } from "@/app/actions/auth";
 
 // You can create your own SVG icons or use a library like lucide-react
 const GoogleIcon = () => <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.87 0-7-3.13-7-7s3.13-7 7-7c2.04 0 3.92.82 5.24 2.1l2.5-2.5C18.68 1.94 15.48 0 12.48 0 5.88 0 0 5.88 0 12.48s5.88 12.48 12.48 12.48c7.1 0 12.28-4.8 12.28-12.02 0-.76-.08-1.48-.2-2.16H12.48z"/></svg>;
 const FacebookIcon = () => <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 fill-current"><title>Facebook</title><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>;
 const AppleIcon = () => <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 fill-current"><title>Apple</title><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.96 3.014-2.117 3.675-.536 9.156 1.649 12.132.95.732 2.064 1.624 3.486 1.612 1.375-.012 1.832-.686 3.424-.686s1.95.672 3.424.686c1.446.012 2.45-.82 3.397-1.57.88-.732 1.252-1.235 1.252-1.25s-2.03-1.41-2.03-3.834c0-2.22 1.68-3.33 1.74-3.37-.107-.027-2.91-1.12-2.937-3.447-.028-2.126 1.832-3.13 1.95-3.2.02-.008-2.04-1.25-3.83-1.15-.92.05-1.83.52-2.41.52zm-.034-4.83c.88-.042 1.74.52 2.22.52.48.014 1.48-.614 2.58-.537 1.25.042 2.58.747 3.398 1.935-1.02.66-2.16 1.1-3.414 1.05-1.51-.06-2.83-1-3.73-1.02-.92.014-1.91.562-2.58.562-1.223.014-2.53-1.02-3.56-2.11-.1-.12.44-.76 1.09-1.35s1.2-1.11 2.02-1.05z"/></svg>;
 
+
+function PasswordResetDialog() {
+    const { toast } = useToast();
+    const [state, formAction] = useFormState(sendPasswordReset, { success: false, error: null, message: null });
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (state.error) {
+            toast({ variant: 'destructive', title: 'Erro', description: state.error });
+        }
+        if (state.success) {
+            toast({ title: 'Sucesso', description: state.message });
+            setOpen(false); // Close dialog on success
+        }
+    }, [state, toast]);
+    
+    function SubmitButton() {
+        const { pending } = useFormStatus();
+        return (
+            <Button type="submit" disabled={pending} className="w-full">
+                 {pending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                Enviar Link
+            </Button>
+        )
+    }
+
+    return (
+        <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogTrigger asChild>
+                <Button variant="link" className="p-0 h-auto text-sm">Esqueceu a senha?</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                 <form action={formAction}>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Redefinir Senha</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Digite seu email abaixo. Se uma conta existir, enviaremos um link para você redefinir sua senha.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <div className="py-4">
+                        <Label htmlFor="reset-email">Email</Label>
+                        <Input id="reset-email" name="email" type="email" placeholder="seu@email.com" required />
+                    </div>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <SubmitButton />
+                    </AlertDialogFooter>
+                </form>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
 
 export function Auth({ dictionary }: { dictionary: any }) {
   const { user, loading } = useAuth();
@@ -51,7 +116,7 @@ export function Auth({ dictionary }: { dictionary: any }) {
       router.push('/');
     }
     // Set up reCAPTCHA verifier
-    if (!auth.currentUser) {
+    if (typeof window !== 'undefined' && !window.recaptchaVerifier) {
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
             'size': 'invisible',
             'callback': (response: any) => {
@@ -113,7 +178,9 @@ export function Auth({ dictionary }: { dictionary: any }) {
          // Reset reCAPTCHA
         window.recaptchaVerifier.render().then((widgetId: any) => {
             // @ts-ignore
-            grecaptcha.reset(widgetId);
+            if (typeof grecaptcha !== 'undefined') {
+                grecaptcha.reset(widgetId);
+            }
         });
       }
   }
@@ -174,6 +241,9 @@ export function Auth({ dictionary }: { dictionary: any }) {
                                     <Label htmlFor="signin-password">Senha</Label>
                                     <Input id="signin-password" type="password" placeholder="Sua senha" value={password} onChange={e => setPassword(e.target.value)} required />
                                 </div>
+                                <div className="text-right">
+                                    <PasswordResetDialog />
+                                </div>
                                 <Button type="submit" className="w-full bg-accent hover:bg-accent/90">Entrar</Button>
                             </form>
                         </TabsContent>
@@ -233,5 +303,3 @@ export function Auth({ dictionary }: { dictionary: any }) {
     </Card>
   )
 }
-
-    
