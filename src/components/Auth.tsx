@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { 
@@ -14,7 +14,8 @@ import {
   PhoneAuthProvider,
   signInWithPhoneNumber,
   RecaptchaVerifier,
-  ConfirmationResult
+  ConfirmationResult,
+  updateProfile
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Button } from "./ui/button";
@@ -24,7 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { Terminal, LoaderCircle } from "lucide-react";
+import { Terminal, LoaderCircle, Check, CircleX } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +39,9 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useFormState, useFormStatus } from "react-dom";
 import { sendPasswordReset } from "@/app/actions/auth";
+import { checkDisplayNameExists, checkEmailExists, createUserProfile } from "@/app/actions/users";
+import { debounce } from "lodash";
+import { cn } from "@/lib/utils";
 
 // You can create your own SVG icons or use a library like lucide-react
 const GoogleIcon = () => <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.87 0-7-3.13-7-7s3.13-7 7-7c2.04 0 3.92.82 5.24 2.1l2.5-2.5C18.68 1.94 15.48 0 12.48 0 5.88 0 0 5.88 0 12.48s5.88 12.48 12.48 12.48c7.1 0 12.28-4.8 12.28-12.02 0-.76-.08-1.48-.2-2.16H12.48z"/></svg>;
@@ -97,6 +101,14 @@ function PasswordResetDialog() {
     );
 }
 
+// --- Validation State ---
+type ValidationStatus = 'idle' | 'checking' | 'valid' | 'invalid';
+interface ValidationState {
+    status: ValidationStatus;
+    message: string | null;
+}
+const initialValidationState: ValidationState = { status: 'idle', message: null };
+
 export function Auth({ dictionary }: { dictionary: any }) {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -104,12 +116,54 @@ export function Auth({ dictionary }: { dictionary: any }) {
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   
   const [error, setError] = useState<string | null>(null);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [otpSent, setOtpSent] = useState(false);
+
+  // --- Real-time validation states ---
+  const [emailValidation, setEmailValidation] = useState<ValidationState>(initialValidationState);
+  const [nameValidation, setNameValidation] = useState<ValidationState>(initialValidationState);
+
+  // --- Debounced Checkers ---
+  const checkEmail = useCallback(debounce(async (value: string) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        setEmailValidation({ status: 'invalid', message: 'Por favor, insira um email válido.' });
+        return;
+    }
+    setEmailValidation({ status: 'checking', message: null });
+    const { exists } = await checkEmailExists(value);
+    setEmailValidation({
+        status: exists ? 'invalid' : 'valid',
+        message: exists ? 'Este email já está em uso.' : null
+    });
+  }, 500), []);
+
+  const checkName = useCallback(debounce(async (value: string) => {
+    if (value.length < 3) {
+        setNameValidation({ status: 'invalid', message: 'O nome deve ter pelo menos 3 caracteres.' });
+        return;
+    }
+    setNameValidation({ status: 'checking', message: null });
+    const { exists } = await checkDisplayNameExists(value);
+    setNameValidation({
+        status: exists ? 'invalid' : 'valid',
+        message: exists ? 'Este nome de exibição já está em uso.' : null
+    });
+  }, 500), []);
+
+  // --- Use Effects for Validation ---
+  useEffect(() => {
+    if (email) checkEmail(email);
+  }, [email, checkEmail]);
+
+  useEffect(() => {
+    if (displayName) checkName(displayName);
+  }, [displayName, checkName]);
+  
 
   useEffect(() => {
     if (user && !loading) {
@@ -129,8 +183,17 @@ export function Auth({ dictionary }: { dictionary: any }) {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (emailValidation.status !== 'valid' || nameValidation.status !== 'valid') {
+        setError("Por favor, corrija os erros antes de continuar.");
+        return;
+    }
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      // Set the display name for the new user in Firebase Auth
+      await updateProfile(userCredential.user, { displayName });
+      // Create the user profile document in Firestore
+      await createUserProfile(userCredential.user.uid, { name: displayName, email: email });
+
       toast({ title: "Conta criada com sucesso!", description: "Você será redirecionado." });
     } catch (error: any) {
       setError(error.message);
@@ -199,6 +262,14 @@ export function Auth({ dictionary }: { dictionary: any }) {
         setError(error.message);
       }
   }
+  
+  const ValidationIndicator = ({ state }: { state: ValidationState }) => {
+    if (state.status === 'checking') return <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin" />;
+    if (state.status === 'valid') return <Check className="h-4 w-4 text-green-500" />;
+    if (state.status === 'invalid') return <CircleX className="h-4 w-4 text-red-500" />;
+    return null;
+  };
+
 
   if (loading) {
       return <div>Carregando...</div>
@@ -250,14 +321,26 @@ export function Auth({ dictionary }: { dictionary: any }) {
                         <TabsContent value="signup" className="space-y-4 pt-4">
                             <form onSubmit={handleSignUp} className="space-y-4">
                                 <div className="space-y-1">
+                                    <Label htmlFor="signup-name">Nome de Exibição</Label>
+                                    <div className="relative">
+                                        <Input id="signup-name" type="text" placeholder="Como você quer ser chamado(a)" value={displayName} onChange={e => setDisplayName(e.target.value)} required />
+                                        <div className="absolute inset-y-0 right-3 flex items-center"><ValidationIndicator state={nameValidation} /></div>
+                                    </div>
+                                    {nameValidation.status === 'invalid' && <p className="text-xs text-red-500">{nameValidation.message}</p>}
+                                </div>
+                                <div className="space-y-1">
                                     <Label htmlFor="signup-email">Email</Label>
-                                    <Input id="signup-email" type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} required />
+                                     <div className="relative">
+                                        <Input id="signup-email" type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} required />
+                                        <div className="absolute inset-y-0 right-3 flex items-center"><ValidationIndicator state={emailValidation} /></div>
+                                     </div>
+                                    {emailValidation.status === 'invalid' && <p className="text-xs text-red-500">{emailValidation.message}</p>}
                                 </div>
                                 <div className="space-y-1">
                                     <Label htmlFor="signup-password">Senha</Label>
                                     <Input id="signup-password" type="password" placeholder="Crie uma senha forte" value={password} onChange={e => setPassword(e.target.value)} required />
                                 </div>
-                                <Button type="submit" className="w-full bg-accent hover:bg-accent/90">Criar Conta</Button>
+                                <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={emailValidation.status !== 'valid' || nameValidation.status !== 'valid'}>Criar Conta</Button>
                             </form>
                         </TabsContent>
                     </Tabs>

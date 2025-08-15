@@ -190,3 +190,58 @@ export async function getNotificationsForUser() {
     return { error: 'Failed to fetch notifications.', data: [] };
   }
 }
+
+/**
+ * Checks if a display name is already in use.
+ * @param name The display name to check.
+ */
+export async function checkDisplayNameExists(name: string) {
+  try {
+    const snapshot = await db.collection('users').where('name', '==', name).limit(1).get();
+    return { exists: !snapshot.empty };
+  } catch (error) {
+    await logError(error as Error, { flow: 'checkDisplayNameExists', name });
+    return { exists: false, error: 'Failed to check display name.' };
+  }
+}
+
+/**
+ * Checks if an email is already registered with Firebase Auth.
+ * @param email The email to check.
+ */
+export async function checkEmailExists(email: string) {
+  try {
+    await auth.getUserByEmail(email);
+    return { exists: true };
+  } catch (error: any) {
+    if (error.code === 'auth/user-not-found') {
+      return { exists: false };
+    }
+    await logError(error, { flow: 'checkEmailExists', email });
+    return { exists: false, error: 'Failed to check email.' };
+  }
+}
+
+/**
+ * Creates a user profile document in Firestore.
+ * @param uid The user's unique ID from Firebase Auth.
+ * @param data The initial data for the user's profile.
+ */
+export async function createUserProfile(uid: string, data: { name: string; email: string }) {
+    if (!uid || !data.name || !data.email) {
+        return { error: 'User ID, name, and email are required.' };
+    }
+    try {
+        const userRef = db.collection('users').doc(uid);
+        await userRef.set({
+            ...data,
+            createdAt: new Date(),
+            roles: ['user'], // Assign default role
+            subscriptionTier: 'free',
+        }, { merge: true });
+        return { success: true };
+    } catch (error) {
+        await logError(error as Error, { flow: 'createUserProfile', uid });
+        return { error: 'Failed to create user profile.' };
+    }
+}
