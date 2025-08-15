@@ -4,11 +4,12 @@
 import { useState, useTransition } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical } from "lucide-react";
+import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
+import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 
 const TOTAL_STEPS = 2;
 
@@ -44,6 +45,16 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const handleRemoveService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setAvailableServices(prev => [...prev, service].sort((a,b) => AVAILABLE_SERVICES.findIndex(s => s.id === a.id) - AVAILABLE_SERVICES.findIndex(s => s.id === b.id)));
         setPreferredServices(prev => prev.filter(s => s.id !== service.id));
+    };
+
+    const onDragEnd = (result: DropResult) => {
+        if (!result.destination) return;
+
+        const items = Array.from(preferredServices);
+        const [reorderedItem] = items.splice(result.source.index, 1);
+        items.splice(result.destination.index, 0, reorderedItem);
+
+        setPreferredServices(items);
     };
 
     const handleSubmit = () => {
@@ -107,16 +118,28 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                                 Organize os serviços na ordem que você prefere receber. Inicialmente, você será notificado apenas para o seu serviço principal.
                             </p>
                         </div>
-                         {/* This is a simplified list. A real implementation would use a drag-and-drop library. */}
-                        <div className="space-y-2">
-                             {preferredServices.map((service, index) => (
-                                <Card key={service.id} className="p-3 flex items-center gap-3 bg-secondary" aria-label={`${index + 1}: ${service.name}`}>
-                                    <GripVertical className="h-5 w-5 text-muted-foreground" aria-hidden="true"/>
-                                    <span className="font-semibold">{index + 1}. {service.name}</span>
-                                    {index < workerEnrolledServicesLimit && <Badge className="ml-auto">Inscrito</Badge>}
-                                </Card>
-                            ))}
-                        </div>
+                        <DragDropContext onDragEnd={onDragEnd}>
+                            <Droppable droppableId="services">
+                                {(provided) => (
+                                    <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
+                                        {preferredServices.map((service, index) => (
+                                            <Draggable key={service.id} draggableId={service.id} index={index}>
+                                                {(provided) => (
+                                                    <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+                                                        <Card className="p-3 flex items-center gap-3 bg-secondary" aria-label={`${index + 1}: ${service.name}`}>
+                                                            <GripVertical className="h-5 w-5 text-muted-foreground" aria-hidden="true"/>
+                                                            <span className="font-semibold">{service.name}</span>
+                                                            {index < workerEnrolledServicesLimit && <Badge className="ml-auto">Principal</Badge>}
+                                                        </Card>
+                                                    </div>
+                                                )}
+                                            </Draggable>
+                                        ))}
+                                        {provided.placeholder}
+                                    </div>
+                                )}
+                            </Droppable>
+                        </DragDropContext>
                     </CardContent>
                 );
             default:
@@ -168,42 +191,3 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         </div>
     );
 }
-
-// Dummy icons for UI, not used in logic
-const XCircle = (props: React.ComponentProps<'svg'>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <circle cx="12" cy="12" r="10" />
-    <path d="m15 9-6 6" />
-    <path d="m9 9 6 6" />
-  </svg>
-);
-
-const PlusCircle = (props: React.ComponentProps<'svg'>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <circle cx="12" cy="12" r="10" />
-    <path d="M8 12h8" />
-    <path d="M12 8v8" />
-  </svg>
-);

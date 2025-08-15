@@ -139,6 +139,7 @@ export async function getAllUsers() {
                 displayName: profile?.name || user.displayName || 'N/A',
                 photoURL: user.photoURL,
                 disabled: user.disabled,
+                emailVerified: user.emailVerified,
                 creationTime: new Date(user.metadata.creationTime).toLocaleDateString(),
                 lastSignInTime: new Date(user.metadata.lastSignInTime).toLocaleDateString(),
                 subscriptionTier: profile?.subscriptionTier || 'free',

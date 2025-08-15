@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getAllUsers } from "@/app/actions/users";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, ShieldAlert } from "lucide-react";
 
 export default async function AdminUsersPage() {
     const { data: users, error } = await getAllUsers();
@@ -31,6 +32,7 @@ export default async function AdminUsersPage() {
                             <TableRow>
                                 <TableHead>Usuário</TableHead>
                                 <TableHead>Email</TableHead>
+                                <TableHead>Verificado</TableHead>
                                 <TableHead>Plano</TableHead>
                                 <TableHead>Último Login</TableHead>
                                 <TableHead>UID</TableHead>
@@ -49,6 +51,19 @@ export default async function AdminUsersPage() {
                                         </div>
                                     </TableCell>
                                     <TableCell>{user.email}</TableCell>
+                                    <TableCell>
+                                        {user.emailVerified ? (
+                                            <Badge variant="secondary" className="text-green-600 border-green-500/50">
+                                                <CheckCircle2 className="mr-1 h-3 w-3" />
+                                                Verificado
+                                            </Badge>
+                                        ) : (
+                                            <Badge variant="destructive">
+                                                <ShieldAlert className="mr-1 h-3 w-3" />
+                                                Não Verificado
+                                            </Badge>
+                                        )}
+                                    </TableCell>
                                     <TableCell>
                                         <Badge variant={user.subscriptionTier === 'premium' ? 'default' : 'secondary'}>
                                             {user.subscriptionTier}
