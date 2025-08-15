@@ -18,6 +18,7 @@ import { z } from 'genkit';
 
 const GenerateArticleInputSchema = z.object({
   topic: z.string().describe('The topic for the article to be written about.'),
+  callToAction: z.string().optional().describe('An optional call-to-action to append at the end of the article.'),
 });
 export type GenerateArticleInput = z.infer<typeof GenerateArticleInputSchema>;
 
@@ -50,6 +51,11 @@ Based on the topic, provide the following:
 2.  **Content**: A well-written article, at least three paragraphs long, in Brazilian Portuguese. It should be informative and engaging for the local community.
 3.  **Category**: The single most relevant category from this list: "Turismo", "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente".
 4.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a professional, photorealistic image that visually represents the essence of the article.
+
+{{#if callToAction}}
+After writing the article content, append the following call-to-action text exactly as it is written, including any markdown formatting for links.
+Call to Action: {{{callToAction}}}
+{{/if}}
 `
 });
 
@@ -92,7 +98,7 @@ const generateArticleFlow = ai.defineFlow(
           createdAt: new Date(),
           originalContent: generatedContent.content,
           title: generatedContent.title,
-          summary: generatedContent.content.substring(0, 250) + '...', // Create a summary from the content
+          summary: generatedContent.content, // Store the full content as summary for display
           category: generatedContent.category,
           imageUrl: media.url,
           status: 'published'

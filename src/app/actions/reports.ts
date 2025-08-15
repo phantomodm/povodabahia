@@ -1,5 +1,5 @@
 
-"use server";
+'use server';
 
 import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processReport } from "@/ai/flows/process-report";
 import { generateArticle } from '@/ai/flows/generate-article';
+import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
+import { getUserProfile } from './users';
 
 
 const ReportSchema = z.object({
@@ -20,6 +22,11 @@ const ReportSchema = z.object({
 });
 
 export async function createReport(formData: FormData) {
+  const user = await getAuthenticatedUser();
+   if (!user) {
+    return { error: "Você precisa estar logado para postar." };
+  }
+
   const parsed = ReportSchema.safeParse({
     content: formData.get("content"),
     topic: formData.get("topic"),
@@ -35,10 +42,35 @@ export async function createReport(formData: FormData) {
   const { generationMode, topic, content, location, category } = parsed.data;
 
   try {
+    const authorProfile = await getUserProfile(user.uid);
+    const authorName = authorProfile?.name || 'Usuário Anônimo';
+    const authorAvatar = authorProfile?.photos?.[0] || `https://i.pravatar.cc/150?u=${user.uid}`;
+    const authorHandle = user.email || `@usuario_${user.uid.substring(0,5)}`;
+
     if (generationMode === 'ai' && topic) {
-        // AI generates the full article from a topic
-        const result = await generateArticle({ topic });
+        // --- CTA Generation for Guides ---
+        let callToAction: string | undefined = undefined;
+        const userRoles = authorProfile?.roles || [];
+
+        if (userRoles.includes('vendor')) {
+            const productSnapshot = await db.collection('products')
+                .where('sellerId', '==', user.uid)
+                .where('category', '==', 'Tours')
+                .limit(1)
+                .get();
+            
+            if (!productSnapshot.empty) {
+                const tourProduct = productSnapshot.docs[0];
+                // In a real app, the locale would be dynamic
+                const productUrl = `/pt/market/${tourProduct.id}`;
+                callToAction = `\n\nGostou do que leu? Contrate ${authorName} para ser seu guia e conhecer este e outros lugares incríveis em Salvador. [Clique aqui para ver o tour!](${productUrl})`;
+            }
+        }
+        // --- End CTA Generation ---
+
+        const result = await generateArticle({ topic, callToAction });
         console.log(`AI-generated article ${result.articleId} created.`);
+
     } else if (generationMode === 'manual' && content) {
         // User wrote the article, AI enhances it
         const processedData = await processReport({ 
@@ -52,10 +84,9 @@ export async function createReport(formData: FormData) {
         }
 
         await db.collection("reports").add({
-          // In a real app, author info would come from the logged-in user
-          author: "Usuário Anônimo",
-          avatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
-          handle: "@usuario_anonimo",
+          author: authorName,
+          avatar: authorAvatar,
+          handle: authorHandle,
           isVerified: false,
           corroborations: 0,
           comments: 0,
