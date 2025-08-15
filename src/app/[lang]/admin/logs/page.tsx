@@ -9,10 +9,22 @@ import {
 } from "@/components/ui/accordion"
 import { AlertTriangle } from "lucide-react";
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { Locale } from "@/i18n-config";
+import { de, es, fr, it, ja, ptBR, enUS } from 'date-fns/locale';
 
-export default async function AdminLogsPage() {
+const localeMap: Record<string, Locale> = {
+  en: enUS,
+  pt: ptBR,
+  es: es,
+  de: de,
+  fr: fr,
+  it: it,
+  ja: ja,
+};
+
+export default async function AdminLogsPage({ params: { lang } }: { params: { lang: Locale }}) {
     const errors = await getErrors();
+    const dateLocale = localeMap[lang] || ptBR;
 
     return (
         <div className="p-4 md:p-6 space-y-6">
@@ -33,7 +45,7 @@ export default async function AdminLogsPage() {
                                             <div>
                                                 <p className="font-semibold text-base">{error.message}</p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {format(new Date(error.timestamp), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
+                                                    {format(new Date(error.timestamp), "dd/MM/yyyy HH:mm:ss", { locale: dateLocale })}
                                                 </p>
                                             </div>
                                         </div>

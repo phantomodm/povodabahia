@@ -30,7 +30,7 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
     );
   }
   
-  const questionDate = question.createdAt.toDate().toLocaleDateString('pt-BR', {
+  const questionDate = question.createdAt.toDate().toLocaleDateString(lang, {
     day: '2-digit', month: 'long', year: 'numeric'
   });
 
@@ -66,7 +66,7 @@ export default async function QuestionDetailPage({ params: { lang, questionId } 
             <h2 className="text-2xl font-headline text-primary">{question.answers.length} Respostas</h2>
 
             {question.answers.map((answer: any) => {
-                 const answerDate = answer.createdAt.toDate().toLocaleDateString('pt-BR', {
+                 const answerDate = answer.createdAt.toDate().toLocaleDateString(lang, {
                     day: 'numeric', month: 'long'
                 });
                 return (

@@ -13,7 +13,7 @@ import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { getPosts, createPost, deletePost, createComment, likePost } from "@/app/actions/social";
 import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { enUS, ptBR, es, de, fr, it, ja } from 'date-fns/locale';
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,16 @@ import { useLocation } from "@/hooks/use-location";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+
+const localeMap: Record<string, any> = {
+  en: enUS,
+  pt: ptBR,
+  es: es,
+  de: de,
+  fr: fr,
+  it: it,
+  ja: ja,
+};
 
 
 function CommentForm({ postId }: { postId: string }) {
@@ -179,7 +189,7 @@ export default function SocialPage() {
         <div className="space-y-4">
           {posts.map((post) => {
             const postDate = new Date(post.createdAt);
-            const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: ptBR });
+            const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: localeMap[lang] || ptBR });
             
             return (
               <Card key={post.id} className="overflow-hidden">

@@ -16,6 +16,6 @@ This file tracks the remaining work and potential improvements for the Povo da B
 
 ## Low Priority / Future Enhancements
 - [x] **Improve Dating Matchmaking Algorithm**: The `getPotentialMatches` server action uses a simple interest-based scoring system. This could be enhanced with more sophisticated logic, potentially using a Genkit flow to rank potential matches based on profile compatibility.
+- [x] **Dynamic Language for Dates**: Dates throughout the app (e.g., in the forum, social feed) are formatted using `toLocaleDateString('pt-BR')`. This should be updated to dynamically use the current `lang` parameter for proper internationalization.
 - [ ] **Add Video to Social Feed**: The "Create Post" component has UI buttons for adding videos, but the functionality is not implemented. This would require adding support for video uploads and display in the social feed.
 - [ ] **Enable "Hire" Button**: The "Hire" button for individual workers on the `/services` page is not yet functional. This would involve creating a booking or contact flow.
-- [ ] **Dynamic Language for Dates**: Dates throughout the app (e.g., in the forum, social feed) are formatted using `toLocaleDateString('pt-BR')`. This should be updated to dynamically use the current `lang` parameter for proper internationalization.
