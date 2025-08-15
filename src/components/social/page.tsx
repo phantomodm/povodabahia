@@ -1,0 +1,281 @@
+
+
+'use client';
+
+import { MainLayout } from "@/components/MainLayout";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { AppHeader } from "@/components/AppHeader";
+import { Locale } from "@/i18n-config";
+import { getDictionary } from "@/lib/get-dictionary";
+import { getPosts, createPost, deletePost, createComment, likePost } from "@/app/actions/social";
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useState, useTransition } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useParams } from "next/navigation";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useLocation } from "@/hooks/use-location";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+
+
+function CommentForm({ postId }: { postId: string }) {
+    const { user } = useAuth();
+    return (
+        <form action={createComment} className="flex items-start gap-2 pt-4">
+            <Avatar className="h-8 w-8">
+                <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
+                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+            </Avatar>
+            <Textarea
+                name="commentContent"
+                placeholder="Adicione um comentário..."
+                className="flex-grow bg-muted border-none"
+                rows={1}
+                required
+                aria-label="Escreva um comentário"
+            />
+            <input type="hidden" name="postId" value={postId} />
+            <Button type="submit" size="icon" className="h-9 w-9 bg-accent hover:bg-accent/90" aria-label="Publicar comentário">
+                <Send className="h-4 w-4" />
+            </Button>
+        </form>
+    )
+}
+
+function CreatePostCard() {
+    const { user } = useAuth();
+    const { geohash } = useLocation();
+    const [isPending, startTransition] = useTransition();
+    const [open, setOpen] = useState(false);
+
+    const handleSubmit = async (formData: FormData) => {
+        startTransition(async () => {
+            const result = await createPost(formData);
+            if (result.error) {
+                // handle error
+            } else {
+                // reset form if necessary
+            }
+            setOpen(false);
+        });
+    }
+
+
+    return (
+        <Card>
+            <form action={handleSubmit}>
+              <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
+              <CardHeader className="p-4">
+                <div className="flex items-center gap-4">
+                    <Avatar>
+                      <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
+                      <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                    </Avatar>
+                    <Textarea 
+                      name="content"
+                      placeholder="No que você está pensando, Bahia?" 
+                      className="flex-grow bg-muted border-none" 
+                      rows={2} 
+                      required
+                      aria-label="Crie uma nova postagem"
+                    />
+                </div>
+              </CardHeader>
+              <CardFooter className="p-4 flex justify-between items-center">
+                <div className="flex gap-4 text-muted-foreground">
+                    <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogTrigger asChild>
+                            <Button type="button" variant="ghost" className="hover:text-primary transition-colors p-2" aria-label="Adicionar vídeo gerado por IA">
+                                <Sparkles className="w-6 h-6" />
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                             <DialogHeader>
+                                <DialogTitle>Gerar Vídeo com IA</DialogTitle>
+                                <DialogDescription>
+                                    Descreva a cena que você quer criar. A IA irá gerar um vídeo curto e elegante para sua postagem.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-2">
+                                <Label htmlFor="videoPrompt">Prompt do Vídeo</Label>
+                                <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit" disabled={isPending}>
+                                    {isPending ? <LoaderCircle className="animate-spin" /> : "Postar com Vídeo"}
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar imagem"><ImageIcon className="w-6 h-6" /></button>
+                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar link"><LinkIcon className="w-6 h-6" /></button>
+                </div>
+                <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
+                  {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
+                  Postar
+                </Button>
+              </CardFooter>
+            </form>
+        </Card>
+    )
+}
+
+export default function SocialPage() {
+  const params = useParams<{ lang: Locale }>();
+  const lang = params ? params.lang : 'pt';
+  const [dictionary, setDictionary] = useState<any>(null);
+  const [posts, setPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading } = useAuth();
+  const { city, geohash, loading: locationLoading } = useLocation();
+
+  useEffect(() => {
+    const fetchData = async () => {
+        if(locationLoading) return;
+        setLoading(true);
+        const [dict, postData] = await Promise.all([
+            getDictionary(lang),
+            getPosts(geohash?.substring(0, 4)) // Filter by a broader geohash prefix
+        ]);
+        setDictionary(dict);
+        setPosts(postData);
+        setLoading(false);
+    }
+    fetchData();
+  }, [lang, locationLoading, geohash]);
+
+  if (loading || authLoading || locationLoading || !dictionary) {
+    return (
+        <div className="flex flex-col min-h-screen bg-background">
+            <header className="p-4 border-b">
+                <Skeleton className="h-10 w-full" />
+            </header>
+            <main className="flex-1 p-4 space-y-4 max-w-2xl mx-auto">
+                <Skeleton className="h-40 w-full" />
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-48 w-full" />
+            </main>
+             <footer className="fixed bottom-0 left-0 right-0 border-t">
+                <Skeleton className="h-16 w-full" />
+            </footer>
+        </div>
+    );
+  }
+
+  return (
+    <MainLayout lang={lang} dictionary={dictionary}>
+      <AppHeader lang={lang} dictionary={dictionary} />
+      <div className="p-4 space-y-4 max-w-2xl mx-auto">
+        {user && <CreatePostCard />}
+
+        <div className="space-y-4">
+          {posts.map((post) => {
+            const postDate = new Date(post.createdAt);
+            const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: ptBR });
+            
+            return (
+              <Card key={post.id} className="overflow-hidden">
+                <Collapsible>
+                    <CardHeader className="p-4">
+                      <div className="flex items-start gap-3">
+                        <Avatar>
+                          <AvatarImage src={post.authorAvatar} alt={`Avatar de ${post.authorName}`} />
+                          <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-grow">
+                          <p className="font-bold">{post.authorName}</p>
+                          <p className="text-sm text-muted-foreground">{post.authorHandle} · {timeAgo}</p>
+                        </div>
+                        {user?.uid === post.authorId && (
+                           <form action={deletePost.bind(null, post.id)}>
+                                <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500" aria-label="Deletar postagem">
+                                    <Trash2 className="w-4 h-4" />
+                                </Button>
+                            </form>
+                        )}
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                      <p className="whitespace-pre-wrap">{post.content}</p>
+                      {post.videoUrl && (
+                        <div className="mt-4 rounded-lg overflow-hidden border">
+                          <video
+                            src={post.videoUrl}
+                            className="w-full h-auto"
+                            controls
+                            playsInline
+                          />
+                        </div>
+                      )}
+                    </CardContent>
+                    <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
+                        <form action={likePost.bind(null, post.id)}>
+                            <Button type="submit" variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`}>
+                                <Heart className="w-5 h-5"/> {post.likes}
+                            </Button>
+                        </form>
+                        <CollapsibleTrigger asChild>
+                            <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`Comentar na postagem, ${post.comments.length} comentários`}>
+                                <MessageCircle className="w-5 h-5"/> {post.comments.length}
+                            </Button>
+                        </CollapsibleTrigger>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="ghost" className="flex items-center gap-2 hover:text-accent" disabled>
+                                      <Share2 className="w-5 h-5"/> Compartilhar
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Em breve!</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </CardFooter>
+                    
+                    <CollapsibleContent>
+                        <div className="bg-muted/50 p-4">
+                             {post.comments && post.comments.length > 0 && (
+                                <div className="space-y-4">
+                                    {post.comments.map((comment: any) => (
+                                        <div key={comment.id} className="flex items-start gap-3">
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage src={comment.authorAvatar} alt={`Avatar de ${comment.authorName}`} />
+                                                <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="bg-background rounded-lg p-3 flex-grow">
+                                                <p className="font-bold text-sm">{comment.authorName}</p>
+                                                <p className="text-sm">{comment.content}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                             )}
+                            {user && <CommentForm postId={post.id} />}
+                        </div>
+                    </CollapsibleContent>
+                </Collapsible>
+              </Card>
+            )
+          })}
+          {posts.length === 0 && (
+              <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                  <MessageCircle className="w-16 h-16" />
+                  <p className="font-bold text-xl">Nenhuma postagem encontrada</p>
+                  <p>Parece que não há postagens nesta área. Seja o primeiro a compartilhar algo!</p>
+              </div>
+          )}
+        </div>
+      </div>
+    </MainLayout>
+  );
+}

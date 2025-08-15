@@ -1,4 +1,5 @@
 
+
 "use server";
 
 import { db } from '@/lib/firebase-admin';
@@ -104,7 +105,7 @@ export async function createComment(formData: FormData) {
         transaction.set(commentRef, {
             authorId: user.uid,
             authorName: userProfile?.name || user.email || "Usuário Anônimo",
-            authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+            authorAvatar: userProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
             content: parsed.data.commentContent,
             createdAt: FieldValue.serverTimestamp(),
         });
