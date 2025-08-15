@@ -9,10 +9,13 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
 import { getUserProfile } from "./users";
 import { moderateContent } from '@/ai/flows/moderate-content';
+import { generateCustomVideo } from '@/ai/flows/generate-custom-video';
+
 
 const PostSchema = z.object({
   content: z.string().min(1, "O post não pode estar vazio.").max(280, "O post não pode ter mais de 280 caracteres."),
   geohash: z.string().optional(),
+  videoPrompt: z.string().optional(),
 });
 
 export async function createPost(formData: FormData) {
@@ -24,6 +27,7 @@ export async function createPost(formData: FormData) {
   const parsed = PostSchema.safeParse({
     content: formData.get("content"),
     geohash: formData.get("geohash"),
+    videoPrompt: formData.get("videoPrompt"),
   });
 
   if (!parsed.success) {
@@ -31,21 +35,31 @@ export async function createPost(formData: FormData) {
   }
 
   try {
+    const { content, geohash, videoPrompt } = parsed.data;
+
     // Automatic Content Moderation
-    const moderationResult = await moderateContent({ text: parsed.data.content });
+    const moderationResult = await moderateContent({ text: content });
     if (!moderationResult.isSafe) {
         return { error: `Conteúdo impróprio: ${moderationResult.reason}` };
     }
 
     const userProfile = await getUserProfile(user.uid);
+    let videoUrl = null;
+
+    if (videoPrompt) {
+        const videoResult = await generateCustomVideo({ prompt: videoPrompt });
+        videoUrl = videoResult.videoUrl;
+    }
+
 
     await db.collection("posts").add({
       authorId: user.uid,
       authorName: userProfile?.name || user.email || "Usuário Anônimo",
       authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
-      content: parsed.data.content,
-      geohash: parsed.data.geohash,
+      content: content,
+      geohash: geohash,
+      videoUrl: videoUrl,
       likes: 0,
       commentsCount: 0, // Initialize comment count
       createdAt: FieldValue.serverTimestamp(),

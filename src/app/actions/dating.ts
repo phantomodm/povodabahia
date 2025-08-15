@@ -248,3 +248,48 @@ export async function dislikeUser(dislikedUserId: string) {
         return { error: 'Failed to process dislike.' };
     }
 }
+
+/**
+ * Undoes the last dislike action for the current user. Premium feature.
+ * @returns An object with the restored user profile or an error.
+ */
+export async function rewindLastDislike() {
+    const currentUser = await getAuthenticatedUser();
+    if (!currentUser) {
+        return { error: 'User not authenticated.' };
+    }
+    const userProfile = await getUserProfile(currentUser.uid);
+
+    // Enforce premium subscription
+    if (userProfile?.subscriptionTier !== 'premium') {
+        return { error: 'Rewind is a premium feature.' };
+    }
+
+    try {
+        const dislikesRef = db.collection('users').doc(currentUser.uid).collection('dislikesSent');
+        const lastDislikeQuery = dislikesRef.orderBy('dislikedAt', 'desc').limit(1);
+        const snapshot = await lastDislikeQuery.get();
+
+        if (snapshot.empty) {
+            return { error: 'No recent dislikes to rewind.' };
+        }
+
+        const lastDislikeDoc = snapshot.docs[0];
+        const lastDislikedUserId = lastDislikeDoc.id;
+
+        // Delete the dislike document
+        await lastDislikeDoc.ref.delete();
+
+        // Fetch the profile of the user that was just un-disliked
+        const restoredUserProfile = await getUserProfile(lastDislikedUserId);
+
+        return { success: true, restoredUser: restoredUserProfile };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'rewindLastDislike',
+            currentUserId: currentUser.uid,
+        });
+        return { error: 'Failed to rewind dislike.' };
+    }
+}

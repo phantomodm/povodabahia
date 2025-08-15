@@ -5,7 +5,7 @@ import { MainLayout } from "@/components/MainLayout";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { useEffect, useState, useTransition } from "react";
-import { getPotentialMatches, likeUser, dislikeUser } from "@/app/actions/dating";
+import { getPotentialMatches, likeUser, dislikeUser, rewindLastDislike } from "@/app/actions/dating";
 import { useAuth } from "@/hooks/use-auth";
 import { DatingCard } from "@/components/DatingCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,6 +25,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getUserProfile } from "@/app/actions/users";
 
 
 const ALL_INTERESTS = [
@@ -39,6 +40,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
     const [loadingProfiles, setLoadingProfiles] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isPending, startTransition] = useTransition();
+    const [userProfile, setUserProfile] = useState<any>(null);
     const { toast } = useToast();
     
     // Filter State
@@ -47,7 +49,32 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
         interest: ""
     });
 
-    const fetchProfiles = async (currentFilters = filters) => {
+    const fetchInitialData = async () => {
+        if (user) {
+            setLoadingProfiles(true);
+            const [profileData, matchesData] = await Promise.all([
+                getUserProfile(user.uid),
+                getPotentialMatches({
+                    minAge: filters.ageRange[0],
+                    maxAge: filters.ageRange[1],
+                    interest: filters.interest || undefined,
+                })
+            ]);
+            
+            setUserProfile(profileData);
+
+            if (matchesData.data) {
+                setProfiles(matchesData.data);
+                setCurrentIndex(0);
+            } else {
+                console.error(matchesData.error);
+                toast({ variant: "destructive", title: "Erro ao buscar perfis", description: matchesData.error });
+            }
+            setLoadingProfiles(false);
+        }
+    };
+    
+     const fetchProfiles = async (currentFilters = filters) => {
         if (user) {
             setLoadingProfiles(true);
             const { data, error } = await getPotentialMatches({
@@ -69,7 +96,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
 
     useEffect(() => {
         if(user) {
-          fetchProfiles();
+          fetchInitialData();
         }
     }, [user]);
 
@@ -91,6 +118,20 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
         });
     };
     
+    const handleRewind = () => {
+        startTransition(async () => {
+            const result = await rewindLastDislike();
+            if (result.error) {
+                toast({ variant: "destructive", title: "Erro ao retroceder", description: result.error });
+            } else if (result.restoredUser) {
+                // Add the rewound profile back to the start of the list
+                setProfiles(prev => [result.restoredUser, ...prev]);
+                setCurrentIndex(0); // Show the rewound profile immediately
+                toast({ title: "Desfazer!", description: "A última ação foi desfeita." });
+            }
+        });
+    }
+    
     const handleFilterChange = () => {
         startTransition(() => {
             fetchProfiles(filters);
@@ -99,6 +140,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
 
     const isLoading = authLoading || loadingProfiles;
     const currentProfile = !isLoading && profiles.length > currentIndex ? profiles[currentIndex] : null;
+    const isPremium = userProfile?.subscriptionTier === 'premium';
 
     return (
        <>
@@ -162,6 +204,8 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
                             user={currentProfile}
                             onLike={(userId) => handleAction(userId, 'like')}
                             onDislike={(userId) => handleAction(userId, 'dislike')}
+                            onRewind={handleRewind}
+                            isRewindable={isPremium}
                         />
                     )}
                     {!isLoading && !currentProfile && (

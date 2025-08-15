@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -14,7 +14,6 @@ import { getDictionary } from "@/lib/get-dictionary";
 import { getPosts, createPost, deletePost, createComment, likePost } from "@/app/actions/social";
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState, useTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,6 +21,9 @@ import { useParams } from "next/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocation } from "@/hooks/use-location";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 
 function CommentForm({ postId }: { postId: string }) {
@@ -51,10 +53,25 @@ function CommentForm({ postId }: { postId: string }) {
 function CreatePostCard() {
     const { user } = useAuth();
     const { geohash } = useLocation();
+    const [isPending, startTransition] = useTransition();
+    const [open, setOpen] = useState(false);
+
+    const handleSubmit = async (formData: FormData) => {
+        startTransition(async () => {
+            const result = await createPost(formData);
+            if (result.error) {
+                // handle error
+            } else {
+                // reset form if necessary
+            }
+            setOpen(false);
+        });
+    }
+
 
     return (
         <Card>
-            <form action={createPost}>
+            <form action={handleSubmit}>
               <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
               <CardHeader className="p-4">
                 <div className="flex items-center gap-4">
@@ -74,12 +91,35 @@ function CreatePostCard() {
               </CardHeader>
               <CardFooter className="p-4 flex justify-between items-center">
                 <div className="flex gap-4 text-muted-foreground">
+                    <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogTrigger asChild>
+                            <Button type="button" variant="ghost" className="hover:text-primary transition-colors p-2" aria-label="Adicionar vídeo gerado por IA">
+                                <Sparkles className="w-6 h-6" />
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                             <DialogHeader>
+                                <DialogTitle>Gerar Vídeo com IA</DialogTitle>
+                                <DialogDescription>
+                                    Descreva a cena que você quer criar. A IA irá gerar um vídeo curto e elegante para sua postagem.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-2">
+                                <Label htmlFor="videoPrompt">Prompt do Vídeo</Label>
+                                <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit" disabled={isPending}>
+                                    {isPending ? <LoaderCircle className="animate-spin" /> : "Postar com Vídeo"}
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                   <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar imagem"><ImageIcon className="w-6 h-6" /></button>
-                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar vídeo"><Video className="w-6 h-6" /></button>
                   <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar link"><LinkIcon className="w-6 h-6" /></button>
                 </div>
-                <Button type="submit" className="bg-accent hover:bg-accent/90">
-                  <Send className="mr-2 h-4 w-4"/>
+                <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
+                  {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
                   Postar
                 </Button>
               </CardFooter>
@@ -165,6 +205,16 @@ export default function SocialPage() {
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <p className="whitespace-pre-wrap">{post.content}</p>
+                      {post.videoUrl && (
+                        <div className="mt-4 rounded-lg overflow-hidden border">
+                          <video
+                            src={post.videoUrl}
+                            className="w-full h-auto"
+                            controls
+                            playsInline
+                          />
+                        </div>
+                      )}
                     </CardContent>
                     <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
                         <form action={likePost.bind(null, post.id)}>
