@@ -24,6 +24,7 @@ type LocationState = {
   setUserMode: (mode: 'local' | 'tourist') => void;
   loading: boolean;
   geohash: string | null;
+  setLocation: (location: string) => void;
 };
 
 const LocationContext = createContext<LocationState | undefined>(undefined);
@@ -49,6 +50,11 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('povo_user_mode', mode);
     _setUserMode(mode);
   };
+  
+  const setLocation = (location: string) => {
+    setCityState(location);
+    // In a real app you might want to reverse geocode this to lat/lng
+  }
 
   useEffect(() => {
     setLoading(true);
@@ -98,6 +104,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     geohash,
     displayMode,
     setUserMode,
+    setLocation,
   };
 
   return (
