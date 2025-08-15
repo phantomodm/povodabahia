@@ -56,7 +56,7 @@ export async function createPost(formData: FormData) {
     await db.collection("posts").add({
       authorId: user.uid,
       authorName: userProfile?.name || user.email || "Usuário Anônimo",
-      authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+      authorAvatar: userProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: content,
       geohash: geohash,
@@ -102,6 +102,10 @@ export async function createComment(formData: FormData) {
     const commentRef = postRef.collection("comments").doc();
 
     await db.runTransaction(async (transaction) => {
+        const postDoc = await transaction.get(postRef);
+        if (!postDoc.exists) {
+            throw new Error("Post não encontrado.");
+        }
         transaction.set(commentRef, {
             authorId: user.uid,
             authorName: userProfile?.name || user.email || "Usuário Anônimo",
@@ -117,7 +121,8 @@ export async function createComment(formData: FormData) {
 
   } catch (error) {
     await logError(error as Error, { flow: 'createComment', userId: user.uid, postId: parsed.data.postId });
-    return { error: "Falha ao criar o comentário." };
+    const errorMessage = error instanceof Error ? error.message : "Falha ao criar o comentário.";
+    return { error: errorMessage };
   }
 }
 
