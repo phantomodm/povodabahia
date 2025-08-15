@@ -6,14 +6,18 @@ import { logError } from './logging';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processReport } from "@/ai/flows/process-report";
+import { generateArticle } from '@/ai/flows/generate-article';
+
 
 const ReportSchema = z.object({
   content: z.string().min(20, "A reportagem deve ter pelo menos 20 caracteres."),
+  location: z.string().optional(),
 });
 
 export async function createReport(formData: FormData) {
   const parsed = ReportSchema.safeParse({
     content: formData.get("content"),
+    location: formData.get("location"),
   });
 
   if (!parsed.success) {
@@ -22,7 +26,10 @@ export async function createReport(formData: FormData) {
 
   try {
     // Call the Genkit flow to process the report
-    const processedData = await processReport({ reportContent: parsed.data.content });
+    const processedData = await processReport({ 
+        reportContent: parsed.data.content,
+        location: parsed.data.location,
+    });
 
     if (!processedData.isSafe) {
         return { error: `Conteúdo impróprio: ${processedData.reason}` };

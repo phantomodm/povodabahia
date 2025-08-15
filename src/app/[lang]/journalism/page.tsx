@@ -133,6 +133,10 @@ export default function JournalismPage() {
                         <Label htmlFor="content">Sua Matéria</Label>
                         <Textarea id="content" name="content" placeholder="Escreva sua matéria ou relato aqui..." rows={8} required/>
                     </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="location">Localização (Opcional)</Label>
+                        <Input id="location" name="location" placeholder="Ex: Pelourinho, Farol da Barra" />
+                    </div>
                     <DialogFooter>
                          <Button type="submit" className="bg-accent hover:bg-accent/90">
                             Publicar
