@@ -262,7 +262,7 @@ export async function rewindLastDislike() {
 
     // Enforce premium subscription
     if (userProfile?.subscriptionTier !== 'premium') {
-        return { error: 'Rewind is a premium feature.' };
+        return { error: 'Rewind é uma funcionalidade premium.' };
     }
 
     try {
@@ -271,7 +271,7 @@ export async function rewindLastDislike() {
         const snapshot = await lastDislikeQuery.get();
 
         if (snapshot.empty) {
-            return { error: 'No recent dislikes to rewind.' };
+            return { error: 'Nenhuma ação para desfazer.' };
         }
 
         const lastDislikeDoc = snapshot.docs[0];
@@ -290,6 +290,6 @@ export async function rewindLastDislike() {
             flow: 'rewindLastDislike',
             currentUserId: currentUser.uid,
         });
-        return { error: 'Failed to rewind dislike.' };
+        return { error: 'Falha ao desfazer a ação.' };
     }
 }

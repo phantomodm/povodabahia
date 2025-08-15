@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Button } from './ui/button';
 import { Card, CardHeader, CardContent, CardFooter } from './ui/card';
 import { Badge } from './ui/badge';
-import { Heart, X, Undo2, BrainCircuit } from 'lucide-react';
+import { Heart, X, Undo2, BrainCircuit, LoaderCircle } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from './ui/carousel';
 
 type PsychologicalProfile = {
@@ -32,9 +32,10 @@ type DatingCardProps = {
   onDislike: (userId: string) => void;
   onRewind?: () => void;
   isRewindable?: boolean;
+  isPending?: boolean;
 }
 
-export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = false }: DatingCardProps) {
+export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = false, isPending = false }: DatingCardProps) {
   return (
     <div className="w-full h-full">
       <Card className="w-full h-full overflow-hidden flex flex-col relative rounded-2xl shadow-2xl">
@@ -111,14 +112,14 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
         </CardContent>
          <CardFooter className="p-4 bg-background border-t">
             <div className="grid grid-cols-3 gap-4 w-full">
-                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" onClick={() => onDislike(user.id)} >
-                    <X className="w-8 h-8 text-red-500"/>
+                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" onClick={() => onDislike(user.id)} disabled={isPending}>
+                    {isPending ? <LoaderCircle className="animate-spin" /> : <X className="w-8 h-8 text-red-500"/>}
                 </Button>
-                 <Button variant="outline" size="icon" className="w-20 h-20 rounded-full mx-auto self-center bg-primary hover:bg-primary/90" onClick={() => onLike(user.id)}>
-                    <Heart className="w-10 h-10 text-white fill-white"/>
+                 <Button variant="outline" size="icon" className="w-20 h-20 rounded-full mx-auto self-center bg-primary hover:bg-primary/90" onClick={() => onLike(user.id)} disabled={isPending}>
+                    {isPending ? <LoaderCircle className="animate-spin text-white" /> : <Heart className="w-10 h-10 text-white fill-white"/>}
                 </Button>
-                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable} onClick={onRewind}>
-                    <Undo2 className="w-8 h-8 text-yellow-500"/>
+                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable || isPending} onClick={onRewind}>
+                     {isPending ? <LoaderCircle className="animate-spin" /> : <Undo2 className="w-8 h-8 text-yellow-500"/>}
                 </Button>
            </div>
         </CardFooter>

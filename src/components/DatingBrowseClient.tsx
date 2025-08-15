@@ -125,9 +125,9 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
                 toast({ variant: "destructive", title: "Erro ao retroceder", description: result.error });
             } else if (result.restoredUser) {
                 // Add the rewound profile back to the start of the list
-                setProfiles(prev => [result.restoredUser, ...prev]);
+                setProfiles(prev => [result.restoredUser, ...prev.slice(currentIndex)]);
                 setCurrentIndex(0); // Show the rewound profile immediately
-                toast({ title: "Desfazer!", description: "A última ação foi desfeita." });
+                toast({ title: "Ação desfeita!", description: "O último perfil foi restaurado." });
             }
         });
     }
@@ -206,6 +206,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
                             onDislike={(userId) => handleAction(userId, 'dislike')}
                             onRewind={handleRewind}
                             isRewindable={isPremium}
+                            isPending={isPending}
                         />
                     )}
                     {!isLoading && !currentProfile && (

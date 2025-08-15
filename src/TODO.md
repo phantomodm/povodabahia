@@ -10,7 +10,7 @@ This file tracks the remaining work and potential improvements for the Povo da B
 ## Medium Priority
 - [x] **Implement Role-Based Auth**: The `withAuth` HOC currently only checks if a user is logged in. It needs to be enhanced to check for specific user roles (e.g., 'admin', 'vendor') from the user's Firestore profile to properly secure the `/admin` and `/seller` routes.
 - [x] **Implement 'Caminhos Conectados'**: The premium dating plan mentions a "Connected Paths" feature to see users you've crossed paths with. This requires implementing location tracking and a system to compare user location histories.
-- [ ] **Implement 'Rewind' Feature**: The `DatingCard` component has a disabled "Rewind" button. This requires implementing a server action to undo the last 'dislike' action.
+- [x] **Implement 'Rewind' Feature**: The `DatingCard` component has a disabled "Rewind" button. This requires implementing a server action to undo the last 'dislike' action.
 - [x] **Fix Hardcoded User in Social Feed**: Creating new posts and comments on the `/social` page currently uses a hardcoded user avatar. This should be updated to use the currently authenticated user's details.
 
 ## Low Priority / Future Enhancements
