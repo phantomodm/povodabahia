@@ -1,25 +1,16 @@
 
 import 'dotenv/config';
 import admin from 'firebase-admin';
+import serviceAccount from './fb.json'; // Import the service account key from the JSON file
 
 if (!admin.apps.length) {
-  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
-  
-  if (!serviceAccountJson) {
-    // This provides a clear error if the environment variable is missing.
-    throw new Error('Firebase Admin SDK initialization failed: The FIREBASE_SERVICE_ACCOUNT environment variable is not set. Please ensure it is correctly configured in your .env file.');
-  }
-
   try {
-    const serviceAccount = JSON.parse(serviceAccountJson);
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
-    });
-    console.log("Firebase Admin SDK initialized successfully.");
+    // Cast the imported JSON to the required credential type
+    const credential = admin.credential.cert(serviceAccount as admin.ServiceAccount);
+    admin.initializeApp({ credential });
+    console.log("Firebase Admin SDK initialized successfully from JSON file.");
   } catch (error: any) {
-    // This catches errors from malformed JSON and provides a more helpful message.
-    console.error("Firebase Admin SDK initialization error. This is likely due to a malformed FIREBASE_SERVICE_ACCOUNT environment variable.", error.message);
-    // We re-throw the error to halt execution, preventing subsequent crashes.
+    console.error("Firebase Admin SDK initialization failed:", error.message);
     throw new Error(`Firebase Admin SDK initialization failed: ${error.message}`);
   }
 }
