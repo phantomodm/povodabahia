@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { remoteConfig } from '@/lib/firebase';
+import { getUserProfile } from './users';
 
 const ImmediateRequestSchema = z.object({
   serviceType: z.string().min(1, "O tipo de serviço é obrigatório."),
@@ -62,9 +63,11 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
   try {
     const { serviceType, problemDescription } = parsed.data;
 
-    // 1. Find all providers for the requested service type
+    // 1. Find all providers for the requested service type who have a 'vendor' subscription
     const providersSnapshot = await db.collection('services')
         .where('mainService', '==', serviceType)
+        // This is a new condition to ensure only subscribed providers get leads
+        .where('subscriptionTier', '==', 'vendor') 
         .get();
 
     if (providersSnapshot.empty) {
@@ -170,6 +173,13 @@ export async function getRequestsForProvider() {
     const provider = await getAuthenticatedUser();
     if (!provider) {
         return { error: 'Provider not authenticated.', data: [] };
+    }
+
+    // Check if the provider has an active subscription
+    const providerProfile = await getUserProfile(provider.uid);
+    if (providerProfile?.subscriptionTier !== 'vendor') {
+        // Return empty data if not subscribed, preventing access to leads.
+        return { data: [] };
     }
 
     try {

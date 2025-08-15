@@ -83,12 +83,8 @@ export async function createProduct(formData: FormData) {
       averageRating: 0,
     });
     
-    // TEMPORARY: Assign vendor subscription on first product creation
-    if (!sellerProfile?.subscriptionTier) {
-      await db.collection("users").doc(sellerId).set({
-        subscriptionTier: 'vendor'
-      }, { merge: true });
-    }
+    // Creating a product does NOT automatically grant a paid 'vendor' subscription.
+    // That is a separate flow for service providers.
 
     revalidatePath("/[lang]/market");
     revalidatePath("/[lang]/seller/products");

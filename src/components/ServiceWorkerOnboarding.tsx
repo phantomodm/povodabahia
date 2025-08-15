@@ -4,14 +4,17 @@
 import { useState, useTransition } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle } from "lucide-react";
+import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "./ui/use-toast";
 import { Badge } from "./ui/badge";
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { Locale } from "@/i18n-config";
 
-const TOTAL_STEPS = 2;
+const TOTAL_STEPS = 3; // Added a final subscription step
 
 // In a real app, this would come from a config or database
 const AVAILABLE_SERVICES = [
@@ -30,6 +33,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [step, setStep] = useState(1);
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
+    const params = useParams<{ lang: Locale }>();
     
     // In a real app, you'd get this from remote config
     const workerEnrolledServicesLimit = 1;
@@ -68,8 +72,8 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
             if (result.error) {
                  toast({ title: "Erro ao cadastrar", description: result.error, variant: "destructive" });
             } else {
-                toast({ title: "Cadastro realizado com sucesso!", description: "Você começará a receber notificações de serviços em breve." });
-                setStep(step + 1); // Move to a "completed" view
+                toast({ title: "Serviços salvos com sucesso!", description: "O próximo passo é ativar sua assinatura." });
+                nextStep(); // Move to subscription step
             }
         });
     };
@@ -142,14 +146,14 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                         </DragDropContext>
                     </CardContent>
                 );
-            default:
+            case 3:
                 return (
-                     <CardContent className="text-center space-y-4 py-12">
-                        <Check className="w-16 h-16 text-green-500 mx-auto bg-green-500/10 rounded-full p-3" />
-                        <h3 className="font-semibold text-2xl">Cadastro Concluído!</h3>
-                        <p className="text-muted-foreground">Fique de olho no seu app para receber notificações de novos serviços na sua área. Boa sorte!</p>
-                        <Button asChild>
-                           <a href={`/${'pt'}/services`}>Voltar para Serviços</a>
+                    <CardContent className="text-center space-y-4 py-12">
+                        <CreditCard className="w-16 h-16 text-green-500 mx-auto bg-green-500/10 rounded-full p-3" />
+                        <h3 className="font-semibold text-2xl">Último Passo: Ative sua Assinatura</h3>
+                        <p className="text-muted-foreground">Para começar a receber solicitações de serviços e orçamentos de clientes, é necessário ativar a assinatura de prestador. Ela garante seu acesso à nossa rede de clientes.</p>
+                        <Button asChild size="lg">
+                           <Link href={`/${params.lang}/seller/subscription`}>Ativar Assinatura de Prestador</Link>
                         </Button>
                     </CardContent>
                 );
@@ -167,26 +171,29 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                 
                 {renderStep()}
 
-                {step <= TOTAL_STEPS && (
+                {step < TOTAL_STEPS ? (
                     <CardFooter className="flex justify-between">
                         <Button variant="outline" onClick={prevStep} disabled={step === 1}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Voltar
                         </Button>
-                        
-                        {step < TOTAL_STEPS ? (
-                            <Button onClick={nextStep} disabled={preferredServices.length === 0}>
-                                Próximo
-                                <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        ) : (
-                            <Button onClick={handleSubmit} disabled={isPending}>
-                                 {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                                Finalizar Cadastro
-                            </Button>
-                        )}
+                        <Button onClick={nextStep} disabled={preferredServices.length === 0}>
+                            Próximo
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
                     </CardFooter>
-                )}
+                ) : step === TOTAL_STEPS ? (
+                     <CardFooter className="flex justify-between">
+                         <Button variant="outline" onClick={prevStep}>
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Voltar
+                        </Button>
+                        <Button onClick={handleSubmit} disabled={isPending}>
+                                {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            Salvar e ir para Assinatura
+                        </Button>
+                    </CardFooter>
+                ) : null}
             </Card>
         </div>
     );
