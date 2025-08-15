@@ -2,6 +2,8 @@
 import 'dotenv/config';
 import { db, auth } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { processProduct } from '@/ai/flows/process-product';
+import { processReport } from '@/ai/flows/process-report';
 
 /**
  * =================================================================
@@ -33,7 +35,7 @@ const users = [
     relationshipStatus: 'Solteira',
     datingBio: 'Explorando as cores e a vida de Salvador através da minha lente. Adoraria encontrar alguém para compartilhar um acarajé e um pôr do sol na Barra.',
     photos: [
-        'https://i.pravatar.cc/500?u=alice'
+        `https://i.pravatar.cc/500?u=user-alice`
     ],
     psychologicalProfile: {
         lifeStage: 'Explorando novas conexões',
@@ -57,19 +59,19 @@ const users = [
     relationshipStatus: 'Solteiro',
     datingBio: 'Entre uma onda e outra, gosto de compor e descobrir novos sons. Procuro uma parceira para dividir a música e a vida.',
      photos: [
-        'https://i.pravatar.cc/500?u=bruno'
+        `https://i.pravatar.cc/500?u=user-bruno`
     ]
   },
   { 
     uid: 'user-carla', 
     email: 'carla@example.com',
-    name: 'Carla Dias',
+    name: 'Artesanato da Ilha',
     roles: ['user', 'vendor'],
     subscriptionTier: 'vendor',
     bio: 'Artesã e dona da lojinha "Artesanato da Ilha". Crio peças únicas inspiradas na nossa terra.',
     interests: ['Arte e Cultura', 'Decoração', 'Praia'],
      photos: [
-        'https://i.pravatar.cc/500?u=carla'
+        `https://i.pravatar.cc/500?u=user-carla`
     ]
   },
   { 
@@ -104,53 +106,39 @@ const users = [
   }
 ];
 
-// --- MARKETPLACE DATA ---
-const products = [
+// --- MARKETPLACE DATA (RAW) ---
+const rawProducts = [
     {
         id: 'prod1',
         name: 'Bolsa de Palha de Carnaúba',
-        description: 'Bolsa de praia elegante e sustentável, feita à mão por artesãos locais com palha de carnaúba trançada. Perfeita para um dia de sol na Barra.',
+        description: 'Uma bolsa de praia elegante e sustentável, feita à mão por artesãos locais com palha de carnaúba trançada. Perfeita para um dia de sol na Barra. Leve, espaçosa e com um toque rústico-chique.',
         price: 75.50,
-        category: 'Acessórios',
-        seller: 'Artesanato da Ilha',
         sellerId: 'user-carla',
-        sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", // Example account
-        imageUrl: 'https://placehold.co/600x400',
         onSale: true,
         salePrice: 59.90,
-        averageRating: 4.8,
-        ratingCount: 25,
     },
     {
         id: 'prod2',
         name: 'Berimbau Profissional de Madeira',
-        description: 'Instrumento de capoeira autêntico, feito com madeira de biriba selecionada e cabaça de alta qualidade. Sonoridade incrível para rodas de capoeira.',
+        description: 'Instrumento de capoeira autêntico, feito com madeira de biriba selecionada e cabaça de alta qualidade. Sonoridade incrível para rodas de capoeira e apresentações.',
         price: 120.00,
-        category: 'Instrumentos',
-        seller: 'Oficina do Mestre',
         sellerId: 'user-bruno', // Reusing user for example
-        sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",
-        imageUrl: 'https://placehold.co/600x400',
         onSale: false,
         salePrice: null,
-        averageRating: 4.9,
-        ratingCount: 18,
     },
 ];
 
-// --- JOURNALISM/REPORTS DATA ---
-const reports = [
+
+// --- JOURNALISM/REPORTS DATA (RAW) ---
+const rawReports = [
     {
         id: 'report1',
-        title: 'Festival de Verão Anuncia Novas Atrações e Palco Inovador',
-        summary: 'A organização do Festival de Verão de Salvador divulgou hoje mais três grandes nomes para o line-up de 2025, além de apresentar o novo "Palco Ponte", que promete integrar diferentes ritmos e artistas em performances únicas.',
-        category: 'Cultura',
+        content: 'O Festival de Verão de Salvador, um dos eventos mais aguardados do calendário baiano, acaba de anunciar mais três grandes nomes para o line-up de 2025. A organização também revelou a criação de um novo espaço, o "Palco Ponte", que promete integrar diferentes ritmos e artistas em performances únicas e colaborativas. A expectativa é que o novo formato atraia um público ainda maior e mais diverso para a Arena Fonte Nova.',
         author: 'Povo da Bahia Bot',
         avatar: `https://i.pravatar.cc/150?u=bot_cultura`,
         handle: "@povo_bot",
         isVerified: true,
         comments: 12,
-        imageUrl: 'https://placehold.co/600x400',
     }
 ];
 
@@ -159,6 +147,7 @@ const questions = [
     {
         id: 'q1',
         title: 'Qual a melhor moqueca de Salvador, na opinião de vocês?',
+        content: 'Estou com uns amigos vindo de fora e queria levar eles no melhor lugar pra comer uma moqueca de verdade. O que vocês recomendam no Rio Vermelho ou no Pelourinho?',
         category: 'Dicas Locais',
         author: 'Jorge M.',
         answers: 3,
@@ -173,7 +162,7 @@ const posts = [
         content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
         authorId: 'user-bruno',
         authorName: 'Bruno Carvalho',
-        authorAvatar: 'https://i.pravatar.cc/150?u=bruno',
+        authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
         authorHandle: '@brunosurfista',
         likes: 42,
         commentsCount: 3,
@@ -188,6 +177,7 @@ const services = [
         userId: 'user-diego',
         name: 'Diego Lima - Reparos Residenciais',
         mainService: 'Encanador',
+        services: ['Encanador', 'Eletricista'],
         bio: 'Marido de aluguel especialista em hidráulica e elétrica. Atendimento rápido e de confiança em toda a região de Salvador.',
         averageRating: 4.9,
         reviewCount: 89,
@@ -203,9 +193,69 @@ const videoPrompts = [
     { prompt: "Uma baiana vendendo acarajé em seu tabuleiro colorido em Rio Vermelho", locationName: "Rio Vermelho", geohash: "d1mz", isActive: true },
 ];
 
+async function processWithAI() {
+    console.log("Starting AI processing for seed data...");
+
+    const processedData = {
+        products: [] as any[],
+        reports: [] as any[],
+    };
+
+    // Process Products
+    for (const rawProduct of rawProducts) {
+        try {
+            console.log(`Processing product: ${rawProduct.name}`);
+            const aiData = await processProduct({
+                name: rawProduct.name,
+                description: rawProduct.description,
+                sellerId: rawProduct.sellerId,
+            });
+
+            const seller = users.find(u => u.uid === rawProduct.sellerId);
+
+            processedData.products.push({
+                ...rawProduct,
+                description: aiData.enhancedDescription,
+                category: aiData.category,
+                imageUrl: aiData.imageUrl,
+                seller: seller?.name || 'Vendedor Local',
+                averageRating: 4.8,
+                ratingCount: 25,
+            });
+        } catch (e) {
+            console.error(`Failed to process product ${rawProduct.name}`, e);
+        }
+    }
+     console.log("Finished processing products.");
+
+    // Process Reports
+    for (const rawReport of rawReports) {
+        try {
+            console.log(`Processing report...`);
+            const aiData = await processReport({ reportContent: rawReport.content });
+             processedData.reports.push({
+                ...rawReport,
+                title: aiData.title,
+                summary: aiData.summary,
+                category: aiData.category,
+                imageUrl: aiData.imageUrl,
+                originalContent: rawReport.content,
+            });
+        } catch (e) {
+            console.error(`Failed to process report`, e);
+        }
+    }
+    console.log("Finished processing reports.");
+
+
+    return processedData;
+}
+
 
 async function seedDatabase() {
   console.log('Starting database seed...');
+  
+  const aiData = await processWithAI();
   const batch = db.batch();
 
   // Seed Users
@@ -216,19 +266,19 @@ async function seedDatabase() {
   });
   console.log(`Prepared ${users.length} users for seeding.`);
 
-  // Seed Products
-  products.forEach(product => {
+  // Seed AI-processed Products
+  aiData.products.forEach(product => {
     const ref = db.collection('products').doc(product.id);
     batch.set(ref, { ...product, createdAt: FieldValue.serverTimestamp() });
   });
-  console.log(`Prepared ${products.length} products for seeding.`);
+  console.log(`Prepared ${aiData.products.length} products for seeding.`);
 
-  // Seed Reports
-  reports.forEach(report => {
+  // Seed AI-processed Reports
+  aiData.reports.forEach(report => {
     const ref = db.collection('reports').doc(report.id);
     batch.set(ref, { ...report, createdAt: FieldValue.serverTimestamp() });
   });
-  console.log(`Prepared ${reports.length} reports for seeding.`);
+  console.log(`Prepared ${aiData.reports.length} reports for seeding.`);
 
   // Seed Questions
   questions.forEach(q => {
@@ -247,7 +297,8 @@ async function seedDatabase() {
   // Seed Services
   services.forEach(service => {
     const ref = db.collection('services').doc(service.id);
-    batch.set(ref, { ...service, createdAt: FieldValue.serverTimestamp() });
+    const provider = users.find(u => u.uid === service.userId);
+    batch.set(ref, { ...service, availability: provider?.availability, createdAt: FieldValue.serverTimestamp() });
   });
   console.log(`Prepared ${services.length} services for seeding.`);
 
