@@ -7,12 +7,26 @@ import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { estimateServiceCost } from '@/ai/flows/estimate-service-cost';
+import { remoteConfig } from '@/lib/firebase-admin';
 
 /**
- * Fetches service providers from the dedicated 'services' collection.
+ * Fetches service providers, using hardcoded data if dev mode is enabled.
  * @returns An object containing a list of service providers.
  */
 export async function getServiceProviders() {
+    const config = await remoteConfig.getTemplate();
+    const isDevMode = config.parameters.dev_mode_enabled.defaultValue?.value === 'true';
+
+    if (isDevMode) {
+        console.log("DEV MODE: Returning hardcoded service providers.");
+        return { 
+            providers: [
+                { id: "encanador-rapido", name: "Encanador Rápido", mainService: "Encanador", rating: 4.9, reviews: 123, avatar: "https://i.pravatar.cc/150?u=encanador-rapido" },
+                { id: "eletricista-confianca", name: "Eletricista de Confiança", mainService: "Eletricista", rating: 4.8, reviews: 88, avatar: "https://i.pravatar.cc/150?u=eletricista-confianca" },
+            ]
+        };
+    }
+
     try {
         const servicesSnapshot = await db.collection('services').get();
         if (servicesSnapshot.empty) {
@@ -23,9 +37,7 @@ export async function getServiceProviders() {
             id: doc.id,
             ...doc.data()
         }));
-
-        // The distinction between company/worker is now a property on the service doc
-        // For now, we return a single unified list.
+        
         return { providers };
 
     } catch (error) {
@@ -95,5 +107,78 @@ export async function requestQuote(prevState: any, formData: FormData) {
             userId: user.uid,
         });
         return { success: false, error: errorMessage };
+    }
+}
+
+/**
+ * Fetches data for a single service provider.
+ * Uses hardcoded data if dev mode is enabled.
+ * @param providerId The ID of the provider to fetch.
+ * @returns The provider's data or null if not found.
+ */
+export async function getProviderData(providerId: string) {
+    const config = await remoteConfig.getTemplate();
+    const isDevMode = config.parameters.dev_mode_enabled.defaultValue?.value === 'true';
+
+    if (isDevMode && providerId === "encanador-rapido") {
+        console.log("DEV MODE: Returning hardcoded provider data.");
+        return {
+            id: "encanador-rapido",
+            name: "Encanador Rápido",
+            category: "Encanador",
+            rating: 4.9,
+            reviews: 123,
+            verified: true,
+            image: "https://placehold.co/1200x400",
+            hint: "plumbing tools",
+            gallery: [
+                { id: "1", url: "https://placehold.co/600x400", hint: "plumber fixing leak" },
+                { id: "2", url: "https://placehold.co/600x400", hint: "plumber with tools" },
+                { id: "3", url: "https://placehold.co/600x400", hint: "new bathroom faucet" },
+            ],
+            services: [
+                { id: "vazamentos", name: "Conserto de Vazamentos", price: "Sob consulta" },
+                { id: "desentupimento", name: "Desentupimento", price: "A partir de R$ 150" },
+                { id: "instalacao", name: "Instalação de Torneiras e Chuveiros", price: "Sob consulta" }
+            ],
+            description: "Especialista em soluções hidráulicas rápidas e eficientes para residências e comércios. Atendimento 24 horas para emergências.",
+            reviewsList: [
+                { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
+                { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
+            ],
+            userId: 'dummy-provider-id-1' // Placeholder user ID for chat
+        };
+    }
+
+    try {
+        const providerDoc = await db.collection('services').doc(providerId).get();
+        if (!providerDoc.exists) return null;
+
+        const providerData = providerDoc.data()!;
+        
+        // In a real app, reviews would be a subcollection. For now, we use a placeholder.
+        const reviewsList = [
+            { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
+            { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
+        ];
+
+        return {
+            id: providerDoc.id,
+            name: providerData.name || "Profissional Anônimo",
+            category: providerData.mainService || "Serviços Gerais",
+            rating: providerData.averageRating || 0,
+            reviews: providerData.reviewCount || 0,
+            verified: true, 
+            image: providerData.photos?.[0] || "https://placehold.co/1200x400",
+            hint: "professional tools",
+            gallery: providerData.photos?.slice(1).map((p: string, i: number) => ({ id: `${i}`, url: p, hint: "service photo" })) || [],
+            services: providerData.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
+            description: providerData.bio || "Este profissional ainda não adicionou uma descrição.",
+            reviewsList: reviewsList,
+            userId: providerData.userId 
+        };
+    } catch (error) {
+        await logError(error as Error, { flow: 'getProviderData', providerId });
+        return null;
     }
 }

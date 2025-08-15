@@ -11,43 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
-import { db } from '@/lib/firebase-admin';
-
-const getProviderData = async (providerId: string) => {
-    // In a real app, you would fetch this from a database based on providerId
-    const providerDoc = await db.collection('services').doc(providerId).get();
-
-    if (!providerDoc.exists) return null;
-
-    const providerData = providerDoc.data()!;
-
-    // In a real app, reviews would be a subcollection. For now, we use a placeholder.
-    const reviewsList = [
-        { author: "Maria S.", rating: 5, comment: "Serviço excelente! Resolveu meu vazamento em menos de uma hora." },
-        { author: "João P.", rating: 4, comment: "Bom profissional, mas demorou um pouco para chegar." },
-    ];
-
-    return {
-      id: providerDoc.id,
-      name: providerData.name || "Profissional Anônimo",
-      category: providerData.mainService || "Serviços Gerais",
-      rating: providerData.averageRating || 0,
-      reviews: providerData.reviewCount || 0,
-      verified: true, // Placeholder
-      image: "https://placehold.co/1200x400",
-      hint: "plumbing tools",
-      gallery: [ // Placeholder gallery
-        { id: "1", url: "https://placehold.co/600x400", hint: "plumber fixing leak" },
-        { id: "2", url: "https://placehold.co/600x400", hint: "plumber with tools" },
-        { id: "3", url: "https://placehold.co/600x400", hint: "new bathroom faucet" },
-      ],
-      services: providerData.services?.map((s: string) => ({ id: s, name: s, price: "Sob consulta" })) || [],
-      description: providerData.bio || "Este profissional ainda não adicionou uma descrição.",
-      reviewsList: reviewsList,
-      // We need the user ID for the chat functionality
-      userId: providerData.userId 
-    };
-}
+import { getProviderData } from "@/app/actions/services";
 
 
 export default async function ProviderPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {

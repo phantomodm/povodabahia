@@ -23,5 +23,6 @@ if (!admin.apps.length) {
 
 const db = admin.firestore();
 const auth = admin.auth();
+const remoteConfig = admin.remoteConfig();
 
-export { db, auth };
+export { db, auth, remoteConfig };
