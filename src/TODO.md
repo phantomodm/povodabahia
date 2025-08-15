@@ -1,3 +1,4 @@
+
 # Todo List
 
 This file tracks the remaining work and potential improvements for the Povo da Bahia super-app.
