@@ -232,7 +232,7 @@ async function processWithAI() {
     for (const rawReport of rawReports) {
         try {
             console.log(`Processing report...`);
-            const aiData = await processReport({ reportContent: rawReport.content });
+            const aiData = await processReport({ reportContent: rawReport.content, category: 'Cultura' });
              processedData.reports.push({
                 ...rawReport,
                 title: aiData.title,
