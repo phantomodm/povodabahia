@@ -28,7 +28,7 @@ export default function AdminModeratePage() {
                     <CardHeader>
                         <CardTitle>Geração Automática de Conteúdo</CardTitle>
                         <CardDescription>
-                           Use a IA para gerar conteúdo novo e envolvente para o aplicativo, como vídeos de descoberta para locais turísticos, usando a localização atual como contexto.
+                           Use a IA para gerar conteúdo novo e envolvente para o aplicativo, como artigos completos e vídeos de descoberta para locais turísticos.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="pt-4">

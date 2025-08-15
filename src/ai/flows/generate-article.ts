@@ -37,7 +37,7 @@ const articleGeneratorPrompt = ai.definePrompt({
     output: { schema: z.object({
         title: z.string().describe('A compelling, journalistic-style title for the article in Brazilian Portuguese.'),
         content: z.string().describe('The full content of the article, at least 3 paragraphs long, written in Brazilian Portuguese.'),
-        category: z.string().describe('The most relevant category for the report (e.g., "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente").'),
+        category: z.string().describe('The most relevant category for the report (e.g., "Turismo", "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente").'),
         imagePrompt: z.string().describe('A detailed text-to-image prompt in English to generate a photorealistic image that represents the article. For example: "A vibrant, wide-angle shot of a crowded street festival with musicians playing drums."'),
     })},
     prompt: `You are an expert journalist and content creator for a community news app in Salvador, Brazil.
@@ -48,7 +48,7 @@ Topic: {{{topic}}}
 Based on the topic, provide the following:
 1.  **Title**: A compelling, journalistic title in Brazilian Portuguese.
 2.  **Content**: A well-written article, at least three paragraphs long, in Brazilian Portuguese. It should be informative and engaging for the local community.
-3.  **Category**: The single most relevant category from this list: "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente".
+3.  **Category**: The single most relevant category from this list: "Turismo", "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente".
 4.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a professional, photorealistic image that visually represents the essence of the article.
 `
 });
@@ -90,11 +90,12 @@ const generateArticleFlow = ai.defineFlow(
           corroborations: 0,
           comments: 0,
           createdAt: new Date(),
-          originalContent: generatedContent.content, // Using full content here
+          originalContent: generatedContent.content,
           title: generatedContent.title,
-          summary: generatedContent.content.substring(0, 150) + '...', // Create a summary from the content
+          summary: generatedContent.content.substring(0, 250) + '...', // Create a summary from the content
           category: generatedContent.category,
           imageUrl: media.url,
+          status: 'published'
         });
 
         return {
