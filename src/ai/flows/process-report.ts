@@ -2,7 +2,7 @@
 'use server';
 /**
  * @fileOverview An AI flow to process a user-submitted news report.
- * It moderates the content, generates a title, summary, category, and a relevant image.
+ * It moderates the content, generates a title, summary, and a relevant image.
  *
  * - processReport - The main function to process the report.
  * - ProcessReportInput - The input type for the processReport function.
@@ -17,6 +17,7 @@ import { logError } from '@/app/actions/logging';
 const ProcessReportInputSchema = z.object({
   reportContent: z.string().describe('The raw, user-submitted content of the news report.'),
   location: z.string().optional().describe('The location where the report is relevant, e.g., "Pelourinho, Salvador". This will be used to contextualize the news.'),
+  category: z.string().describe('The user-selected category for the report (e.g., "Serviço Público", "Cultura", "Esporte").'),
 });
 export type ProcessReportInput = z.infer<typeof ProcessReportInputSchema>;
 
@@ -25,7 +26,7 @@ const ProcessReportOutputSchema = z.object({
   reason: z.string().optional().describe('The reason for flagging the content, if it is not safe.'),
   title: z.string().describe('A compelling, journalistic-style title for the report.'),
   summary: z.string().describe('A concise one-sentence summary of the report.'),
-  category: z.string().describe('The most relevant category for the report (e.g., "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente").'),
+  category: z.string().describe('The user-selected category for the report.'),
   imageUrl: z.string().url().describe('A URL to an image generated to visually represent the report.'),
 });
 export type ProcessReportOutput = z.infer<typeof ProcessReportOutputSchema>;
@@ -40,11 +41,12 @@ const reportEnhancerPrompt = ai.definePrompt({
     output: { schema: z.object({
         title: ProcessReportOutputSchema.shape.title,
         summary: ProcessReportOutputSchema.shape.summary,
-        category: ProcessReportOutputSchema.shape.category,
         imagePrompt: z.string().describe('A detailed text-to-image prompt to generate a photorealistic image that represents the news report. This prompt should be in English.'),
     })},
     prompt: `You are a helpful assistant for a community news app in Salvador, Brazil.
-Your task is to analyze the following user-submitted report and generate a journalistic title, a one-sentence summary, a category, and an English text-to-image prompt.
+Your task is to analyze the following user-submitted report and generate a journalistic title, a one-sentence summary, and an English text-to-image prompt.
+
+The user has categorized this report as: **{{{category}}}**
 
 {{#if location}}
 The report is specifically about the **{{{location}}}** area. Use this to make the title and summary more specific.
@@ -56,8 +58,7 @@ Report Content:
 Based on the content, provide the following:
 1.  **Title**: A compelling, journalistic title in Brazilian Portuguese.
 2.  **Summary**: A concise, one-sentence summary in Brazilian Portuguese.
-3.  **Category**: The single most relevant category from this list: "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente".
-4.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a photorealistic image that visually represents the essence of the report. For example: "A dramatic photo of a burst water pipe flooding a cobblestone street in a historic city, with residents looking on." or "A vibrant, wide-angle shot of a crowded street festival with musicians playing drums."
+3.  **Image Prompt**: A detailed, descriptive prompt in English for a text-to-image model to generate a photorealistic image that visually represents the essence of the report. The image should match the **{{{category}}}**. For example: "A dramatic photo of a burst water pipe flooding a cobblestone street in a historic city, with residents looking on." or "A vibrant, wide-angle shot of a crowded street festival with musicians playing drums."
 `
 });
 
@@ -83,7 +84,7 @@ const processReportFlow = ai.defineFlow(
           };
         }
 
-        // Step 2: Generate title, summary, category, and image prompt
+        // Step 2: Generate title, summary, and image prompt
         const { output: enhancedContent } = await reportEnhancerPrompt(input);
         if (!enhancedContent) {
             throw new Error('Failed to enhance report content.');
@@ -106,7 +107,7 @@ const processReportFlow = ai.defineFlow(
           isSafe: true,
           title: enhancedContent.title,
           summary: enhancedContent.summary,
-          category: enhancedContent.category,
+          category: input.category, // Return the user-provided category
           imageUrl: media.url,
         };
     } catch (error) {

@@ -12,12 +12,14 @@ import { generateArticle } from '@/ai/flows/generate-article';
 const ReportSchema = z.object({
   content: z.string().min(20, "A reportagem deve ter pelo menos 20 caracteres."),
   location: z.string().optional(),
+  category: z.string().min(3, "A categoria é obrigatória."),
 });
 
 export async function createReport(formData: FormData) {
   const parsed = ReportSchema.safeParse({
     content: formData.get("content"),
     location: formData.get("location"),
+    category: formData.get("category"),
   });
 
   if (!parsed.success) {
@@ -29,6 +31,7 @@ export async function createReport(formData: FormData) {
     const processedData = await processReport({ 
         reportContent: parsed.data.content,
         location: parsed.data.location,
+        category: parsed.data.category,
     });
 
     if (!processedData.isSafe) {

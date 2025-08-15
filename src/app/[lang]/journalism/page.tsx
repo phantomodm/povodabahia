@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2 } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -32,6 +32,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { generateSpeech } from "@/ai/flows/generate-speech";
 import { useParams } from "next/navigation";
 import React from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const REPORT_CATEGORIES = ["Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente", "Turismo"];
+
 
 function AudioPlayer({ textToSpeak, title }: { textToSpeak: string, title: string }) {
     const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
@@ -126,17 +130,45 @@ export default function JournalismPage() {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle className="font-headline text-2xl text-primary">Sua Reportagem</DialogTitle>
-                    <DialogDescription>Compartilhe um fato ou história com a sua comunidade. Nossa IA irá processar seu texto para gerar um título, uma imagem e uma categoria para a sua publicação.</DialogDescription>
+                    <DialogDescription>Compartilhe um fato ou história com a sua comunidade. Nossa IA irá processar seu texto para gerar um título e uma imagem para a sua publicação.</DialogDescription>
                 </DialogHeader>
                 <form action={createReport} className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="content">Sua Matéria</Label>
                         <Textarea id="content" name="content" placeholder="Escreva sua matéria ou relato aqui..." rows={8} required/>
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="location">Localização (Opcional)</Label>
-                        <Input id="location" name="location" placeholder="Ex: Pelourinho, Farol da Barra" />
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="category">Categoria</Label>
+                            <Select name="category" required>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione uma categoria" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {REPORT_CATEGORIES.map((category) => (
+                                        <SelectItem key={category} value={category}>{category}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="location">Localização (Opcional)</Label>
+                            <Input id="location" name="location" placeholder="Ex: Pelourinho, Farol da Barra" />
+                        </div>
                     </div>
+                     <div className="space-y-2">
+                        <Label>Fotos / Vídeo (Opcional)</Label>
+                        <div className="flex gap-2 text-muted-foreground">
+                            <Button variant="outline" disabled className="flex-1">
+                                <ImageIcon className="mr-2 h-4 w-4"/>
+                                Adicionar Foto
+                            </Button>
+                             <Button variant="outline" disabled className="flex-1">
+                                <Video className="mr-2 h-4 w-4"/>
+                                Adicionar Vídeo
+                            </Button>
+                        </div>
+                     </div>
                     <DialogFooter>
                          <Button type="submit" className="bg-accent hover:bg-accent/90">
                             Publicar
