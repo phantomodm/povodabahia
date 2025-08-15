@@ -44,19 +44,21 @@ export async function createProduct(formData: FormData) {
     ];
 
     const variants: any[] = [];
-    options[0].values.forEach(size => {
-        options[1].values.forEach(color => {
-            variants.push({
-                price: parsed.data.price, 
-                inventory: Math.floor(Math.random() * 20) + 5,
-                sku: `${parsed.data.name.toUpperCase().substring(0,3)}-${size}-${color.replace('#','')}`,
-                options: {
-                  Size: size,
-                  Color: color
-                }
+    if (processedData.category !== "Tours") {
+        options[0].values.forEach(size => {
+            options[1].values.forEach(color => {
+                variants.push({
+                    price: parsed.data.price, 
+                    inventory: Math.floor(Math.random() * 20) + 5,
+                    sku: `${parsed.data.name.toUpperCase().substring(0,3)}-${size}-${color.replace('#','')}`,
+                    options: {
+                    Size: size,
+                    Color: color
+                    }
+                })
             })
-        })
-    });
+        });
+    }
 
 
     const docRef = await db.collection("products").add({
@@ -70,7 +72,7 @@ export async function createProduct(formData: FormData) {
       description: processedData.enhancedDescription,
       category: processedData.category,
       imageUrl: processedData.imageUrl,
-      options: options,
+      options: processedData.category === "Tours" ? [] : options,
       variants: variants,
       onSale: false,
       salePrice: null,

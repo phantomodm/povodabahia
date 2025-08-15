@@ -119,19 +119,19 @@ export default function JournalismPage() {
                                 Enviar Reportagem
                             </Button>
                         </div>
-                        <p className="text-muted-foreground pt-2">Crie notícias, relate problemas e compartilhe o que está acontecendo no seu bairro.</p>
+                        <p className="text-muted-foreground pt-2">Crie notícias, relate problemas, escreva sobre a cultura local e compartilhe o que está acontecendo no seu bairro.</p>
                     </CardHeader>
                 </Card>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl text-primary">Nova Reportagem</DialogTitle>
-                    <DialogDescription>Compartilhe um fato importante com a sua comunidade. A nossa IA vai gerar um título, uma imagem e uma categoria para a sua reportagem.</DialogDescription>
+                    <DialogTitle className="font-headline text-2xl text-primary">Sua Reportagem</DialogTitle>
+                    <DialogDescription>Compartilhe um fato ou história com a sua comunidade. Nossa IA irá processar seu texto para gerar um título, uma imagem e uma categoria para a sua publicação.</DialogDescription>
                 </DialogHeader>
                 <form action={createReport} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="content">Reportagem</Label>
-                        <Textarea id="content" name="content" placeholder="Descreva o que está acontecendo..." rows={5} required/>
+                        <Label htmlFor="content">Sua Matéria</Label>
+                        <Textarea id="content" name="content" placeholder="Escreva sua matéria ou relato aqui..." rows={8} required/>
                     </div>
                     <DialogFooter>
                          <Button type="submit" className="bg-accent hover:bg-accent/90">

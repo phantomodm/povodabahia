@@ -77,18 +77,18 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
             <DialogTrigger asChild>
                 <Button className="bg-accent hover:bg-accent/90">
                     <PlusCircle className="mr-2 h-5 w-5" />
-                    Vender Produto
+                    Vender Produto ou Serviço
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl text-primary">Novo Produto</DialogTitle>
-                    <DialogDescription>Descreva seu produto e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
+                    <DialogTitle className="font-headline text-2xl text-primary">Novo Produto ou Serviço</DialogTitle>
+                    <DialogDescription>Descreva seu item e nossa IA irá gerar uma descrição, imagem e categoria.</DialogDescription>
                 </DialogHeader>
                 <form action={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Nome do Produto</Label>
-                        <Input id="name" name="name" placeholder="Ex: Bolsa de Palha" required disabled={isPending}/>
+                        <Label htmlFor="name">Nome do Produto/Serviço</Label>
+                        <Input id="name" name="name" placeholder="Ex: Bolsa de Palha, Tour pelo Pelourinho" required disabled={isPending}/>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="price">Preço (R$)</Label>
@@ -96,12 +96,12 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="description">Breve Descrição</Label>
-                        <Textarea id="description" name="description" placeholder="Bolsa trançada à mão..." required disabled={isPending} />
+                        <Textarea id="description" name="description" placeholder="Bolsa trançada à mão ou Tour guiado..." required disabled={isPending} />
                     </div>
                     <DialogFooter>
                         <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
                             {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-                            Publicar Produto
+                            Publicar
                         </Button>
                     </DialogFooter>
                 </form>
@@ -110,7 +110,7 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
     )
 }
 
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
+const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração", "Tours"];
 
 const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Locale, isSellerView: boolean }) => {
     const isCurrentlyOnSale = product.onSale && product.salePrice;
