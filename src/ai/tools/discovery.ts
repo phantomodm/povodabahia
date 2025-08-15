@@ -6,6 +6,7 @@ import { z } from 'genkit';
 import Geohash from 'latlon-geohash';
 import { db } from '@/lib/firebase-admin';
 import { logError } from '@/app/actions/logging';
+import { accessSecret } from '@/lib/secrets';
 
 type PlaceResult = {
     name: string;
@@ -64,9 +65,9 @@ export const discoverLocationTool = ai.defineTool(
 
             console.log(`No cache for ${input.city}. Fetching from Google Places API.`);
 
-            const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+            const apiKey = await accessSecret(process.env.GOOGLE_PLACES_API_KEY_NAME || 'GOOGLE_PLACES_API_KEY');
             if (!apiKey) {
-                throw new Error("GOOGLE_PLACES_API_KEY is not set in the environment.");
+                throw new Error("GOOGLE_PLACES_API_KEY is not set.");
             }
             
             const searchQuery = `principais pontos turísticos em ${input.city}`;

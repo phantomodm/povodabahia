@@ -4,18 +4,29 @@ import { db } from '@/lib/firebase-admin';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { headers } from 'next/headers';
+import { accessSecret } from '@/lib/secrets';
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('STRIPE_SECRET_KEY is not set in the environment variables');
-}
-if (!process.env.STRIPE_WEBHOOK_SECRET) {
-    throw new Error('STRIPE_WEBHOOK_SECRET is not set in the environment variables');
-}
+let stripe: Stripe;
+let webhookSecret: string;
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+async function initializeStripe() {
+    if (!stripe) {
+        const secretKey = await accessSecret(process.env.STRIPE_SECRET_KEY_NAME || 'STRIPE_SECRET_KEY');
+        stripe = new Stripe(secretKey);
+    }
+    if (!webhookSecret) {
+        webhookSecret = await accessSecret(process.env.STRIPE_WEBHOOK_SECRET_NAME || 'STRIPE_WEBHOOK_SECRET');
+    }
+}
 
 export async function POST(req: NextRequest) {
+  try {
+    await initializeStripe();
+  } catch (error: any) {
+    console.error("Stripe initialization failed:", error);
+    return NextResponse.json({ error: 'Stripe configuration error.' }, { status: 500 });
+  }
+  
   const buf = await req.text();
   const sig = headers().get('stripe-signature')!;
 

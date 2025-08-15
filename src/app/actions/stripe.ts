@@ -7,12 +7,22 @@ import { logError } from './logging';
 import Stripe from 'stripe';
 import { CartItem } from '@/hooks/use-cart.tsx';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
+import { accessSecret } from '@/lib/secrets';
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('STRIPE_SECRET_KEY is not set in the environment variables');
+
+let stripe: Stripe;
+
+async function getStripe() {
+    if (!stripe) {
+        const secretKey = await accessSecret(process.env.STRIPE_SECRET_KEY_NAME || 'STRIPE_SECRET_KEY');
+        if (!secretKey) {
+            throw new Error('STRIPE_SECRET_KEY is not set in secrets.');
+        }
+        stripe = new Stripe(secretKey);
+    }
+    return stripe;
 }
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const APPLICATION_FEE_PERCENTAGE = 10; // 10% platform fee
 
@@ -22,6 +32,7 @@ export async function createPaymentIntent(items: CartItem[]) {
   }
 
   try {
+    const stripe = await getStripe();
     const amount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const amountInCents = Math.round(amount * 100);
 
@@ -74,6 +85,7 @@ export async function createPaymentIntentForService(serviceRequestId: string) {
     }
 
     try {
+        const stripe = await getStripe();
         const requestRef = db.collection('immediate_requests').doc(serviceRequestId);
         const requestDoc = await requestRef.get();
 
@@ -122,6 +134,7 @@ export async function createSubscription(planId: string) {
     }
 
     try {
+        const stripe = await getStripe();
         const userRef = db.collection('users').doc(user.uid);
         const userDoc = await userRef.get();
         const userData = userDoc.data();
@@ -174,6 +187,7 @@ export async function manageSubscription() {
     }
 
     try {
+        const stripe = await getStripe();
         const userDoc = await db.collection('users').doc(user.uid).get();
         const customerId = userDoc.data()?.stripeCustomerId;
 
