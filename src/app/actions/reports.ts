@@ -10,52 +10,69 @@ import { generateArticle } from '@/ai/flows/generate-article';
 
 
 const ReportSchema = z.object({
-  content: z.string().min(20, "A reportagem deve ter pelo menos 20 caracteres."),
+  content: z.string().optional(),
+  topic: z.string().optional(),
   location: z.string().optional(),
   category: z.string().min(3, "A categoria é obrigatória."),
+  generationMode: z.enum(['ai', 'manual']),
+}).refine(data => data.generationMode === 'ai' ? !!data.topic : !!data.content, {
+    message: "O conteúdo ou o tópico é obrigatório.",
 });
 
 export async function createReport(formData: FormData) {
   const parsed = ReportSchema.safeParse({
     content: formData.get("content"),
+    topic: formData.get("topic"),
     location: formData.get("location"),
     category: formData.get("category"),
+    generationMode: formData.get("generationMode"),
   });
 
   if (!parsed.success) {
     return { error: parsed.error.errors[0].message };
   }
 
-  try {
-    // Call the Genkit flow to process the report
-    const processedData = await processReport({ 
-        reportContent: parsed.data.content,
-        location: parsed.data.location,
-        category: parsed.data.category,
-    });
+  const { generationMode, topic, content, location, category } = parsed.data;
 
-    if (!processedData.isSafe) {
-        return { error: `Conteúdo impróprio: ${processedData.reason}` };
+  try {
+    if (generationMode === 'ai' && topic) {
+        // AI generates the full article from a topic
+        const result = await generateArticle({ topic });
+        console.log(`AI-generated article ${result.articleId} created.`);
+    } else if (generationMode === 'manual' && content) {
+        // User wrote the article, AI enhances it
+        const processedData = await processReport({ 
+            reportContent: content,
+            location: location,
+            category: category,
+        });
+
+        if (!processedData.isSafe) {
+            return { error: `Conteúdo impróprio: ${processedData.reason}` };
+        }
+
+        await db.collection("reports").add({
+          // In a real app, author info would come from the logged-in user
+          author: "Usuário Anônimo",
+          avatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
+          handle: "@usuario_anonimo",
+          isVerified: false,
+          corroborations: 0,
+          comments: 0,
+          createdAt: new Date(),
+          originalContent: content,
+          // Add the AI-generated data
+          title: processedData.title,
+          summary: processedData.summary,
+          category: processedData.category,
+          imageUrl: processedData.imageUrl,
+        });
+    } else {
+        return { error: "Dados de formulário inválidos para o modo de geração selecionado." };
     }
 
-    const docRef = await db.collection("reports").add({
-      // In a real app, author info would come from the logged-in user
-      author: "Usuário Anônimo",
-      avatar: `https://i.pravatar.cc/150?u=${Math.random()}`,
-      handle: "@usuario_anonimo",
-      isVerified: false,
-      corroborations: 0,
-      comments: 0,
-      createdAt: new Date(),
-      originalContent: parsed.data.content,
-      // Add the AI-generated data
-      title: processedData.title,
-      summary: processedData.summary,
-      category: processedData.category,
-      imageUrl: processedData.imageUrl,
-    });
     revalidatePath("/[lang]/journalism");
-    return { id: docRef.id };
+    return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Falha ao criar reportagem.";
     await logError(error as Error, { flow: 'createReport' });
