@@ -30,6 +30,7 @@ import { usePathname } from "next/navigation"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import { Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/get-dictionary"
+import { AvailabilityToggle } from "./AvailabilityToggle"
 
 export function SellerSidebar({
   children,
@@ -73,6 +74,9 @@ export function SellerSidebar({
                         {t.seller_plan}
                     </span>
                 </div>
+            </div>
+            <div className="mt-4 w-full">
+              <AvailabilityToggle />
             </div>
         </SidebarHeader>
         <SidebarMenu>

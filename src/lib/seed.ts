@@ -80,6 +80,7 @@ const users = [
     name: 'Diego Lima',
     roles: ['user', 'vendor'],
     subscriptionTier: 'vendor',
+    isAvailableForImmediateJobs: false, // New field for the "go online" toggle
     bio: 'Encanador e eletricista nas horas vagas. Resolvo qualquer perrengue com um sorriso no rosto!',
     interests: ['Serviços', 'Futebol', 'Cinema'],
     availability: {

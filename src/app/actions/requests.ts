@@ -15,30 +15,6 @@ const ImmediateRequestSchema = z.object({
   problemDescription: z.string().min(10, "A descrição do problema deve ter pelo menos 10 caracteres."),
 });
 
-// Helper function to check availability
-const isAvailableNow = (availability: any) => {
-    if (!availability || !availability.hours) return false;
-
-    const now = new Date();
-    // Adjust for UTC-3 (Bahia time) - This is a simplification. A robust solution would use a timezone library.
-    now.setHours(now.getHours() - 3);
-
-    const dayOfWeek = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-    const today = dayOfWeek[now.getDay()];
-    const currentTime = now.toTimeString().substring(0, 5); // ex: '14:30'
-
-    const todayOverride = availability.dateOverrides?.find((o: any) => o.date === now.toISOString().split('T')[0]);
-    if (todayOverride?.isUnavailable) {
-        return false;
-    }
-
-    const todayHours = availability.hours.find((h: any) => h.day.toLowerCase() === today.toLowerCase());
-    if (!todayHours || !todayHours.enabled) {
-        return false;
-    }
-
-    return currentTime >= todayHours.startTime && currentTime <= todayHours.endTime;
-}
 
 /**
  * Handles an immediate service request by finding available providers and notifying them.
@@ -66,19 +42,16 @@ export async function sendImmediateRequest(prevState: any, formData: FormData) {
     // 1. Find all providers for the requested service type who have a 'vendor' subscription
     const providersSnapshot = await db.collection('services')
         .where('mainService', '==', serviceType)
-        // This is a new condition to ensure only subscribed providers get leads
-        .where('subscriptionTier', '==', 'vendor') 
+        .where('subscriptionTier', '==', 'vendor')
+        // New condition to check if the provider is "online"
+        .where('isAvailableForImmediateJobs', '==', true) 
         .get();
 
     if (providersSnapshot.empty) {
       return { success: true, error: null, foundProviders: 0 };
     }
 
-    // 2. Filter providers by current availability
-    const availableProviders = providersSnapshot.docs.filter(doc => {
-        const providerData = doc.data();
-        return isAvailableNow(providerData.availability);
-    });
+    const availableProviders = providersSnapshot.docs;
     
     // 3. Create the request document
     const requestRef = await db.collection('immediate_requests').add({

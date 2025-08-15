@@ -136,3 +136,31 @@ export async function updateProviderAvailability(data: any) {
     return { error: 'Falha ao atualizar a disponibilidade.' };
   }
 }
+
+/**
+ * Updates a provider's real-time availability status for immediate jobs.
+ */
+export async function updateImmediateAvailabilityStatus(isAvailable: boolean) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: 'Usuário não autenticado.' };
+    }
+
+    try {
+        const userRef = db.collection('users').doc(user.uid);
+        await userRef.update({
+            isAvailableForImmediateJobs: isAvailable
+        });
+        
+        // No revalidation needed as this is for real-time state, not rendered content.
+        return { success: true };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'updateImmediateAvailabilityStatus',
+            userId: user.uid,
+            isAvailable
+        });
+        return { error: 'Falha ao atualizar o status de disponibilidade.' };
+    }
+}
