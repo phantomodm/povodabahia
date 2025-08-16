@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles, PenSquare } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles, PenSquare, Smile } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -16,7 +16,7 @@ import { getPosts, createPost, deletePost, createComment, likePost } from "@/app
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, ptBR, es, de, fr, it, ja } from 'date-fns/locale';
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams } from "next/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -25,6 +25,7 @@ import { useLocation } from "@/hooks/use-location";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const localeMap: Record<string, any> = {
   en: enUS,
@@ -35,6 +36,8 @@ const localeMap: Record<string, any> = {
   it: it,
   ja: ja,
 };
+
+const EMOJIS = ['😊', '😂', '❤️', '🙏', '👍', '🎉', '🤔', '😢', '🔥', '✨', '🌴', '☀️'];
 
 
 function CommentForm({ postId }: { postId: string }) {
@@ -66,6 +69,9 @@ function CreatePostDialog() {
     const { geohash } = useLocation();
     const [isPending, startTransition] = useTransition();
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [content, setContent] = useState("");
+    const contentRef = useRef<HTMLTextAreaElement>(null);
+
 
     const handleSubmit = async (formData: FormData) => {
         startTransition(async () => {
@@ -73,10 +79,15 @@ function CreatePostDialog() {
             if (result.error) {
                 // handle error
             } else {
-                // reset form if necessary
+                setContent(""); // Clear content on success
             }
             setDialogOpen(false);
         });
+    }
+
+    const handleEmojiClick = (emoji: string) => {
+        setContent(prev => prev + emoji);
+        contentRef.current?.focus();
     }
 
     return (
@@ -96,7 +107,10 @@ function CreatePostDialog() {
               <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
               <div className="py-4 space-y-4">
                 <Textarea 
+                    ref={contentRef}
                     name="content"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
                     placeholder="No que você está pensando, Bahia?" 
                     className="flex-grow bg-muted border-none" 
                     rows={5} 
@@ -110,10 +124,41 @@ function CreatePostDialog() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
-                  {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
-                  Postar
-                </Button>
+                <div className="flex w-full justify-between items-center">
+                    <div className="flex gap-1 text-muted-foreground">
+                        <Button type="button" variant="ghost" size="icon" disabled>
+                            <ImageIcon className="w-6 h-6" />
+                            <span className="sr-only">Adicionar imagem</span>
+                        </Button>
+                        <Button type="button" variant="ghost" size="icon" disabled>
+                            <Video className="w-6 h-6" />
+                             <span className="sr-only">Adicionar vídeo</span>
+                        </Button>
+                        <div className="hidden md:block">
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button type="button" variant="ghost" size="icon">
+                                        <Smile className="w-6 h-6" />
+                                        <span className="sr-only">Adicionar emoji</span>
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto">
+                                    <div className="grid grid-cols-6 gap-1">
+                                        {EMOJIS.map(emoji => (
+                                            <button key={emoji} type="button" onClick={() => handleEmojiClick(emoji)} className="p-2 rounded-md hover:bg-muted text-xl">
+                                                {emoji}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </div>
+                     <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
+                      {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
+                      Postar
+                    </Button>
+                </div>
               </DialogFooter>
             </form>
         </DialogContent>
