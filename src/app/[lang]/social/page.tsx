@@ -168,7 +168,7 @@ export default function SocialPage() {
       <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
 
-        {user && <CreatePostDialog />}
+        <CreatePostDialog />
 
         <div className="space-y-4">
           {posts.map((post) => {
