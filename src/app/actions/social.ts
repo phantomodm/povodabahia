@@ -64,7 +64,7 @@ export async function createPost(formData: FormData) {
 
     await db.collection("posts").add({
       authorId: user.uid,
-      authorName: user.name || user.email || "Usuário Anônimo",
+      authorName: user.name || "Usuário Anônimo",
       authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: sanitizeAndLinkify(content),
@@ -116,7 +116,7 @@ export async function createComment(formData: FormData) {
         }
         transaction.set(commentRef, {
             authorId: user.uid,
-            authorName: user.name || user.email || "Usuário Anônimo",
+            authorName: user.name || "Usuário Anônimo",
             authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
             content: sanitizeAndLinkify(parsed.data.commentContent),
             createdAt: FieldValue.serverTimestamp(),
@@ -144,7 +144,25 @@ export async function getPosts(geohash?: string) {
 
         const snapshot = await query.orderBy("createdAt", "desc").limit(20).get();
         if (snapshot.empty) {
-            return [];
+            // Return hardcoded dummy data if no posts are found
+             return [
+                {
+                    id: 'post1',
+                    content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
+                    authorId: 'user-bruno',
+                    authorName: 'Bruno Carvalho',
+                    authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
+                    authorHandle: '@brunosurfista',
+                    likes: 42,
+                    commentsCount: 2,
+                    geohash: 'd1mz',
+                    createdAt: new Date().toISOString(),
+                    comments: [
+                        { id: 'c1', authorName: 'Alice Santos', authorAvatar: 'https://i.pravatar.cc/150?u=user-alice', content: 'Que foto linda! Deu até vontade de ir.', createdAt: new Date().toISOString() },
+                        { id: 'c2', authorName: 'Carla Paixão', authorAvatar: 'https://i.pravatar.cc/150?u=user-carla', content: 'Amo esse lugar!', createdAt: new Date().toISOString() },
+                    ]
+                }
+            ];
         }
 
         const posts = await Promise.all(snapshot.docs.map(async (doc) => {
