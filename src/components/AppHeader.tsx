@@ -15,7 +15,6 @@ import { Menu, CircleUserRound, Network, Bell, Shield, ArrowLeft, Users, Newspap
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
-import LocaleSwitcher from "./LocaleSwitcher";
 import { getDictionary } from "@/lib/get-dictionary";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -30,7 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useCart } from "@/hooks/use-cart.tsx";
 import { Badge } from "./ui/badge";
 import { manageSubscription } from "@/app/actions/stripe";
-import { ModeSwitcher } from "./ModeSwitcher";
+import { SettingsMenu } from "./SettingsMenu";
 
 
 type AppHeaderProps = {
@@ -179,8 +178,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
         </div>
 
         <div className="flex-1 flex items-center justify-end gap-1">
-            <ModeSwitcher />
-            <LocaleSwitcher />
+            <SettingsMenu />
             <Button asChild variant="ghost" size="icon" className="relative text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
                 <Link href={`/${lang}/checkout`}>
                     <ShoppingCart className="h-6 w-6" />
