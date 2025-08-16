@@ -44,7 +44,6 @@ export async function createPost(formData: FormData) {
         return { error: `Conteúdo impróprio: ${moderationResult.reason}` };
     }
 
-    const userProfile = await getUserProfile(user.uid);
     let videoUrl = null;
 
     if (videoPrompt) {
@@ -55,8 +54,8 @@ export async function createPost(formData: FormData) {
 
     await db.collection("posts").add({
       authorId: user.uid,
-      authorName: userProfile?.name || user.email || "Usuário Anônimo",
-      authorAvatar: userProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+      authorName: user.name || user.email || "Usuário Anônimo",
+      authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: content,
       geohash: geohash,
@@ -95,8 +94,6 @@ export async function createComment(formData: FormData) {
     return { error: parsed.error.errors[0].message };
   }
   
-  const userProfile = await getUserProfile(user.uid);
-
   try {
     const postRef = db.collection("posts").doc(parsed.data.postId);
     const commentRef = postRef.collection("comments").doc();
@@ -108,8 +105,8 @@ export async function createComment(formData: FormData) {
         }
         transaction.set(commentRef, {
             authorId: user.uid,
-            authorName: userProfile?.name || user.email || "Usuário Anônimo",
-            authorAvatar: userProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+            authorName: user.name || user.email || "Usuário Anônimo",
+            authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
             content: parsed.data.commentContent,
             createdAt: FieldValue.serverTimestamp(),
         });
