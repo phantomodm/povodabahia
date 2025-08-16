@@ -2,10 +2,14 @@
 'use client';
 
 import { useLocation } from '@/hooks/use-location';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Building, Map } from 'lucide-react';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Building, Map, ChevronDown } from 'lucide-react';
 
 export function ModeSwitcher() {
   const { displayMode, setUserMode, loading } = useLocation();
@@ -14,40 +18,33 @@ export function ModeSwitcher() {
     return null;
   }
 
-  const handleCheckedChange = (checked: boolean) => {
-    setUserMode(checked ? 'tourist' : 'local');
-  };
+  const modes = [
+    { value: 'local', label: 'Local', icon: Building },
+    { value: 'tourist', label: 'Turista', icon: Map },
+  ];
+
+  const currentMode = modes.find(m => m.value === displayMode) || modes[0];
 
   return (
-     <TooltipProvider>
-      <div className="flex items-center space-x-2">
-         <Tooltip>
-            <TooltipTrigger asChild>
-                <Label htmlFor="mode-switch" className="cursor-pointer">
-                    <Building className="w-5 h-5" />
-                </Label>
-            </TooltipTrigger>
-            <TooltipContent>
-                <p>Modo Local</p>
-            </TooltipContent>
-        </Tooltip>
-        <Switch
-          id="mode-switch"
-          checked={displayMode === 'tourist'}
-          onCheckedChange={handleCheckedChange}
-          aria-label="Alternar entre modo local e turista"
-        />
-        <Tooltip>
-            <TooltipTrigger asChild>
-                 <Label htmlFor="mode-switch" className="cursor-pointer">
-                    <Map className="w-5 h-5" />
-                </Label>
-            </TooltipTrigger>
-            <TooltipContent>
-                <p>Modo Turista</p>
-            </TooltipContent>
-        </Tooltip>
-      </div>
-    </TooltipProvider>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
+          <currentMode.icon className="mr-2 h-5 w-5" />
+          <span>{currentMode.label}</span>
+          <ChevronDown className="ml-1 h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {modes.map(mode => (
+          <DropdownMenuItem
+            key={mode.value}
+            onClick={() => setUserMode(mode.value as 'local' | 'tourist')}
+          >
+            <mode.icon className="mr-2 h-4 w-4" />
+            <span>{mode.label}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
