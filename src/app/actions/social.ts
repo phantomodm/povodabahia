@@ -8,9 +8,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
-import { getUserProfile } from "./users";
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { generateCustomVideo } from '@/ai/flows/generate-custom-video';
+import { sanitizeAndLinkify } from '@/lib/sanitize';
 
 
 const PostSchema = z.object({
@@ -67,7 +67,7 @@ export async function createPost(formData: FormData) {
       authorName: user.name || user.email || "Usuário Anônimo",
       authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
-      content: content,
+      content: sanitizeAndLinkify(content),
       geohash: geohash,
       videoUrl: videoUrl,
       imageUrl: imageUrl, // Add the image URL to the document
@@ -118,7 +118,7 @@ export async function createComment(formData: FormData) {
             authorId: user.uid,
             authorName: user.name || user.email || "Usuário Anônimo",
             authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
-            content: parsed.data.commentContent,
+            content: sanitizeAndLinkify(parsed.data.commentContent),
             createdAt: FieldValue.serverTimestamp(),
         });
         transaction.update(postRef, { commentsCount: FieldValue.increment(1) });

@@ -145,7 +145,7 @@ function CreatePostDialog() {
                         </Button>
                     </div>
                 )}
-                 <div className="flex justify-between items-center border rounded-md p-2">
+                 <div className="flex justify-between items-center">
                     <div className="flex gap-1 text-muted-foreground">
                          <Button type="button" variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()}>
                             <ImageIcon className="w-6 h-6" />
@@ -175,6 +175,10 @@ function CreatePostDialog() {
                             </Popover>
                         </div>
                     </div>
+                     <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
+                      {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
+                      Postar
+                    </Button>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="videoPrompt">Gerar um vídeo com IA (opcional)</Label>
@@ -183,12 +187,6 @@ function CreatePostDialog() {
                 </div>
                 <input type="file" ref={imageInputRef} onChange={handleImageSelect} accept="image/*" className="hidden" />
               </div>
-              <DialogFooter>
-                     <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
-                      {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
-                      Postar
-                    </Button>
-              </DialogFooter>
             </form>
         </DialogContent>
       </Dialog>
@@ -272,7 +270,7 @@ export default function SocialPage() {
                       </div>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                      <p className="whitespace-pre-wrap">{post.content}</p>
+                      <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: post.content }}></p>
                        {post.imageUrl && (
                         <div className="mt-4 rounded-lg overflow-hidden border">
                           <Image
@@ -332,7 +330,7 @@ export default function SocialPage() {
                                             </Avatar>
                                             <div className="bg-background rounded-lg p-3 flex-grow">
                                                 <p className="font-bold text-sm">{comment.authorName}</p>
-                                                <p className="text-sm">{comment.content}</p>
+                                                <p className="text-sm" dangerouslySetInnerHTML={{ __html: comment.content }}></p>
                                             </div>
                                         </div>
                                     ))}

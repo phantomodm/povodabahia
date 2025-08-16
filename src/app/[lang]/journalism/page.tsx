@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -228,8 +229,8 @@ export default function JournalismPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  <h2 className="text-xl font-bold mb-2 font-headline">{report.title}</h2>
-                  <p className="whitespace-pre-wrap">{report.summary}</p>
+                  <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
+                  <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
                   {report.imageUrl && (
                      <div className="mt-4 rounded-lg overflow-hidden border">
                       {report.status === 'processing' ? (

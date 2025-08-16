@@ -329,7 +329,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
         <div className="p-4 space-y-6">
             <div>
                 {isCurrentlyOnSale && <Badge variant="destructive" className="mb-2">OFERTA</Badge>}
-                <h1 className="text-2xl font-bold font-body">{product.name}</h1>
+                <h1 className="text-2xl font-bold font-body" dangerouslySetInnerHTML={{ __html: product.name }}></h1>
                 <div className="flex items-center text-muted-foreground text-sm gap-2 mt-1">
                     <div className="flex items-center gap-1">
                        <StarRating rating={product.averageRating} size="sm" />
@@ -369,7 +369,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
             <div>
                 <h2 className="font-bold text-lg mb-2">{t.descriptionTitle}</h2>
-                <p className="text-muted-foreground whitespace-pre-line">{product.description}</p>
+                <p className="text-muted-foreground whitespace-pre-line" dangerouslySetInnerHTML={{ __html: product.description }}></p>
             </div>
 
             <ShippingCalculator />
@@ -407,7 +407,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                                         <StarRating rating={review.rating} size="sm" />
                                     </div>
                                 </div>
-                                <p className="text-muted-foreground text-sm">{review.comment}</p>
+                                <p className="text-muted-foreground text-sm" dangerouslySetInnerHTML={{ __html: review.comment }}></p>
                             </CardContent>
                         </Card>
                     ))

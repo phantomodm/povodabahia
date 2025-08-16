@@ -9,6 +9,7 @@ import { processReport } from "@/ai/flows/process-report";
 import { generateArticle } from '@/ai/flows/generate-article';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { getUserProfile } from './users';
+import { sanitizeAndLinkify } from '@/lib/sanitize';
 
 
 const ReportSchema = z.object({
@@ -91,10 +92,10 @@ export async function createReport(formData: FormData) {
           corroborations: 0,
           comments: 0,
           createdAt: new Date(),
-          originalContent: content,
+          originalContent: sanitizeAndLinkify(content),
           // Add the AI-generated data
-          title: processedData.title,
-          summary: processedData.summary,
+          title: sanitizeAndLinkify(processedData.title),
+          summary: sanitizeAndLinkify(processedData.summary),
           category: processedData.category,
           imageUrl: processedData.imageUrl,
         });

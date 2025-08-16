@@ -9,6 +9,7 @@ import { processProduct } from "@/ai/flows/process-product";
 import { FieldValue } from "firebase-admin/firestore";
 import { getUserProfile } from './users';
 import { logError } from './logging';
+import { sanitizeAndLinkify } from '@/lib/sanitize';
 
 const ProductSchema = z.object({
   name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
@@ -63,13 +64,14 @@ export async function createProduct(formData: FormData) {
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
+      name: sanitizeAndLinkify(parsed.data.name),
       seller: sellerName,
       sellerId: sellerId,
       // This is a placeholder for the seller's Stripe Connect account ID.
       // In a real app, this would come from the authenticated seller's user profile.
       sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",
       createdAt: new Date(),
-      description: processedData.enhancedDescription,
+      description: sanitizeAndLinkify(processedData.enhancedDescription),
       category: processedData.category,
       imageUrl: processedData.imageUrl,
       options: processedData.category === "Tours" ? [] : options,
@@ -184,6 +186,8 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
         const docRef = db.collection("products").doc();
         batch.set(docRef, {
             ...productData,
+            name: sanitizeAndLinkify(productData.name),
+            description: sanitizeAndLinkify(productData.description),
             sellerId: sellerId,
             seller: sellerName,
             sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", // Placeholder
@@ -291,7 +295,11 @@ export async function updateProduct(productId: string, formData: FormData) {
 
   try {
     const productRef = db.collection("products").doc(productId);
-    await productRef.update(parsed.data);
+    await productRef.update({
+        ...parsed.data,
+        name: sanitizeAndLinkify(parsed.data.name),
+        description: sanitizeAndLinkify(parsed.data.description),
+    });
 
     revalidatePath(`/[lang]/seller/products/${productId}/edit`);
     revalidatePath("/[lang]/seller/products");
