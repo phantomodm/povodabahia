@@ -122,7 +122,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const renderTitle = () => {
     const pageTitle = getTitle();
     if (typeof pageTitle === 'string') {
-        return <h1 className="text-xl font-headline text-center font-bold text-nav-foreground">{pageTitle}</h1>;
+        return <h1 className="truncate text-xl font-headline text-center font-bold text-nav-foreground">{pageTitle}</h1>;
     }
     return pageTitle;
   }
@@ -131,118 +131,117 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
   return (
     <header className="p-4 flex justify-between items-center sticky top-0 bg-nav text-nav-foreground z-10 border-b">
-        <div className="flex items-center gap-2">
-        {showBackButton ? (
-             <Link href={`/${lang}/`} className="flex items-center gap-2 text-sm hover:text-nav-foreground/80 transition-colors">
-                <ArrowLeft className="w-5 h-5" />
-             </Link>
-        ) : (
-            <Sheet>
-                <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
-                    <Menu className="h-6 w-6" />
-                    <span className="sr-only">{tNav.menu}</span>
-                </Button>
-                </SheetTrigger>
-                <SheetContent side="left">
-                <SheetHeader>
-                    <SheetTitle className="font-headline text-2xl text-primary">{tNav.menu}</SheetTitle>
-                </SheetHeader>
-                <nav className="mt-8 flex flex-col gap-2">
-                    {menuItems.map((item) => {
-                    const isActive = pathname.includes(item.href);
-                    return (
-                        <Link
-                        key={item.href}
-                        href={item.href}
-                        className={cn(
-                            "flex items-center gap-3 rounded-md p-3 text-lg transition-colors",
-                            isActive
-                            ? "bg-primary/10 text-primary font-bold"
-                            : "text-muted-foreground hover:bg-muted/50",
-                            item.className
-                        )}
-                        >
-                        <item.icon className="h-6 w-6" />
-                        <span>{item.label}</span>
-                        </Link>
-                    );
-                    })}
-                </nav>
-                </SheetContent>
-            </Sheet>
-        )}
-      </div>
+        <div className="flex-1">
+            {showBackButton ? (
+                <Link href={`/${lang}/`} className="flex items-center gap-2 text-sm hover:text-nav-foreground/80 transition-colors">
+                    <ArrowLeft className="w-5 h-5" />
+                </Link>
+            ) : (
+                <Sheet>
+                    <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
+                        <Menu className="h-6 w-6" />
+                        <span className="sr-only">{tNav.menu}</span>
+                    </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left">
+                    <SheetHeader>
+                        <SheetTitle className="font-headline text-2xl text-primary">{tNav.menu}</SheetTitle>
+                    </SheetHeader>
+                    <nav className="mt-8 flex flex-col gap-2">
+                        {menuItems.map((item) => {
+                        const isActive = pathname.includes(item.href);
+                        return (
+                            <Link
+                            key={item.href}
+                            href={item.href}
+                            className={cn(
+                                "flex items-center gap-3 rounded-md p-3 text-lg transition-colors",
+                                isActive
+                                ? "bg-primary/10 text-primary font-bold"
+                                : "text-muted-foreground hover:bg-muted/50",
+                                item.className
+                            )}
+                            >
+                            <item.icon className="h-6 w-6" />
+                            <span>{item.label}</span>
+                            </Link>
+                        );
+                        })}
+                    </nav>
+                    </SheetContent>
+                </Sheet>
+            )}
+        </div>
 
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        {renderTitle()}
-      </div>
+        <div className="flex-1 text-center px-2">
+            {renderTitle()}
+        </div>
 
-      <div className="flex items-center gap-1">
-        <ModeSwitcher />
-        <LocaleSwitcher />
-         <Button asChild variant="ghost" size="icon" className="relative text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
-            <Link href={`/${lang}/checkout`}>
-                <ShoppingCart className="h-6 w-6" />
-                {totalCartItems > 0 && (
-                     <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
-                        {totalCartItems}
-                    </Badge>
-                )}
-            </Link>
-        </Button>
-        {user ? (
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                     <Button variant="ghost" className="relative h-8 w-8 rounded-full text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
-                        <Avatar className="h-9 w-9">
-                            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-                            <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
-                        </Avatar>
-                     </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>{tProfileMenu.my_account}</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href={`/${lang}/profile`}>
-                            <User className="mr-2 h-4 w-4" />
-                            {tProfileMenu.edit_profile}
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href={`/${lang}/profile/orders`}>
-                            <ShoppingBag className="mr-2 h-4 w-4" />
-                            {tProfileMenu.my_orders}
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href={`/${lang}/profile/requests`}>
-                            <ListTodo className="mr-2 h-4 w-4" />
-                            {tProfileMenu.my_requests}
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleManageSubscription}>
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        {tProfileMenu.manage_subscription}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={signOut}>
-                        <LogOut className="mr-2 h-4 w-4" />
-                        {tProfileMenu.logout}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        ) : (
-            <Link href={`/${lang}/login`}>
-                <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
-                    <LogIn className="h-6 w-6" />
-                    <span className="sr-only">{tNav.profile}</span>
-                </Button>
-            </Link>
-        )}
-      </div>
-
+        <div className="flex-1 flex items-center justify-end gap-1">
+            <ModeSwitcher />
+            <LocaleSwitcher />
+            <Button asChild variant="ghost" size="icon" className="relative text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
+                <Link href={`/${lang}/checkout`}>
+                    <ShoppingCart className="h-6 w-6" />
+                    {totalCartItems > 0 && (
+                        <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                            {totalCartItems}
+                        </Badge>
+                    )}
+                </Link>
+            </Button>
+            {user ? (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="relative h-8 w-8 rounded-full text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
+                            <Avatar className="h-9 w-9">
+                                <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                                <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>{tProfileMenu.my_account}</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href={`/${lang}/profile`}>
+                                <User className="mr-2 h-4 w-4" />
+                                {tProfileMenu.edit_profile}
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/${lang}/profile/orders`}>
+                                <ShoppingBag className="mr-2 h-4 w-4" />
+                                {tProfileMenu.my_orders}
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/${lang}/profile/requests`}>
+                                <ListTodo className="mr-2 h-4 w-4" />
+                                {tProfileMenu.my_requests}
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleManageSubscription}>
+                            <CreditCard className="mr-2 h-4 w-4" />
+                            {tProfileMenu.manage_subscription}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={signOut}>
+                            <LogOut className="mr-2 h-4 w-4" />
+                            {tProfileMenu.logout}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ) : (
+                <Link href={`/${lang}/login`}>
+                    <Button variant="ghost" size="icon" className="text-nav-foreground hover:bg-nav/50 hover:text-nav-foreground">
+                        <LogIn className="h-6 w-6" />
+                        <span className="sr-only">{tNav.profile}</span>
+                    </Button>
+                </Link>
+            )}
+        </div>
     </header>
   );
 }
