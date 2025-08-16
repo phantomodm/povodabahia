@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles, PenSquare, Smile } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Send, Trash2, LoaderCircle, PenSquare, Smile, X } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -70,16 +70,25 @@ function CreatePostDialog() {
     const [isPending, startTransition] = useTransition();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [content, setContent] = useState("");
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
     const contentRef = useRef<HTMLTextAreaElement>(null);
+    const imageInputRef = useRef<HTMLInputElement>(null);
 
 
     const handleSubmit = async (formData: FormData) => {
+        if (imageFile) {
+            formData.append('image', imageFile);
+        }
+        
         startTransition(async () => {
             const result = await createPost(formData);
             if (result.error) {
                 // handle error
             } else {
-                setContent(""); // Clear content on success
+                setContent("");
+                setImagePreview(null);
+                setImageFile(null);
             }
             setDialogOpen(false);
         });
@@ -89,6 +98,18 @@ function CreatePostDialog() {
         setContent(prev => prev + emoji);
         contentRef.current?.focus();
     }
+    
+    const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setImageFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     return (
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -117,16 +138,25 @@ function CreatePostDialog() {
                     required
                     aria-label="Crie uma nova postagem"
                 />
+                 {imagePreview && (
+                    <div className="relative">
+                        <Image src={imagePreview} alt="Pré-visualização da imagem" width={500} height={300} className="rounded-md object-cover max-h-60 w-full" />
+                        <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => {setImagePreview(null); setImageFile(null)}}>
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                )}
                 <div className="space-y-2">
                     <Label htmlFor="videoPrompt">Gerar um vídeo com IA (opcional)</Label>
                     <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
                     <p className="text-xs text-muted-foreground">Descreva uma cena e a IA irá gerar um vídeo curto para sua postagem.</p>
                 </div>
+                <input type="file" ref={imageInputRef} onChange={handleImageSelect} accept="image/*" className="hidden" />
               </div>
               <DialogFooter>
                 <div className="flex w-full justify-between items-center">
                     <div className="flex gap-1 text-muted-foreground">
-                        <Button type="button" variant="ghost" size="icon" disabled>
+                         <Button type="button" variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()}>
                             <ImageIcon className="w-6 h-6" />
                             <span className="sr-only">Adicionar imagem</span>
                         </Button>
@@ -244,6 +274,17 @@ export default function SocialPage() {
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <p className="whitespace-pre-wrap">{post.content}</p>
+                       {post.imageUrl && (
+                        <div className="mt-4 rounded-lg overflow-hidden border">
+                          <Image
+                            src={post.imageUrl}
+                            alt="Conteúdo da postagem"
+                            width={800}
+                            height={600}
+                            className="w-full h-auto object-cover"
+                          />
+                        </div>
+                      )}
                       {post.videoUrl && (
                         <div className="mt-4 rounded-lg overflow-hidden border">
                           <video

@@ -1,6 +1,6 @@
 
 
-"use server";
+'use server';
 
 import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
@@ -17,6 +17,8 @@ const PostSchema = z.object({
   content: z.string().min(1, "O post não pode estar vazio.").max(280, "O post não pode ter mais de 280 caracteres."),
   geohash: z.string().optional(),
   videoPrompt: z.string().optional(),
+  // The 'image' field will be a File object on the client, but we don't validate it here with Zod.
+  // We'll handle it separately in the action.
 });
 
 export async function createPost(formData: FormData) {
@@ -45,10 +47,18 @@ export async function createPost(formData: FormData) {
     }
 
     let videoUrl = null;
+    let imageUrl = null;
+    const imageFile = formData.get('image') as File;
 
     if (videoPrompt) {
         const videoResult = await generateCustomVideo({ prompt: videoPrompt });
         videoUrl = videoResult.videoUrl;
+    } else if (imageFile) {
+        // In a real app, this is where you would upload the `imageFile` to a cloud storage service
+        // like Firebase Storage and get a public URL.
+        // For now, we will simulate this by using a placeholder.
+        console.log(`Simulating upload for image: ${imageFile.name}`);
+        imageUrl = "https://placehold.co/800x600"; // Placeholder URL
     }
 
 
@@ -60,8 +70,9 @@ export async function createPost(formData: FormData) {
       content: content,
       geohash: geohash,
       videoUrl: videoUrl,
+      imageUrl: imageUrl, // Add the image URL to the document
       likes: 0,
-      commentsCount: 0, // Initialize comment count
+      commentsCount: 0, 
       createdAt: FieldValue.serverTimestamp(),
     });
 
