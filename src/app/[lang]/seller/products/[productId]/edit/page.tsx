@@ -7,18 +7,21 @@ import { db } from "@/lib/firebase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductEditForm } from "@/components/ProductEditForm";
+import { sanitizeAndLinkify } from "@/lib/sanitize";
 
 
 export default function SellerEditProductPage({ params }: { params: { productId: string }}) {
     const [product, setProduct] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    
+    const sanitizedProductId = sanitizeAndLinkify(params.productId);
 
     useEffect(() => {
         const fetchProduct = async () => {
             try {
                 setLoading(true);
-                const docRef = doc(db, "products", params.productId);
+                const docRef = doc(db, "products", sanitizedProductId);
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     setProduct({ id: docSnap.id, ...docSnap.data() });
@@ -34,7 +37,7 @@ export default function SellerEditProductPage({ params }: { params: { productId:
         };
 
         fetchProduct();
-    }, [params.productId]);
+    }, [sanitizedProductId]);
 
 
     return (

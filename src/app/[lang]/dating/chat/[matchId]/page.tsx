@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
 import { useFeatureFlag } from "@/hooks/use-feature-flag";
 import { getUserProfile } from "@/app/actions/users";
+import { sanitizeAndLinkify } from "@/lib/sanitize";
 
 type Message = {
     id: string;
@@ -47,6 +48,8 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
   const datingFreeMessageLimit = useFeatureFlag("dating_free_message_limit");
 
   const t = dictionary.dating_chat;
+  
+  const sanitizedMatchId = sanitizeAndLinkify(matchId);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -60,19 +63,19 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
     const fetchProfiles = async () => {
         const [myProfile, otherProfile] = await Promise.all([
             getUserProfile(user.uid),
-            getUserProfile(matchId)
+            getUserProfile(sanitizedMatchId)
         ]);
         setUserProfile(myProfile);
         setMatchProfile(otherProfile);
         setLoadingProfiles(false);
     }
     fetchProfiles();
-  }, [user, matchId]);
+  }, [user, sanitizedMatchId]);
 
   useEffect(() => {
     if (!user) return;
 
-    const chatId = getDatingChatId(user.uid, matchId);
+    const chatId = getDatingChatId(user.uid, sanitizedMatchId);
     const messagesQuery = query(
       collection(db, "dating_chats", chatId, "messages"),
       orderBy("timestamp", "asc")
@@ -90,7 +93,7 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
     });
 
     return () => unsubscribe(); // Cleanup listener on unmount
-  }, [user, matchId]);
+  }, [user, sanitizedMatchId]);
   
   const isMessageLimitReached = 
     userProfile?.subscriptionTier !== 'premium' && 
@@ -106,7 +109,7 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
       setError(null);
 
       startTransition(async () => {
-          const result = await sendMessage(user.uid, matchId, messageContent, 'dating');
+          const result = await sendMessage(user.uid, sanitizedMatchId, messageContent, 'dating');
           if (result?.error) {
               setError(result.error);
               setNewMessage(messageContent); // Restore message on error
@@ -182,7 +185,7 @@ function DatingChatClient({ dictionary, lang, matchId }: { dictionary: Awaited<R
         {messages.map((msg) => (
             <div key={msg.id} className={`flex ${msg.senderId === user.uid ? 'justify-end' : 'justify-start'}`}>
                 <div className={`rounded-lg px-4 py-2 max-w-xs lg:max-w-md ${msg.senderId === user.uid ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                    {msg.content}
+                    <p dangerouslySetInnerHTML={{ __html: sanitizeAndLinkify(msg.content) }}></p>
                 </div>
             </div>
         ))}

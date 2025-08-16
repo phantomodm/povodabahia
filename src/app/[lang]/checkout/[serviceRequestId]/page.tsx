@@ -15,6 +15,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, User, Wrench } from "lucide-react";
+import { sanitizeAndLinkify } from "@/lib/sanitize";
 
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
@@ -25,6 +26,8 @@ export default function ServiceRequestCheckoutPage({ params: { lang, serviceRequ
   const [request, setRequest] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [clientSecret, setClientSecret] = useState("");
+  
+  const sanitizedRequestId = sanitizeAndLinkify(serviceRequestId);
 
   useEffect(() => {
       const fetchDictAndRequest = async () => {
@@ -32,15 +35,15 @@ export default function ServiceRequestCheckoutPage({ params: { lang, serviceRequ
           const d = await getDictionary(lang);
           setDictionary(d);
 
-          if (serviceRequestId) {
-            const docRef = doc(db, "immediate_requests", serviceRequestId);
+          if (sanitizedRequestId) {
+            const docRef = doc(db, "immediate_requests", sanitizedRequestId);
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
                 const reqData = docSnap.data();
                 setRequest({id: docSnap.id, ...reqData});
 
                 // Create Payment Intent
-                const paymentIntentResult = await createPaymentIntentForService(serviceRequestId);
+                const paymentIntentResult = await createPaymentIntentForService(sanitizedRequestId);
                 if (paymentIntentResult.clientSecret) {
                     setClientSecret(paymentIntentResult.clientSecret);
                 } else {
@@ -51,7 +54,7 @@ export default function ServiceRequestCheckoutPage({ params: { lang, serviceRequ
           setLoading(false);
       }
       fetchDictAndRequest();
-  }, [lang, serviceRequestId]);
+  }, [lang, sanitizedRequestId]);
 
   const isLoading = !dictionary || loading || !clientSecret || !request;
 
@@ -130,7 +133,7 @@ export default function ServiceRequestCheckoutPage({ params: { lang, serviceRequ
             <StripeCheckoutForm 
                 dictionary={dictionary} 
                 isService={true} 
-                serviceRequestId={serviceRequestId}
+                serviceRequestId={sanitizedRequestId}
                 totalAmount={request.totalAmount}
             />
         </Elements>

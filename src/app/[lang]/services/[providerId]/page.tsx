@@ -12,12 +12,14 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { getProviderData } from "@/app/actions/services";
+import { sanitizeAndLinkify } from "@/lib/sanitize";
 
 
 export default async function ProviderPage({ params: { lang, providerId } }: { params: { lang: Locale, providerId: string }}) {
   const dictionary = await getDictionary(lang);
   const t = dictionary.services;
-  const provider = await getProviderData(providerId);
+  const sanitizedProviderId = sanitizeAndLinkify(providerId);
+  const provider = await getProviderData(sanitizedProviderId);
 
   if (!provider) {
     return (
