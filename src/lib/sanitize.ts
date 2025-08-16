@@ -1,5 +1,4 @@
 
-"use server";
 
 /**
  * Escapes potentially dangerous HTML characters from a string.
