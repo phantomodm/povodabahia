@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -6,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Link as LinkIcon, Send, Trash2, FileQuestion, LoaderCircle, Sparkles, PenSquare } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -60,11 +61,11 @@ function CommentForm({ postId }: { postId: string }) {
     )
 }
 
-function CreatePostCard() {
+function CreatePostDialog() {
     const { user } = useAuth();
     const { geohash } = useLocation();
     const [isPending, startTransition] = useTransition();
-    const [open, setOpen] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
 
     const handleSubmit = async (formData: FormData) => {
         startTransition(async () => {
@@ -74,67 +75,49 @@ function CreatePostCard() {
             } else {
                 // reset form if necessary
             }
-            setOpen(false);
+            setDialogOpen(false);
         });
     }
 
-
     return (
-        <Card>
-            <form action={handleSubmit}>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogTrigger asChild>
+          <Button className="fixed bottom-20 right-4 h-16 w-16 rounded-full shadow-lg z-40 bg-primary hover:bg-primary/90">
+              <PenSquare className="h-8 w-8" />
+              <span className="sr-only">Criar Post</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Criar Nova Postagem</DialogTitle>
+                <DialogDescription>Compartilhe o que está acontecendo com a comunidade.</DialogDescription>
+            </DialogHeader>
+             <form action={handleSubmit}>
               <input type="hidden" name="geohash" value={geohash?.substring(0, 4)} />
-              <CardHeader className="p-4">
-                <div className="flex items-center gap-4">
-                    <Avatar>
-                      <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
-                      <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
-                    </Avatar>
-                    <Textarea 
-                      name="content"
-                      placeholder="No que você está pensando, Bahia?" 
-                      className="flex-grow bg-muted border-none" 
-                      rows={2} 
-                      required
-                      aria-label="Crie uma nova postagem"
-                    />
+              <div className="py-4 space-y-4">
+                <Textarea 
+                    name="content"
+                    placeholder="No que você está pensando, Bahia?" 
+                    className="flex-grow bg-muted border-none" 
+                    rows={5} 
+                    required
+                    aria-label="Crie uma nova postagem"
+                />
+                <div className="space-y-2">
+                    <Label htmlFor="videoPrompt">Gerar um vídeo com IA (opcional)</Label>
+                    <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
+                    <p className="text-xs text-muted-foreground">Descreva uma cena e a IA irá gerar um vídeo curto para sua postagem.</p>
                 </div>
-              </CardHeader>
-              <CardFooter className="p-4 flex justify-between items-center">
-                <div className="flex gap-4 text-muted-foreground">
-                    <Dialog open={open} onOpenChange={setOpen}>
-                        <DialogTrigger asChild>
-                            <Button type="button" variant="ghost" className="hover:text-primary transition-colors p-2" aria-label="Adicionar vídeo gerado por IA">
-                                <Sparkles className="w-6 h-6" />
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                             <DialogHeader>
-                                <DialogTitle>Gerar Vídeo com IA</DialogTitle>
-                                <DialogDescription>
-                                    Descreva a cena que você quer criar. A IA irá gerar um vídeo curto e elegante para sua postagem.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-2">
-                                <Label htmlFor="videoPrompt">Prompt do Vídeo</Label>
-                                <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit" disabled={isPending}>
-                                    {isPending ? <LoaderCircle className="animate-spin" /> : "Postar com Vídeo"}
-                                </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar imagem"><ImageIcon className="w-6 h-6" /></button>
-                  <button type="button" className="hover:text-primary transition-colors" aria-label="Adicionar link"><LinkIcon className="w-6 h-6" /></button>
-                </div>
+              </div>
+              <DialogFooter>
                 <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
                   {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
                   Postar
                 </Button>
-              </CardFooter>
+              </DialogFooter>
             </form>
-        </Card>
+        </DialogContent>
+      </Dialog>
     )
 }
 
@@ -184,7 +167,8 @@ export default function SocialPage() {
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
-        {user && <CreatePostCard />}
+
+        {user && <CreatePostDialog />}
 
         <div className="space-y-4">
           {posts.map((post) => {
