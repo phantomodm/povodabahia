@@ -133,8 +133,7 @@ function CreatePostDialog() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="No que você está pensando, Bahia?" 
-                    className="flex-grow bg-muted border-none" 
-                    rows={5} 
+                    className="flex-grow bg-background border-input min-h-[120px]" 
                     required
                     aria-label="Crie uma nova postagem"
                 />
@@ -146,15 +145,7 @@ function CreatePostDialog() {
                         </Button>
                     </div>
                 )}
-                <div className="space-y-2">
-                    <Label htmlFor="videoPrompt">Gerar um vídeo com IA (opcional)</Label>
-                    <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
-                    <p className="text-xs text-muted-foreground">Descreva uma cena e a IA irá gerar um vídeo curto para sua postagem.</p>
-                </div>
-                <input type="file" ref={imageInputRef} onChange={handleImageSelect} accept="image/*" className="hidden" />
-              </div>
-              <DialogFooter>
-                <div className="flex w-full justify-between items-center">
+                 <div className="flex justify-between items-center border rounded-md p-2">
                     <div className="flex gap-1 text-muted-foreground">
                          <Button type="button" variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()}>
                             <ImageIcon className="w-6 h-6" />
@@ -184,11 +175,19 @@ function CreatePostDialog() {
                             </Popover>
                         </div>
                     </div>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="videoPrompt">Gerar um vídeo com IA (opcional)</Label>
+                    <Input id="videoPrompt" name="videoPrompt" placeholder="Ex: Uma capivara surfando na Barra"/>
+                    <p className="text-xs text-muted-foreground">Descreva uma cena e a IA irá gerar um vídeo curto para sua postagem.</p>
+                </div>
+                <input type="file" ref={imageInputRef} onChange={handleImageSelect} accept="image/*" className="hidden" />
+              </div>
+              <DialogFooter>
                      <Button type="submit" className="bg-accent hover:bg-accent/90" disabled={isPending}>
                       {isPending ? <LoaderCircle className="animate-spin" /> : <Send className="mr-2 h-4 w-4"/>}
                       Postar
                     </Button>
-                </div>
               </DialogFooter>
             </form>
         </DialogContent>
