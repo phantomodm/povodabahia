@@ -24,8 +24,8 @@ import {
 } from "@/components/ui/sheet"
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getUserProfile } from "@/app/actions/users";
+import { Badge } from "./ui/badge";
 
 
 const ALL_INTERESTS = [
@@ -46,7 +46,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
     // Filter State
     const [filters, setFilters] = useState({
         ageRange: [18, 75],
-        interest: ""
+        interests: [] as string[]
     });
 
     const fetchInitialData = async () => {
@@ -57,7 +57,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
                 getPotentialMatches({
                     minAge: filters.ageRange[0],
                     maxAge: filters.ageRange[1],
-                    interest: filters.interest || undefined,
+                    interests: filters.interests,
                 })
             ]);
             
@@ -80,7 +80,7 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
             const { data, error } = await getPotentialMatches({
                 minAge: currentFilters.ageRange[0],
                 maxAge: currentFilters.ageRange[1],
-                interest: currentFilters.interest || undefined,
+                interests: currentFilters.interests,
             });
             if (data) {
                 setProfiles(data);
@@ -138,6 +138,15 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
         });
     }
 
+    const handleInterestToggle = (interest: string) => {
+        setFilters(f => {
+            const newInterests = f.interests.includes(interest)
+                ? f.interests.filter(i => i !== interest)
+                : [...f.interests, interest];
+            return { ...f, interests: newInterests };
+        })
+    }
+
     const isLoading = authLoading || loadingProfiles;
     const currentProfile = !isLoading && profiles.length > currentIndex ? profiles[currentIndex] : null;
     const isPremium = userProfile?.subscriptionTier === 'premium';
@@ -168,18 +177,19 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Interesse Específico</Label>
-                                     <Select value={filters.interest} onValueChange={(value) => setFilters(f => ({...f, interest: value}))}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Selecione um interesse..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="">Qualquer Interesse</SelectItem>
-                                            {ALL_INTERESTS.map(interest => (
-                                                <SelectItem key={interest} value={interest}>{interest}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                    <Label>Interesses</Label>
+                                     <div className="flex flex-wrap gap-2">
+                                        {ALL_INTERESTS.map(interest => (
+                                            <Badge 
+                                                key={interest}
+                                                variant={filters.interests.includes(interest) ? 'default' : 'secondary'}
+                                                onClick={() => handleInterestToggle(interest)}
+                                                className="cursor-pointer"
+                                            >
+                                                {interest}
+                                            </Badge>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                             <SheetFooter>

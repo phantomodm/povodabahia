@@ -133,7 +133,7 @@ export async function getUsersWhoLikedMe() {
  * @param filters Optional criteria to refine the search (e.g., age range).
  * @returns A list of potential user profiles to show in the browse/swipe interface.
  */
-export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: number; interest?: string; }) {
+export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: number; interests?: string[]; }) {
   const currentUser = await getAuthenticatedUser();
   if (!currentUser) {
     return { error: 'User not authenticated.' };
@@ -177,8 +177,8 @@ export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: 
     if (filters?.maxAge) {
       baseQuery = baseQuery.where('age', '<=', filters.maxAge);
     }
-    if (filters?.interest) {
-      baseQuery = baseQuery.where('interests', 'array-contains', filters.interest);
+    if (filters?.interests && filters.interests.length > 0) {
+      baseQuery = baseQuery.where('interests', 'array-contains-any', filters.interests);
     }
 
 
@@ -201,6 +201,14 @@ export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: 
         
         let score = 0;
         score += sharedInterests.length * 10; // 10 points for each shared interest
+        
+        // Add bonus points if the user has at least one of the filtered interests
+        if (filters?.interests && filters.interests.length > 0) {
+            const hasFilteredInterest = filters.interests.some(fi => potentialMatchInterests.has(fi));
+            if (hasFilteredInterest) {
+                score += 50; // Give a significant boost
+            }
+        }
 
         return { ...user, score };
       })
