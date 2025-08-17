@@ -5,26 +5,28 @@ import { MainLayout } from "@/components/MainLayout";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
-import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/hooks/use-cart.tsx";
-import type { Cart } from "@/hooks/use-cart.tsx";
 import { useEffect, useState } from "react";
 import { createPaymentIntent } from "@/app/actions/stripe";
 import { StripeElementsOptions, loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import { StripeCheckoutForm } from "@/components/StripeCheckoutForm";
+import { useParams } from "next/navigation";
 
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
 
 
-export default function CheckoutPage({ params: { lang } }: { params: { lang: Locale }}) {
+export default function CheckoutPage() {
+  const params = useParams<{ lang: Locale }>();
+  const lang = params.lang;
   const [dictionary, setDictionary] = useState<any>(null);
   const { cart, loading: cartLoading } = useCart();
   const [clientSecret, setClientSecret] = useState("");
 
   useEffect(() => {
+      if (!lang) return;
       const fetchDict = async () => {
           const d = await getDictionary(lang);
           setDictionary(d);
