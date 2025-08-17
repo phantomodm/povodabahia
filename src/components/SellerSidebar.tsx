@@ -22,7 +22,8 @@ import {
   Store,
   CreditCard,
   LifeBuoy,
-  FileText
+  FileText,
+  TicketPercent
 } from "lucide-react"
 
 import Link from "next/link"
@@ -50,6 +51,7 @@ export function SellerSidebar({
     { id: "orders", icon: ShoppingCart, href: "/seller/orders" },
     { id: "requests", label: t.requests, icon: FileText, href: "/seller/requests" },
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
+    { id: "coupons", label: t.coupons, icon: TicketPercent, href: "/seller/coupons" },
     { id: "sales", icon: LineChart, href: "/seller/sales" },
     { id: "settings", icon: Settings, href: "/seller/settings" },
     { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
