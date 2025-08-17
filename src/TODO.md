@@ -1,4 +1,3 @@
-
 # Todo List
 
 This file tracks the remaining work and potential improvements for the Povo da Bahia super-app.
@@ -6,7 +5,7 @@ This file tracks the remaining work and potential improvements for the Povo da B
 ## High Priority
 - [ ] **Test Async Article Generation**: Verify that articles generated from the admin panel appear immediately on the journalism page with a placeholder, and that the AI-generated image replaces it shortly after.
 - [x] **Connect Dating Chat**: The chat page at `/dating/chat/[matchId]` currently uses hardcoded match details ("Ana"). This needs to be connected to Firestore to fetch the real match's name and avatar.
-- [ ] **Implement Services Database**: The Services Directory pages (`/services` and `/services/[providerId]`) currently use hardcoded data. This data should be moved to and fetched from a Firestore collection.
+- [x] **Implement Services Database**: The Services Directory pages (`/services` and `/services/[providerId]`) currently use hardcoded data. This data should be moved to and fetched from a Firestore collection.
 
 ## Medium Priority
 - [ ] **Implement Role-Based Auth**: The `withAuth` HOC currently only checks if a user is logged in. It needs to be enhanced to check for specific user roles (e.g., 'admin', 'vendor') from the user's Firestore profile to properly secure the `/admin` and `/seller` routes.
