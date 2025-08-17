@@ -65,7 +65,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     ];
 
     const handleJoyrideCallback = (data: CallBackProps) => {
-        const { status, index, type } = data;
+        const { status, index, type, action } = data;
         const finishedStatuses: string[] = ['finished', 'skipped'];
 
         if (finishedStatuses.includes(status)) {
@@ -73,8 +73,9 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         }
         
         if (type === 'step:after' || type === 'target:not-found') {
-            const newStep = index + (data.action === 'prev' ? -1 : 1);
-            setStep(newStep + 1);
+            // This logic ensures the form step matches the tour step
+            const newStep = index + (action === 'prev' ? -1 : 1);
+            setStep(newStep + 1); // +1 because our steps are 1-based
         }
     };
 
