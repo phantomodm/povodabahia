@@ -20,7 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
 import { useCart, CartItem } from "@/hooks/use-cart.tsx";
 import { useToast } from "@/hooks/use-toast";
-import { Textarea } from "./textarea";
+import { Textarea } from "@/components/ui/textarea";
 import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
 import { ShippingCalculator } from "./ShippingCalculator";
