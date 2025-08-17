@@ -18,14 +18,38 @@ import { LoaderCircle, Settings, Palette } from "lucide-react";
 import { AvailabilitySettings } from "@/components/AvailabilitySettings";
 
 function SaleForm({ product }: { product: any }) {
+    const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
 
-    const removeSaleAction = updateSale.bind(null, new FormData());
+    const removeSaleAction = async () => {
+        const formData = new FormData();
+        formData.append('productId', product.id);
+        startTransition(async () => {
+            const result = await updateSale(formData);
+             if (result.error) {
+                toast({ title: 'Erro ao Remover Promoção', description: result.error, variant: 'destructive' });
+            } else {
+                toast({ title: 'Promoção Removida!' });
+            }
+        });
+    };
+
+    const handleUpdate = async (formData: FormData) => {
+         startTransition(async () => {
+            const result = await updateSale(formData);
+            if (result.error) {
+                toast({ title: 'Erro ao Atualizar Promoção', description: result.error, variant: 'destructive' });
+            } else {
+                toast({ title: 'Promoção Atualizada com Sucesso!' });
+            }
+        });
+    }
 
     return (
-        <form action={updateSale} className="flex items-end gap-2">
+        <form action={handleUpdate} className="flex items-end gap-2">
             <input type="hidden" name="productId" value={product.id} />
             <div className="space-y-1 grow">
-                <Label htmlFor={`sale-price-${product.id}`} className="text-xs">Preço (R$)</Label>
+                <Label htmlFor={`sale-price-${product.id}`} className="text-xs">Preço Promocional (R$)</Label>
                 <Input
                     id={`sale-price-${product.id}`}
                     name="salePrice"
@@ -33,20 +57,34 @@ function SaleForm({ product }: { product: any }) {
                     step="0.01"
                     placeholder={product.price.toFixed(2)}
                     defaultValue={product.salePrice?.toFixed(2)}
+                    required
                 />
             </div>
             <div className="space-y-1">
-                 <Label htmlFor={`sale-date-${product.id}`} className="text-xs">Data Final</Label>
+                 <Label htmlFor={`sale-start-${product.id}`} className="text-xs">Data de Início</Label>
                 <Input
-                    id={`sale-date-${product.id}`}
+                    id={`sale-start-${product.id}`}
+                    name="saleDateStart"
+                    type="date"
+                    defaultValue={product.saleDateStart ? format(product.saleDateStart.toDate(), 'yyyy-MM-dd') : ''}
+                />
+            </div>
+             <div className="space-y-1">
+                 <Label htmlFor={`sale-end-${product.id}`} className="text-xs">Data Final</Label>
+                <Input
+                    id={`sale-end-${product.id}`}
                     name="saleDateEnd"
                     type="date"
                     defaultValue={product.saleDateEnd ? format(product.saleDateEnd.toDate(), 'yyyy-MM-dd') : ''}
                 />
             </div>
-            <Button type="submit">Salvar</Button>
+            <Button type="submit" disabled={isPending}>
+                {isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : 'Salvar'}
+            </Button>
             {product.onSale && (
-                <Button type="submit" variant="ghost" formAction={removeSaleAction}>Remover</Button>
+                <Button type="button" variant="ghost" onClick={removeSaleAction} disabled={isPending}>
+                    {isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : 'Remover'}
+                </Button>
             )}
         </form>
     );
@@ -140,7 +178,7 @@ export default function SellerSettingsPage() {
              <Card>
                 <CardHeader>
                     <CardTitle>Gerenciar Promoções de Produtos</CardTitle>
-                    <CardDescription>Defina preços promocionais e datas de término para seus produtos.</CardDescription>
+                    <CardDescription>Defina preços promocionais e datas de início e término para suas promoções.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -148,7 +186,7 @@ export default function SellerSettingsPage() {
                             <TableRow>
                                 <TableHead>Produto</TableHead>
                                 <TableHead>Preço Original</TableHead>
-                                <TableHead className="w-[450px]">Configurar Promoção</TableHead>
+                                <TableHead className="w-[550px]">Configurar Promoção</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>

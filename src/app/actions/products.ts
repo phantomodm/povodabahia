@@ -217,6 +217,7 @@ export async function bulkUpdateProducts(products: z.infer<typeof BulkUpdateSche
 export async function updateSale(formData: FormData) {
   const productId = formData.get('productId') as string;
   const salePriceStr = formData.get('salePrice') as string;
+  const saleDateStartStr = formData.get('saleDateStart') as string;
   const saleDateEndStr = formData.get('saleDateEnd') as string;
 
   if (!productId) {
@@ -224,6 +225,7 @@ export async function updateSale(formData: FormData) {
   }
 
   const salePrice = salePriceStr ? parseFloat(salePriceStr) : null;
+  const saleDateStart = saleDateStartStr ? new Date(saleDateStartStr) : null;
   const saleDateEnd = saleDateEndStr ? new Date(saleDateEndStr) : null;
 
   try {
@@ -239,11 +241,14 @@ export async function updateSale(formData: FormData) {
         if (salePrice >= productData.price) {
             return { error: "O preço de promoção deve ser menor que o preço original." };
         }
+        if (saleDateStart && saleDateEnd && saleDateStart > saleDateEnd) {
+            return { error: "A data de início não pode ser posterior à data de término." };
+        }
 
         await productRef.update({
             onSale: true,
             salePrice: salePrice,
-            saleDateStart: new Date(), // Start the sale now
+            saleDateStart: saleDateStart,
             saleDateEnd: saleDateEnd,
         });
     } else {
