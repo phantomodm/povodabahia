@@ -2,10 +2,8 @@
 'use client';
 
 import Image from "next/image";
-import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send } from "lucide-react";
-import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -277,8 +275,6 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
   if (loading) {
     return (
-      <MainLayout lang={lang} dictionary={dictionary}>
-        <AppHeader lang={lang} dictionary={dictionary} showBackButton />
         <div className="space-y-4 p-4">
             <Skeleton className="w-full aspect-square" />
             <Skeleton className="h-8 w-3/4" />
@@ -286,27 +282,21 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-24 w-full" />
         </div>
-      </MainLayout>
     );
   }
 
   if (!product) {
       return (
-        <MainLayout lang={lang} dictionary={dictionary}>
-            <AppHeader lang={lang} dictionary={dictionary} showBackButton />
             <div className="p-4 text-center">
                 <p>Produto não encontrado.</p>
             </div>
-        </MainLayout>
       )
   }
 
   const t = dictionary.market;
 
   return (
-    <MainLayout lang={lang} dictionary={dictionary}>
-      <AppHeader lang={lang} dictionary={dictionary} showBackButton />
-      <div>
+    <div>
         <Carousel className="w-full">
           <CarouselContent>
             {[product.imageUrl, ...Array(2).fill("https://placehold.co/600x600")].map((url, index) => (
@@ -419,8 +409,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             <ReviewForm productId={productId} />
 
         </div>
-      </div>
       <div className="pb-20"></div>
-    </MainLayout>
+    </div>
   );
 }
