@@ -50,17 +50,19 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
 
 
   const menuItems = [
-      { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
-      { href: `/${lang}/offers`, label: tNav.offers, icon: BadgePercent },
-      { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
-      { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
-      { href: `/${lang}/community`, label: tNav.community, icon: Users },
-      { href: `/${lang}/dating/browse`, label: tNav.dating, icon: Sparkles },
-      { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
-      { href: `/${lang}/seller/dashboard`, label: tNav.seller_dashboard, icon: Cog },
-      { href: `/${lang}/network`, label: tNav.network, icon: Network },
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
-  ];
+      { href: `/${lang}/community`, label: tNav.community, icon: Users },
+      { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
+      { href: `/${lang}/forum`, label: tNav.forum, icon: MessagesSquare },
+      { href: `/${lang}/journalism`, label: tNav.journalism, icon: Newspaper },
+      { href: `/${lang}/offers`, label: tNav.offers, icon: BadgePercent },
+      { href: `/${lang}/seller/dashboard`, label: tNav.seller_dashboard, icon: Cog },
+      { href: `/${lang}/dating/browse`, label: tNav.dating, icon: Sparkles },
+      { href: `/${lang}/network`, label: tNav.network, icon: Network },
+      { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
+      { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
+      { href: `/${lang}/market`, label: tNav.marketplace, icon: Store },
+  ].sort((a, b) => a.label.localeCompare(b.label));
 
   const getTitle = () => {
     if (title) return title;
