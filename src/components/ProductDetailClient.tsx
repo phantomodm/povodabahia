@@ -20,7 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
 import { useCart, CartItem } from "@/hooks/use-cart.tsx";
 import { useToast } from "@/hooks/use-toast";
-import { Textarea } from "./ui/textarea";
+import { Textarea } from "./textarea";
 import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
 import { ShippingCalculator } from "./ShippingCalculator";
@@ -367,12 +367,12 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
               </Button>
             </div>
 
+            <ShippingCalculator />
+
             <div>
                 <h2 className="font-bold text-lg mb-2">{t.descriptionTitle}</h2>
                 <p className="text-muted-foreground whitespace-pre-line" dangerouslySetInnerHTML={{ __html: product.description }}></p>
             </div>
-
-            <ShippingCalculator />
 
             <Card>
                 <CardContent className="p-4 flex items-center gap-3">
@@ -424,3 +424,5 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
     </MainLayout>
   );
 }
+
+    
