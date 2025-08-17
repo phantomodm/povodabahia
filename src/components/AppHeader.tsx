@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import Link from "next/link";
@@ -44,12 +43,16 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const { user, signOut } = useAuth();
   const { cart } = useCart();
   
+  if (!dictionary) {
+    return null; // or a loading skeleton
+  }
+
   const tNav = dictionary.nav;
   const tHeader = dictionary.header;
   const tProfileMenu = dictionary.profile_menu;
 
   // Prevent crash if dictionary is not fully loaded yet
-  const menuItems = tNav ? [
+  const menuItems = (tNav && Object.keys(tNav).length > 0) ? [
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
@@ -68,6 +71,8 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const getTitle = () => {
     if (title) return title;
     
+    if (!tHeader) return '';
+
     const pathSegments = pathname.split('/');
     const currentPath = pathSegments.length > 2 ? pathSegments[2] : '';
     
