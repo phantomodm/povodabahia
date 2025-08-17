@@ -296,6 +296,7 @@
         "moderate": "Moderation",
         "users": "Users",
         "logs": "Logs",
+        "settings": "Settings",
         "platform_admin": "Platform Admin"
     },
     "seller_dashboard": {
@@ -391,7 +392,7 @@
             "mercado_modelo": {
                 "title": "Mercado Modelo",
                 "description": "A bustling handicraft market facing the Bay of All Saints, offering a wide variety of local art, souvenirs, and food.",
-                "history": "Built in 1912, the market was originally the city's main supply center. After several fires, it was rebuilt and repurposed as a hub for Bahian culture and crafts."
+                "history": "Built in 1912, the market was originally the main supply center of the city. After several fires, it was rebuilt and repurposed as a hub for Bahian culture and crafts."
             }
         }
     }

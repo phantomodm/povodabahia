@@ -296,6 +296,7 @@
         "moderate": "Moderation",
         "users": "Benutzer",
         "logs": "Logs",
+        "settings": "Einstellungen",
         "platform_admin": "Plattform-Admin"
     },
     "seller_dashboard": {
