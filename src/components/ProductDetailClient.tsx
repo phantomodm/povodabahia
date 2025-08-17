@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
-import { useCart, CartItem } from "@/hooks/use-cart.tsx";
+import { useCart, CartItem } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { createReview } from "@/app/actions/reviews";

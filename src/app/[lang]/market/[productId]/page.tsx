@@ -1,31 +1,45 @@
 
 'use client';
 
-import Image from "next/image";
 import { MainLayout } from "@/components/MainLayout";
-import { Button } from "@/components/ui/button";
-import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
-import type { getDictionary } from "@/lib/get-dictionary";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { useEffect, useState, useMemo } from "react";
-import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, getDocs, query, orderBy, limit } from "firebase/firestore";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getDictionary } from "@/lib/get-dictionary";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { sanitizeAndLinkify } from "@/lib/sanitize";
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 // This is the Server Component that fetches data.
-export default async function ProductDetailPage({ params: { lang, productId } }: { params: { lang: Locale, productId: string }}) {
-    const dictionary = await getDictionary(lang);
-    
+export default function ProductDetailPage({ params: { lang, productId } }: { params: { lang: Locale, productId: string }}) {
+    const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
+
+    useEffect(() => {
+        const fetchDict = async () => {
+            const d = await getDictionary(lang);
+            setDictionary(d);
+        }
+        fetchDict();
+    }, [lang]);
+
     // Sanitize the product ID from the route parameter
     const sanitizedProductId = sanitizeAndLinkify(productId);
+
+    if (!dictionary) {
+        return (
+            <MainLayout lang={lang} dictionary={dictionary || {nav: {}}}>
+                <AppHeader lang={lang} dictionary={dictionary || {nav: {}, header: {}, profile_menu: {}}} showBackButton />
+                <div className="space-y-4 p-4">
+                    <Skeleton className="w-full aspect-square" />
+                    <Skeleton className="h-8 w-3/4" />
+                    <Skeleton className="h-6 w-1/2" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                </div>
+            </MainLayout>
+        );
+    }
     
     return (
         <ProductDetailClient
