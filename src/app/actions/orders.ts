@@ -5,12 +5,12 @@ import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { CartItem } from '@/hooks/use-cart.tsx';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from 'next/cache';
 import { getUserProfile } from './users';
 
 /**
- * Creates an order in Firestore after a successful payment.
+ * Creates an order in Firestore after a successful payment and decrements product inventory.
  * @param items The items that were in the cart.
  * @param paymentIntentId The ID from the successful Stripe Payment Intent.
  * @param totalAmount The total amount paid.
@@ -29,45 +29,83 @@ export async function createOrder(
     return { error: 'No items in the order.' };
   }
 
-  try {
-    const orderData = {
-      userId: user.uid,
-      userName: user.name || user.email, // Denormalize user name for seller view
-      items: items.map(item => ({
-          productId: item.productId,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          imageUrl: item.imageUrl,
-          variant: item.variant,
-          sellerId: item.sellerId || "unknown_seller" // Store the seller ID for each item
-      })),
-      totalAmount,
-      paymentIntentId,
-      status: 'pending', // Change status to pending, not completed
-      createdAt: FieldValue.serverTimestamp(),
-      shippingAddress: { // Placeholder address
-        street: 'Rua das Flores, 123',
-        city: 'Salvador',
-        state: 'BA',
-        postalCode: '40020-000'
-      }
-    };
+  const orderData = {
+    userId: user.uid,
+    userName: user.name || user.email,
+    items: items.map(item => ({
+        productId: item.productId,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        imageUrl: item.imageUrl,
+        variant: item.variant,
+        sellerId: item.sellerId || "unknown_seller"
+    })),
+    totalAmount,
+    paymentIntentId,
+    status: 'pending',
+    createdAt: FieldValue.serverTimestamp(),
+    shippingAddress: {
+      street: 'Rua das Flores, 123',
+      city: 'Salvador',
+      state: 'BA',
+      postalCode: '40020-000'
+    }
+  };
 
-    await db.collection('orders').add(orderData);
+  try {
+    // Use a transaction to ensure order creation and inventory update are atomic
+    await db.runTransaction(async (transaction) => {
+        // 1. Create the order document
+        const orderRef = db.collection('orders').doc();
+        transaction.set(orderRef, orderData);
+
+        // 2. Decrement inventory for each item
+        for (const item of items) {
+            const productRef = db.collection('products').doc(item.productId);
+            const productDoc = await transaction.get(productRef);
+
+            if (!productDoc.exists) {
+                throw new Error(`Product with ID ${item.productId} not found.`);
+            }
+
+            const productData = productDoc.data();
+            const variants = productData?.variants || [];
+            
+            // Find the specific variant that was purchased
+            const variantIndex = variants.findIndex((v: any) => 
+                v.options.Size === item.variant?.Size && v.options.Color === item.variant?.Color
+            );
+
+            if (variantIndex > -1) {
+                const newVariants = [...variants];
+                const newInventory = newVariants[variantIndex].inventory - item.quantity;
+                
+                if (newInventory < 0) {
+                    throw new Error(`Not enough stock for ${item.name}.`);
+                }
+                newVariants[variantIndex].inventory = newInventory;
+                
+                transaction.update(productRef, { variants: newVariants });
+            } else {
+                 throw new Error(`Variant for ${item.name} not found.`);
+            }
+        }
+    });
 
     revalidatePath('/[lang]/profile/orders');
     revalidatePath('/[lang]/seller/orders');
-
-
+    
     return { success: true };
+    
   } catch (error) {
     await logError(error as Error, {
         flow: 'createOrder',
         userId: user.uid,
         paymentIntentId,
     });
-    return { error: 'Failed to save order.' };
+    const errorMessage = error instanceof Error ? error.message : 'Failed to save order and update inventory.';
+    return { error: errorMessage };
   }
 }
 
