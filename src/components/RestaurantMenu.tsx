@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Star, Clock, ShoppingCart } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
-import { MenuItem, CartItem } from "./MenuItem";
+import { MenuItem } from "./MenuItem";
 import { Locale } from "@/i18n-config";
+import { useCart } from "@/hooks/use-cart.tsx";
 
 type Restaurant = {
   id: string;
@@ -38,32 +39,33 @@ type RestaurantMenuProps = {
 }
 
 export function RestaurantMenu({ restaurant, dictionary, lang }: RestaurantMenuProps) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const { cart, addItem, updateQuantity } = useCart();
   const t = dictionary.food;
 
   const handleUpdateCart = (item: { id: string; name: string; price: number }, quantity: number) => {
-    setCart(prevCart => {
-      const existingItemIndex = prevCart.findIndex(cartItem => cartItem.id === item.id);
-      
-      if (quantity <= 0) {
-        if (existingItemIndex !== -1) {
-          return prevCart.filter(cartItem => cartItem.id !== item.id);
-        }
-        return prevCart;
-      }
-      
-      if (existingItemIndex !== -1) {
-        const newCart = [...prevCart];
-        newCart[existingItemIndex] = { ...newCart[existingItemIndex], quantity };
-        return newCart;
-      } else {
-        return [...prevCart, { ...item, quantity }];
-      }
-    });
+    const cartItemId = `restaurant-${restaurant.id}-${item.id}`;
+    
+    const existingItem = cart.items.find(i => i.id === cartItemId);
+
+    if (existingItem) {
+        updateQuantity(cartItemId, quantity);
+    } else if (quantity > 0) {
+        addItem({
+            id: cartItemId,
+            productId: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: quantity,
+            imageUrl: restaurant.image, // Using restaurant image as placeholder
+            seller: restaurant.name,
+            // In a real app, restaurant would have its own stripe account ID
+            sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP", 
+        });
+    }
   };
 
   const total = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [cart]);
 
   const formatCurrency = (value: number) => {

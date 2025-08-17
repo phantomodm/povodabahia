@@ -1,23 +1,17 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlusCircle, MinusCircle } from "lucide-react";
+import { useCart } from "@/hooks/use-cart.tsx";
 
 type Item = {
   id: string;
   name: string;
   description: string;
   price: number;
-}
-
-export type CartItem = {
-    id: string;
-    name: string;
-    price: number;
-    quantity: number;
 }
 
 type MenuItemProps = {
@@ -28,6 +22,14 @@ type MenuItemProps = {
 
 export function MenuItem({ item, onUpdateCart, formatCurrency }: MenuItemProps) {
   const [quantity, setQuantity] = useState(0);
+  const { cart } = useCart();
+  
+  // This effect syncs the local quantity state with the global cart state
+  useEffect(() => {
+      const cartItem = cart.items.find(i => i.productId === item.id);
+      setQuantity(cartItem ? cartItem.quantity : 0);
+  }, [cart.items, item.id]);
+
 
   const handleIncrement = () => {
     const newQuantity = quantity + 1;
