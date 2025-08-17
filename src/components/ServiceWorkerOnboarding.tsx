@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
 import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
@@ -13,6 +13,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
+import Joyride, { Step, CallBackProps } from 'react-joyride';
 
 const TOTAL_STEPS = 3; // Added a final subscription step
 
@@ -40,6 +41,43 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
 
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
+    
+    const [runTour, setRunTour] = useState(false);
+
+    useEffect(() => {
+        setRunTour(true);
+    }, []);
+
+    const tourSteps: Step[] = [
+        {
+            target: '#step-1-services',
+            content: 'Selecione os serviços que você oferece. Você pode escolher vários.',
+            disableBeacon: true,
+        },
+        {
+            target: '#step-2-ranking',
+            content: 'Arraste e solte para classificar seus serviços por preferência. O de cima será seu serviço principal.',
+        },
+        {
+            target: '#step-3-subscription',
+            content: 'O último passo é ativar sua assinatura de Provedor para começar a receber trabalhos!',
+        },
+    ];
+
+    const handleJoyrideCallback = (data: CallBackProps) => {
+        const { status, index, type } = data;
+        const finishedStatuses: string[] = ['finished', 'skipped'];
+
+        if (finishedStatuses.includes(status)) {
+            setRunTour(false);
+        }
+        
+        if (type === 'step:after' || type === 'target:not-found') {
+            const newStep = index + (data.action === 'prev' ? -1 : 1);
+            setStep(newStep + 1);
+        }
+    };
+
 
     const handleSelectService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setPreferredServices(prev => [...prev, service]);
@@ -85,7 +123,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         switch (step) {
             case 1:
                 return (
-                     <CardContent className="space-y-6">
+                     <CardContent className="space-y-6" id="step-1-services">
                         <div>
                             <h3 className="font-semibold text-lg">Quais serviços você oferece?</h3>
                             <p className="text-sm text-muted-foreground">Selecione todos os serviços que você está apto a realizar. Você pode reordená-los por preferência na próxima etapa.</p>
@@ -115,7 +153,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                 );
             case 2:
                  return (
-                     <CardContent className="space-y-4">
+                     <CardContent className="space-y-4" id="step-2-ranking">
                         <div>
                             <h3 className="font-semibold text-lg">Ordene por preferência</h3>
                             <p className="text-sm text-muted-foreground">
@@ -148,7 +186,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                 );
             case 3:
                 return (
-                    <CardContent className="text-center space-y-4 py-12">
+                    <CardContent className="text-center space-y-4 py-12" id="step-3-subscription">
                         <CreditCard className="w-16 h-16 text-green-500 mx-auto bg-green-500/10 rounded-full p-3" />
                         <h3 className="font-semibold text-2xl">Último Passo: Ative sua Assinatura</h3>
                         <p className="text-muted-foreground">Para começar a receber solicitações de serviços e orçamentos de clientes, é necessário ativar a assinatura de prestador. Ela garante seu acesso à nossa rede de clientes.</p>
@@ -163,6 +201,24 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
 
     return (
         <div className="p-4 max-w-2xl mx-auto">
+             <Joyride
+                continuous
+                run={runTour}
+                steps={tourSteps}
+                stepIndex={step - 1}
+                scrollToFirstStep
+                showProgress
+                showSkipButton
+                callback={handleJoyrideCallback}
+                styles={{
+                    options: {
+                    arrowColor: '#fff',
+                    backgroundColor: '#fff',
+                    primaryColor: '#0044ff',
+                    textColor: '#333',
+                    },
+                }}
+                />
              <Card>
                 <CardHeader className="items-center text-center">
                     <CardTitle className="font-headline text-3xl text-primary">Seja um Prestador Parceiro</CardTitle>
@@ -177,20 +233,10 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Voltar
                         </Button>
-                        <Button onClick={nextStep} disabled={preferredServices.length === 0}>
-                            Próximo
+                        <Button onClick={step === 2 ? handleSubmit : nextStep} disabled={preferredServices.length === 0 || isPending}>
+                            {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : null}
+                            {step === 2 ? 'Salvar e Continuar' : 'Próximo'}
                             <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                    </CardFooter>
-                ) : step === TOTAL_STEPS ? (
-                     <CardFooter className="flex justify-between">
-                         <Button variant="outline" onClick={prevStep}>
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            Voltar
-                        </Button>
-                        <Button onClick={handleSubmit} disabled={isPending}>
-                                {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                            Salvar e ir para Assinatura
                         </Button>
                     </CardFooter>
                 ) : null}

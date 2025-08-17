@@ -3,6 +3,7 @@
 // or to extend existing types.
 
 declare module 'react-beautiful-dnd';
+declare module 'react-joyride';
 
 declare global {
   interface Window {

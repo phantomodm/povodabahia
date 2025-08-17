@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
@@ -15,6 +15,7 @@ import { Input } from "./ui/input";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Badge } from "./ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import Joyride, { Step, CallBackProps } from 'react-joyride';
 
 const TOTAL_STEPS = 5;
 
@@ -43,6 +44,45 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
         relationshipStatus: "",
         interests: [] as string[],
     });
+
+    const [runTour, setRunTour] = useState(false);
+
+     useEffect(() => {
+        setRunTour(true);
+    }, []);
+
+    const tourSteps: Step[] = [
+        {
+            target: '#step-1-photos',
+            content: 'Comece adicionando suas melhores fotos. A primeira será sua foto de perfil principal.',
+            disableBeacon: true,
+        },
+        {
+            target: '#step-2-bio',
+            content: 'Escreva uma biografia cativante para que os outros saibam mais sobre você.',
+        },
+        {
+            target: '#step-3-info',
+            content: 'Preencha suas informações básicas. Isso nos ajuda a encontrar melhores correspondências.',
+        },
+         {
+            target: '#step-4-preferences',
+            content: 'Diga-nos quem você gostaria de conhecer.',
+        },
+        {
+            target: '#step-5-interests',
+            content: 'Selecione seus interesses para que possamos conectar você com pessoas que compartilham de suas paixões.',
+        },
+    ];
+
+    const handleJoyrideCallback = (data: CallBackProps) => {
+        const { status } = data;
+        const finishedStatuses: string[] = ['finished', 'skipped'];
+
+        if (finishedStatuses.includes(status)) {
+            setRunTour(false);
+        }
+    };
     
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | { name: string; value: string }) => {
         const { name, value } = 'target' in e ? e.target : e;
@@ -98,7 +138,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
         switch (step) {
             case 1:
                 return (
-                     <CardContent className="space-y-4">
+                     <CardContent className="space-y-4" id="step-1-photos">
                         <h3 className="font-semibold text-center">{t.step1.photo_title}</h3>
                         <p className="text-center text-sm text-muted-foreground">{t.step1.photo_desc}</p>
                         <div className="grid grid-cols-3 gap-2">
@@ -116,7 +156,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                 );
             case 2:
                  return (
-                     <CardContent className="space-y-4">
+                     <CardContent className="space-y-4" id="step-2-bio">
                         <div className="space-y-2">
                             <Label htmlFor="datingBio">{t.step2.bio_title}</Label>
                              <p className="text-sm text-muted-foreground">{t.step2.bio_desc}</p>
@@ -126,7 +166,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                 );
             case 3:
                  return (
-                    <CardContent className="space-y-6">
+                    <CardContent className="space-y-6" id="step-3-info">
                         <div className="space-y-2">
                             <Label htmlFor="age">{t.step3.info_title}</Label>
                             <p className="text-sm text-muted-foreground">{t.step3.info_desc}</p>
@@ -156,7 +196,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                 );
             case 4:
                  return (
-                    <CardContent className="space-y-6">
+                    <CardContent className="space-y-6" id="step-4-preferences">
                         <div className="space-y-2">
                             <Label>{t.step3.gender_label}</Label>
                             <RadioGroup name="gender" value={formData.gender} onValueChange={(value) => handleInputChange({name: 'gender', value})}>
@@ -176,7 +216,7 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
                  );
             case 5:
                 return (
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-4" id="step-5-interests">
                        <h3 className="font-semibold text-center">{t.step4.interests_title}</h3>
                        <p className="text-center text-sm text-muted-foreground">{t.step4.interests_desc}</p>
                        <div className="flex flex-wrap gap-2 justify-center">
@@ -210,6 +250,23 @@ export function DatingOnboarding({ dictionary }: { dictionary: Awaited<ReturnTyp
 
     return (
         <div className="p-4 max-w-lg mx-auto">
+             <Joyride
+                continuous
+                run={runTour}
+                steps={tourSteps}
+                scrollToFirstStep
+                showProgress
+                showSkipButton
+                callback={handleJoyrideCallback}
+                styles={{
+                    options: {
+                    arrowColor: '#fff',
+                    backgroundColor: '#fff',
+                    primaryColor: '#0044ff',
+                    textColor: '#333',
+                    },
+                }}
+                />
              <Card>
                 <CardHeader className="items-center">
                     <CardTitle className="font-headline text-2xl text-primary">{t.title}</CardTitle>
