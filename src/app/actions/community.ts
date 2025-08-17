@@ -11,7 +11,9 @@ import { remoteConfig } from '@/lib/firebase-admin';
  */
 export async function getCommunityEvents() {
     const config = await remoteConfig.getTemplate();
-    const isDevMode = config.parameters.dev_mode_enabled.defaultValue?.value === 'true';
+    // Safely check for the parameter's existence before trying to access its value.
+    const devModeParam = config.parameters.dev_mode_enabled;
+    const isDevMode = devModeParam?.defaultValue?.value === 'true';
 
     if (isDevMode) {
         console.log("DEV MODE: Returning hardcoded community events.");
