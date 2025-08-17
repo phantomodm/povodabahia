@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
 import { ShippingCalculator } from "./ShippingCalculator";
+import { sanitizeAndLinkify } from "@/lib/sanitize";
 
 type ProductOption = {
   name: string;
@@ -408,7 +409,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                                         <StarRating rating={review.rating} size="sm" />
                                     </div>
                                 </div>
-                                <p className="text-muted-foreground text-sm" dangerouslySetInnerHTML={{ __html: review.comment }}></p>
+                                <p className="text-muted-foreground text-sm" dangerouslySetInnerHTML={{ __html: sanitizeAndLinkify(review.comment) }}></p>
                             </CardContent>
                         </Card>
                     ))
