@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Sparkles, Star } from "lucide-react";
+import { Heart, Send, Sparkles, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -16,6 +16,7 @@ export function DatingNav({ lang, dictionary }: { lang: Locale, dictionary: Awai
     const navItems = [
         { href: `/${lang}/dating/browse`, label: t.discover, icon: Sparkles },
         { href: `/${lang}/dating/likes`, label: t.likes, icon: Heart },
+        { href: `/${lang}/dating/sent-likes`, label: 'Enviados', icon: Send },
         { href: `/${lang}/dating`, label: t.plans, icon: Star },
     ];
 

@@ -293,3 +293,41 @@ export async function rewindLastDislike() {
         return { error: 'Falha ao desfazer a ação.' };
     }
 }
+
+
+/**
+ * Fetches the profiles of users that the currently authenticated user has liked.
+ * @returns A list of user profiles that the current user has liked.
+ */
+export async function getLikedUsers() {
+    const currentUser = await getAuthenticatedUser();
+    if (!currentUser) {
+        return { error: 'User not authenticated.' };
+    }
+
+    try {
+        const likesSnapshot = await db.collection('users').doc(currentUser.uid).collection('likesSent').orderBy('likedAt', 'desc').get();
+
+        if (likesSnapshot.empty) {
+            return { data: [] };
+        }
+
+        const likedUserIds = likesSnapshot.docs.map(doc => doc.id);
+        
+        if (likedUserIds.length === 0) {
+            return { data: [] };
+        }
+
+        const userDocs = await db.collection('users').where(admin.firestore.FieldPath.documentId(), 'in', likedUserIds).get();
+
+        const usersData = userDocs.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+        return { data: usersData };
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'getLikedUsers',
+            currentUserId: currentUser.uid,
+        });
+        return { error: 'Failed to fetch liked users.' };
+    }
+}
