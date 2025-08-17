@@ -34,15 +34,14 @@ function SentLikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnT
 
     const isLoading = authLoading || loadingLikes;
     
-    // Using a more descriptive name for the translations object
     const t = dictionary.dating_likes;
 
     return (
          <div className="p-4">
             <div className="text-center mb-6">
                 <Send className="w-12 h-12 text-primary mx-auto" />
-                <h1 className="text-3xl font-headline text-primary mt-2">Curtidas Enviadas</h1>
-                <p className="text-muted-foreground">Veja os perfis que você curtiu.</p>
+                <h1 className="text-3xl font-headline text-primary mt-2">{t.sent_title}</h1>
+                <p className="text-muted-foreground">{t.sent_description}</p>
             </div>
 
             {isLoading ? (
@@ -71,8 +70,8 @@ function SentLikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnT
             ) : (
                 <div className="text-center py-16 text-muted-foreground space-y-2">
                     <HeartCrack className="w-12 h-12 mx-auto" />
-                    <p className="font-semibold">Você ainda não curtiu ninguém.</p>
-                    <p className="text-sm">Explore os perfis e demonstre seu interesse!</p>
+                    <p className="font-semibold">{t.no_sent_likes_yet}</p>
+                    <p className="text-sm">{t.no_sent_likes_description}</p>
                 </div>
             )}
          </div>

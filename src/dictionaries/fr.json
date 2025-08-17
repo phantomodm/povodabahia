@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Découvrir",
         "likes": "J'aime",
-        "plans": "Plans"
+        "plans": "Plans",
+        "sent_likes": "Envoyés"
     },
     "dating_likes": {
         "title": "Qui Vous a Aimé(e)",
         "description": "Voyez toutes les personnes qui se sont intéressées à votre profil. Exclusif pour les abonnés Premium.",
-        "noLikesYet": "Personne n'a encore aimé votre profil. Restez actif pour augmenter vos chances !"
+        "noLikesYet": "Personne n'a encore aimé votre profil. Restez actif pour augmenter vos chances !",
+        "sent_title": "J'aimes Envoyés",
+        "sent_description": "Voir les profils que vous avez aimés.",
+        "no_sent_likes_yet": "Vous n'avez encore aimé personne.",
+        "no_sent_likes_description": "Explorez les profils et montrez votre intérêt !"
     },
     "dating_chat": {
         "startCall": "Démarrer l'appel vidéo",

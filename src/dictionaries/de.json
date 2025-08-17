@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Entdecken",
         "likes": "Likes",
-        "plans": "Pläne"
+        "plans": "Pläne",
+        "sent_likes": "Gesendet"
     },
     "dating_likes": {
         "title": "Wer Sie mag",
         "description": "Sehen Sie alle Personen, die sich für Ihr Profil interessieren. Exklusiv für Premium-Abonnenten.",
-        "noLikesYet": "Noch niemand hat Ihr Profil geliked. Bleiben Sie aktiv, um Ihre Chancen zu erhöhen!"
+        "noLikesYet": "Noch niemand hat Ihr Profil geliked. Bleiben Sie aktiv, um Ihre Chancen zu erhöhen!",
+        "sent_title": "Gesendete Likes",
+        "sent_description": "Sehen Sie die Profile, die Sie geliked haben.",
+        "no_sent_likes_yet": "Sie haben noch niemanden geliked.",
+        "no_sent_likes_description": "Erkunden Sie Profile und zeigen Sie Ihr Interesse!"
     },
     "dating_chat": {
         "startCall": "Videoanruf starten",

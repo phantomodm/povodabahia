@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Discover",
         "likes": "Likes",
-        "plans": "Plans"
+        "plans": "Plans",
+        "sent_likes": "Sent"
     },
     "dating_likes": {
         "title": "Who Liked You",
         "description": "See all the people who are interested in your profile. Exclusive for Premium subscribers.",
-        "noLikesYet": "No one has liked your profile yet. Keep active to increase your chances!"
+        "noLikesYet": "No one has liked your profile yet. Keep active to increase your chances!",
+        "sent_title": "Likes Sent",
+        "sent_description": "See the profiles you've liked.",
+        "no_sent_likes_yet": "You haven't liked anyone yet.",
+        "no_sent_likes_description": "Explore profiles and show your interest!"
     },
      "dating_chat": {
         "startCall": "Start Video Call",

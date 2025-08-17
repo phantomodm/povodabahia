@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Descubrir",
         "likes": "Me Gusta",
-        "plans": "Planes"
+        "plans": "Planes",
+        "sent_likes": "Enviados"
     },
     "dating_likes": {
         "title": "A Quién le Gustas",
         "description": "Mira todas las personas que se interesaron por tu perfil. Exclusivo para suscriptores Premium.",
-        "noLikesYet": "Nadie le ha dado 'me gusta' a tu perfil todavía. ¡Mantente activo para aumentar tus posibilidades!"
+        "noLikesYet": "Nadie le ha dado 'me gusta' a tu perfil todavía. ¡Mantente activo para aumentar tus posibilidades!",
+        "sent_title": "Me Gusta Enviados",
+        "sent_description": "Mira los perfiles que te han gustado.",
+        "no_sent_likes_yet": "Todavía no te ha gustado nadie.",
+        "no_sent_likes_description": "¡Explora perfiles y muestra tu interés!"
     },
     "dating_chat": {
         "startCall": "Iniciar videollamada",

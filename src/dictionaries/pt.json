@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Descobrir",
         "likes": "Curtidas",
-        "plans": "Planos"
+        "plans": "Planos",
+        "sent_likes": "Enviados"
     },
     "dating_likes": {
         "title": "Quem Curtiu Você",
         "description": "Veja todas as pessoas que se interessaram pelo seu perfil. Exclusivo para assinantes Premium.",
-        "noLikesYet": "Ninguém curtiu seu perfil ainda. Continue ativo para aumentar suas chances!"
+        "noLikesYet": "Ninguém curtiu seu perfil ainda. Continue ativo para aumentar suas chances!",
+        "sent_title": "Curtidas Enviadas",
+        "sent_description": "Veja os perfis que você curtiu.",
+        "no_sent_likes_yet": "Você ainda não curtiu ninguém.",
+        "no_sent_likes_description": "Explore os perfis e demonstre seu interesse!"
     },
     "dating_chat": {
         "startCall": "Iniciar Chamada de Vídeo",

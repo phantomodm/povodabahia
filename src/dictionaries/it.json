@@ -246,12 +246,17 @@
     "dating_nav": {
         "discover": "Scopri",
         "likes": "Mi Piace",
-        "plans": "Piani"
+        "plans": "Piani",
+        "sent_likes": "Inviati"
     },
     "dating_likes": {
         "title": "A Chi Piaci",
         "description": "Vedi tutte le persone interessate al tuo profilo. Esclusivo per gli abbonati Premium.",
-        "noLikesYet": "Nessuno ha ancora messo 'mi piace' al tuo profilo. Continua a essere attivo per aumentare le tue possibilità!"
+        "noLikesYet": "Nessuno ha ancora messo 'mi piace' al tuo profilo. Continua a essere attivo per aumentare le tue possibilità!",
+        "sent_title": "Mi Piace Inviati",
+        "sent_description": "Guarda i profili che ti sono piaciuti.",
+        "no_sent_likes_yet": "Non ti è ancora piaciuto nessuno.",
+        "no_sent_likes_description": "Esplora i profili e mostra il tuo interesse!"
     },
     "dating_chat": {
         "startCall": "Avvia videochiamata",
