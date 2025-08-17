@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useFormState } from 'react-dom';
@@ -102,10 +103,15 @@ export function CouponDialog() {
                                 <Label htmlFor="minSpend">Gasto Mínimo (R$, opcional)</Label>
                                 <Input id="minSpend" name="minSpend" type="number" step="0.01" min="0" placeholder="Ex: 100" />
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="expiresAt">Data de Expiração (opcional)</Label>
-                                <Input id="expiresAt" name="expiresAt" type="date" />
+                             <div className="space-y-2">
+                                <Label htmlFor="usageLimit">Limite de Uso (opcional)</Label>
+                                <Input id="usageLimit" name="usageLimit" type="number" step="1" min="0" placeholder="Ex: 100" />
                             </div>
+                        </div>
+
+                         <div className="space-y-2">
+                            <Label htmlFor="expiresAt">Data de Expiração (opcional)</Label>
+                            <Input id="expiresAt" name="expiresAt" type="date" />
                         </div>
 
                         <div className="space-y-2">

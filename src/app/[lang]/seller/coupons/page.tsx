@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -164,7 +165,7 @@ export default function SellerCouponsPage() {
                                 <TableHead>Código</TableHead>
                                 <TableHead>Desconto</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Usos</TableHead>
+                                <TableHead>Usos / Limite</TableHead>
                                 <TableHead>Expira em</TableHead>
                                 <TableHead className="text-right">Ações</TableHead>
                             </TableRow>
@@ -179,7 +180,9 @@ export default function SellerCouponsPage() {
                                             {coupon.active ? 'Ativo' : 'Inativo'}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell>{coupon.usageCount}</TableCell>
+                                    <TableCell>
+                                        {coupon.usageCount} / {coupon.usageLimit || '∞'}
+                                    </TableCell>
                                     <TableCell>
                                         {coupon.expiresAt ? format(new Date(coupon.expiresAt), 'dd/MM/yyyy') : 'Nunca'}
                                     </TableCell>

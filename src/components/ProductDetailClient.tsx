@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send } from "lucide-react";
+import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send, BadgePercent } from "lucide-react";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -294,6 +295,10 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
   }
 
   const t = dictionary.market;
+  const originalPrice = selectedVariant?.price || product.price;
+  const salePrice = product.salePrice;
+  const savingsAmount = isCurrentlyOnSale ? originalPrice - salePrice : 0;
+  const savingsPercentage = isCurrentlyOnSale ? (savingsAmount / originalPrice) * 100 : 0;
 
   return (
     <div>
@@ -339,6 +344,12 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                         </p>
                     )}
                  </div>
+                 {isCurrentlyOnSale && (
+                    <div className="mt-2 text-sm font-semibold text-green-600 bg-green-500/10 p-2 rounded-md inline-flex items-center gap-2">
+                        <BadgePercent className="w-4 h-4"/>
+                        <span>Você economiza R$ {savingsAmount.toFixed(2)} ({savingsPercentage.toFixed(0)}%)!</span>
+                    </div>
+                 )}
             </div>
             
             {product.options?.map((option: ProductOption) =>

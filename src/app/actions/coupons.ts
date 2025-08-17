@@ -15,6 +15,7 @@ const CouponSchema = z.object({
   expiresAt: z.coerce.date().optional(),
   minSpend: z.coerce.number().min(0).optional(),
   applicableCategory: z.string().optional(),
+  usageLimit: z.coerce.number().min(0).optional(), // New field
 }).refine(data => {
     if (data.discountType === 'percentage' && (data.discountValue <= 0 || data.discountValue > 100)) {
         return false;
@@ -38,6 +39,7 @@ export async function createCoupon(formData: FormData) {
     expiresAt: formData.get("expiresAt") ? new Date(formData.get("expiresAt") as string) : undefined,
     minSpend: formData.get("minSpend") ? Number(formData.get("minSpend")) : undefined,
     applicableCategory: formData.get("applicableCategory") || undefined,
+    usageLimit: formData.get("usageLimit") ? Number(formData.get("usageLimit")) : undefined,
   };
   
   const parsed = CouponSchema.safeParse(data);
