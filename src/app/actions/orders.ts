@@ -4,9 +4,10 @@
 import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
-import { CartItem } from '@/hooks/use-cart';
+import { CartItem } from '@/hooks/use-cart.tsx';
 import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
+import { getUserProfile } from './users';
 
 /**
  * Creates an order in Firestore after a successful payment.
@@ -31,6 +32,7 @@ export async function createOrder(
   try {
     const orderData = {
       userId: user.uid,
+      userName: user.name || user.email, // Denormalize user name for seller view
       items: items.map(item => ({
           productId: item.productId,
           name: item.name,
@@ -38,10 +40,11 @@ export async function createOrder(
           quantity: item.quantity,
           imageUrl: item.imageUrl,
           variant: item.variant,
+          sellerId: item.sellerId || "unknown_seller" // Store the seller ID for each item
       })),
       totalAmount,
       paymentIntentId,
-      status: 'completed',
+      status: 'pending', // Change status to pending, not completed
       createdAt: FieldValue.serverTimestamp(),
       shippingAddress: { // Placeholder address
         street: 'Rua das Flores, 123',
@@ -54,6 +57,8 @@ export async function createOrder(
     await db.collection('orders').add(orderData);
 
     revalidatePath('/[lang]/profile/orders');
+    revalidatePath('/[lang]/seller/orders');
+
 
     return { success: true };
   } catch (error) {
@@ -102,6 +107,57 @@ export async function getOrdersForUser() {
         await logError(error as Error, {
             flow: 'getOrdersForUser',
             userId: user.uid,
+        });
+        return { error: 'Failed to fetch orders.', data: [] };
+    }
+}
+
+
+/**
+ * Fetches all orders for the currently authenticated seller.
+ * It does this by finding all orders that contain at least one item sold by the seller.
+ * @returns A list of the seller's orders.
+ */
+export async function getOrdersForSeller() {
+    const seller = await getAuthenticatedUser();
+    if (!seller) {
+        return { error: 'Seller not authenticated.', data: [] };
+    }
+    
+    const sellerId = seller.uid;
+
+    try {
+        const ordersSnapshot = await db.collection('orders')
+            .where('items', 'array-contains-any', [{ sellerId: sellerId }]) // This is a limitation, we need to check sub-fields. Firestore doesn't support this directly.
+            .orderBy('createdAt', 'desc')
+            .get();
+
+        const allOrders = await db.collection('orders').orderBy('createdAt', 'desc').get();
+
+        const sellerOrders = allOrders.docs
+            .map(doc => ({ id: doc.id, ...doc.data() }))
+            .filter(order => order.items.some((item: any) => item.sellerId === sellerId));
+
+
+        if (sellerOrders.length === 0) {
+            return { data: [] };
+        }
+        
+        const ordersData = sellerOrders.map(order => {
+             return {
+                id: order.id,
+                ...order,
+                // Convert timestamp to a serializable format (ISO string)
+                createdAt: order.createdAt.toDate().toISOString(),
+            }
+        })
+
+        return { data: ordersData };
+
+    } catch (error) {
+        await logError(error as Error, {
+            flow: 'getOrdersForSeller',
+            sellerId: sellerId,
         });
         return { error: 'Failed to fetch orders.', data: [] };
     }
