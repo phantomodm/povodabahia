@@ -56,7 +56,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
     )
 }
 
-export function ProductUploader() {
+export default function ProductUploader() {
     const [state, formAction] = useFormState(handleBulkUpload, initialState);
     const [products, setProducts] = useState<any[]>([]);
     const [fileName, setFileName] = useState('');
