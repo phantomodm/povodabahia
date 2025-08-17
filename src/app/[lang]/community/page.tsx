@@ -66,7 +66,7 @@ function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnT
 }
 
 // This is the main Server Component
-export default async function CommunityPage({ params: { lang } }: { params: { lang: Locale }}) {
-    const dictionary = await getDictionary(lang);
-    return <CommunityPageClient dictionary={dictionary} lang={lang} />;
+export default async function CommunityPage({ params }: { params: { lang: Locale }}) {
+    const dictionary = await getDictionary(params.lang);
+    return <CommunityPageClient dictionary={dictionary} lang={params.lang} />;
 }
