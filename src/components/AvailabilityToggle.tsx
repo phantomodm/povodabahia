@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { updateImmediateAvailabilityStatus } from '@/app/actions/sellers';
 import { getUserProfile } from '@/app/actions/users';
-import { useToast } from './ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 
 export function AvailabilityToggle() {
