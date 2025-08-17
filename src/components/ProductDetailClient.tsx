@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { trackUserActivity } from "@/app/actions/tracking";
 import { useCart, CartItem } from "@/hooks/use-cart.tsx";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/components/ui/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
@@ -424,5 +424,3 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
     </MainLayout>
   );
 }
-
-    

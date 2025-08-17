@@ -14,7 +14,7 @@ import { getDictionary } from '@/lib/get-dictionary';
 import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Separator } from './ui/separator';
-import { ShoppingBag, MapPin, Trash2 } from 'lucide-react';
+import { ShoppingBag, MapPin, Trash2, CheckCircle } from 'lucide-react';
 import Image from 'next/image';
 import { createOrder } from '@/app/actions/orders';
 
@@ -91,14 +91,17 @@ export function StripeCheckoutForm({ cart, dictionary, isSubscription = false, i
 
   if (paymentSucceeded) {
       return (
-        <div className="text-center p-8">
-            <h2 className="text-2xl font-bold text-primary">Pagamento Aprovado!</h2>
-             {isService ? (
-                <p className="text-muted-foreground">O profissional foi notificado e está a caminho. Você pode acompanhar o status na página 'Minhas Solicitações'.</p>
-             ) : (
-                <p className="text-muted-foreground">Obrigado pela sua compra. Você receberá uma confirmação em breve.</p>
-             )}
-        </div>
+        <Card className="text-center p-8">
+            <CardContent className="flex flex-col items-center gap-4">
+                <CheckCircle className="w-16 h-16 text-green-500" />
+                <h2 className="text-2xl font-bold text-primary">Pagamento Aprovado!</h2>
+                {isService ? (
+                    <p className="text-muted-foreground">O profissional foi notificado e está a caminho. Você pode acompanhar o status na página 'Minhas Solicitações'.</p>
+                ) : (
+                    <p className="text-muted-foreground">Obrigado pela sua compra. Você receberá uma confirmação em breve no seu e-mail e pode ver os detalhes do pedido no seu perfil.</p>
+                )}
+            </CardContent>
+        </Card>
       )
   }
 
