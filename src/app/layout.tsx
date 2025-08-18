@@ -6,6 +6,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { CartProvider } from '@/hooks/use-cart.tsx';
 import { SubscriptionProvider } from '@/hooks/use-subscription';
 import { LocationProvider } from '@/hooks/use-location';
+import { ServicesProvider } from '@/hooks/use-services';
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }))
@@ -35,7 +36,9 @@ export default function RootLayout({
             <SubscriptionProvider>
                 <CartProvider>
                     <LocationProvider>
-                        {children}
+                        <ServicesProvider>
+                            {children}
+                        </ServicesProvider>
                         <div id="recaptcha-container"></div>
                         <Toaster />
                     </LocationProvider>

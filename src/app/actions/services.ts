@@ -1,6 +1,6 @@
 
 
-"use server";
+'use server';
 
 import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
@@ -9,24 +9,46 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { estimateServiceCost } from '@/ai/flows/estimate-service-cost';
 import { remoteConfig } from '@/lib/firebase-admin';
+import getHaversineDistance from '@/lib/haversine-distance';
+
+type Coordinates = {
+  latitude: number;
+  longitude: number;
+};
 
 /**
- * Fetches service providers from the Firestore collection.
+ * Fetches service providers from the Firestore collection within a given radius.
  * @returns An object containing a list of service providers.
  */
-export async function getServiceProviders() {
+export async function getServiceProviders(userCoords?: Coordinates) {
     try {
         const servicesSnapshot = await db.collection('services').get();
         if (servicesSnapshot.empty) {
             return { providers: [] };
         }
 
-        const providers = servicesSnapshot.docs.map(doc => ({
+        const allProviders = servicesSnapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
         }));
+
+        if (!userCoords) {
+            return { providers: allProviders };
+        }
         
-        return { providers };
+        const RADIUS_KM = 25;
+        const nearbyProviders = allProviders.filter(provider => {
+            if (provider.latitude && provider.longitude) {
+                const distance = getHaversineDistance(userCoords, {
+                    latitude: provider.latitude,
+                    longitude: provider.longitude
+                });
+                return distance <= RADIUS_KM;
+            }
+            return false; // Don't include providers without location data
+        });
+        
+        return { providers: nearbyProviders };
 
     } catch (error) {
         await logError(error as Error, { flow: 'getServiceProviders' });
@@ -137,5 +159,6 @@ export async function getProviderData(providerId: string) {
         return null;
     }
 }
+
 
 
