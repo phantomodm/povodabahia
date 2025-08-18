@@ -7,7 +7,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star, Settings } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star, Settings, SwatchBook } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -130,6 +130,12 @@ const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Loca
                         <Badge variant="secondary">{product.category}</Badge>
                          {isCurrentlyOnSale && (
                             <Badge variant="destructive">OFERTA</Badge>
+                        )}
+                        {isSellerView && product.variants?.length > 0 && (
+                             <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+                                <SwatchBook className="mr-1 h-3 w-3" />
+                                Variantes
+                            </Badge>
                         )}
                     </div>
                     {product.promotion ? (

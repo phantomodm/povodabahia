@@ -24,6 +24,8 @@ import { createReview } from "@/app/actions/reviews";
 import { Badge } from "./ui/badge";
 import { ShippingCalculator } from "./ShippingCalculator";
 import { sanitizeAndLinkify } from "@/lib/sanitize";
+import { Label } from "./ui/label";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
 type ProductOption = {
   name: string;
@@ -128,49 +130,38 @@ const renderOptionSelector = (
 ) => {
   const selectedValue = selectedOptions[option.name];
 
-  if (option.name === "Color") {
-    return (
-      <div key={option.name}>
-        <h2 className="font-bold text-lg mb-2">{option.name}</h2>
-        <div className="flex flex-wrap gap-2">
-          {option.values.map((value) => (
-            <button
-              key={value}
-              onClick={() => handleOptionSelect(option.name, value)}
-              className={cn(
-                "w-10 h-10 rounded-full border-2 transition-transform duration-200 transform hover:scale-110",
-                selectedValue === value ? "border-primary scale-110" : "border-transparent"
-              )}
-              style={{ backgroundColor: value }}
-              aria-label={`Select color ${value}`}
-            >
-              {selectedValue === value && <Check className="w-6 h-6 text-white mix-blend-difference" />}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const isColor = option.name.toLowerCase() === "color";
 
-  // Default to buttons for other options like 'Size'
   return (
     <div key={option.name}>
-      <h2 className="font-bold text-lg mb-2">{option.name}</h2>
-      <div className="flex flex-wrap gap-2">
-        {option.values.map((value) => (
-          <Button
-            key={value}
-            variant={selectedValue === value ? "default" : "outline"}
-            onClick={() => handleOptionSelect(option.name, value)}
-            className={cn(
-              "text-base",
-              selectedValue === value && "bg-primary text-primary-foreground"
-            )}
-          >
-            {value}
-          </Button>
-        ))}
-      </div>
+        <Label className="font-bold text-lg mb-2 block">{option.name}</Label>
+        <RadioGroup 
+            value={selectedValue} 
+            onValueChange={(value) => handleOptionSelect(option.name, value)}
+            className="flex flex-wrap gap-2"
+        >
+          {option.values.map((value) => (
+            <Label 
+              key={value}
+              htmlFor={`${option.name}-${value}`}
+              className={cn(
+                  "border rounded-md has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary/50 cursor-pointer transition-all",
+                  isColor ? 'p-0.5' : 'p-3'
+              )}
+            >
+              <RadioGroupItem value={value} id={`${option.name}-${value}`} className="sr-only" />
+              {isColor ? (
+                <div 
+                  className="w-10 h-10 rounded-md" 
+                  style={{ backgroundColor: value }}
+                  aria-label={value}
+                />
+              ) : (
+                <span className="font-semibold">{value}</span>
+              )}
+            </Label>
+          ))}
+        </RadioGroup>
     </div>
   );
 };
@@ -199,7 +190,9 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
           if (productData.options) {
             const initialSelections: Record<string, string> = {};
             productData.options.forEach((option: ProductOption) => {
-              initialSelections[option.name] = option.values[0];
+              if(option.values.length > 0){
+                initialSelections[option.name] = option.values[0];
+              }
             });
             setSelectedOptions(initialSelections);
           }
