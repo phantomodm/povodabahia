@@ -18,6 +18,38 @@ const ProductSchema = z.object({
   price: z.coerce.number().positive("O preço deve ser um número positivo."),
 });
 
+function generateVariants(options: { name: string, values: string[] }[], basePrice: number) {
+    if (!options || options.length === 0) {
+        return [];
+    }
+
+    const firstOption = options[0];
+    let variants: any[] = firstOption.values.map(value => ({ [firstOption.name]: value }));
+
+    for (let i = 1; i < options.length; i++) {
+        const currentOption = options[i];
+        const newVariants: any[] = [];
+        for (const variant of variants) {
+            for (const value of currentOption.values) {
+                newVariants.push({ ...variant, [currentOption.name]: value });
+            }
+        }
+        variants = newVariants;
+    }
+    
+    // Add price, sku, inventory to each variant
+    return variants.map(variantOptions => {
+        const sku = Object.values(variantOptions).map((v: any) => v.substring(0, 3)).join('-').toUpperCase();
+        return {
+            options: variantOptions,
+            price: basePrice,
+            inventory: Math.floor(Math.random() * 20) + 10,
+            sku: `${sku}-${Math.random().toString(36).substring(2, 5)}`
+        }
+    });
+}
+
+
 export async function createProduct(formData: FormData) {
   const parsed = ProductSchema.safeParse({
     name: formData.get("name"),
@@ -40,55 +72,34 @@ export async function createProduct(formData: FormData) {
   try {
     const processedData = await processProduct({ ...parsed.data, sellerId });
 
+    // Hardcoded options for new products as a starting point.
     const options = [
       { name: "Size", values: ["P", "M", "G", "GG"] },
       { name: "Color", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
     ];
 
-    const variants: any[] = [];
-    if (processedData.category !== "Tours") {
-        options[0].values.forEach(size => {
-            options[1].values.forEach(color => {
-                variants.push({
-                    price: parsed.data.price, 
-                    inventory: Math.floor(Math.random() * 20) + 5,
-                    sku: `${parsed.data.name.toUpperCase().substring(0,3)}-${size}-${color.replace('#','')}`,
-                    options: {
-                    Size: size,
-                    Color: color
-                    }
-                })
-            })
-        });
-    }
-
+    const variants = generateVariants(options, parsed.data.price);
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
       name: sanitizeAndLinkify(parsed.data.name),
       seller: sellerName,
       sellerId: sellerId,
-      // This is a placeholder for the seller's Stripe Connect account ID.
-      // In a real app, this would come from the authenticated seller's user profile.
       sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",
       createdAt: new Date(),
       description: sanitizeAndLinkify(processedData.enhancedDescription),
       category: processedData.category,
       imageUrl: processedData.imageUrl,
-      options: processedData.category === "Tours" ? [] : options,
+      options: options,
       variants: variants,
       onSale: false,
       salePrice: null,
       saleDateStart: null,
       saleDateEnd: null,
-      // Add rating fields
       ratingCount: 0,
       averageRating: 0,
     });
     
-    // Creating a product does NOT automatically grant a paid 'vendor' subscription.
-    // That is a separate flow for service providers.
-
     revalidatePath("/[lang]/market");
     revalidatePath("/[lang]/seller/products");
     return { id: docRef.id };
@@ -103,6 +114,77 @@ export async function createProduct(formData: FormData) {
     return { error: errorMessage };
   }
 }
+
+export async function updateProduct(productId: string, formData: FormData) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: 'Usuário não autenticado.' };
+    }
+    
+    const UpdateProductSchema = z.object({
+        name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
+        description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
+        price: z.coerce.number().positive("O preço deve ser um número positivo."),
+        category: z.string().min(3, "A categoria é obrigatória."),
+        options: z.string().transform((str, ctx) => {
+            try {
+                return JSON.parse(str);
+            } catch (e) {
+                ctx.addIssue({ code: 'custom', message: 'Opções inválidas.' });
+                return z.NEVER;
+            }
+        })
+    });
+
+    const parsed = UpdateProductSchema.safeParse({
+        name: formData.get("name"),
+        description: formData.get("description"),
+        price: formData.get("price"),
+        category: formData.get("category"),
+        options: formData.get("options")
+    });
+
+    if (!parsed.success) {
+        return { error: parsed.error.errors[0].message };
+    }
+
+    try {
+        const productRef = db.collection('products').doc(productId);
+        const productDoc = await productRef.get();
+        if (!productDoc.exists || productDoc.data()?.sellerId !== user.uid) {
+            return { error: "Produto não encontrado ou você não tem permissão para editá-lo." };
+        }
+
+        const { name, description, price, category, options } = parsed.data;
+        const variants = generateVariants(options, price);
+        
+        await productRef.update({
+            name,
+            description,
+            price,
+            category,
+            options,
+            variants,
+            updatedAt: FieldValue.serverTimestamp()
+        });
+        
+        revalidatePath(`/[lang]/seller/products/${productId}/edit`);
+        revalidatePath(`/[lang]/seller/products`);
+        revalidatePath(`/[lang]/market/${productId}`);
+
+        return { success: true };
+
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : "Falha ao atualizar o produto.";
+        await logError(error as Error, {
+            flow: 'updateProduct',
+            productId,
+            userId: user.uid
+        });
+        return { error: errorMessage };
+    }
+}
+
 
 export async function getProducts() {
     try {

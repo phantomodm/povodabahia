@@ -1,25 +1,89 @@
 
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useMemo } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { updateProduct } from "@/app/actions/products";
-import { LoaderCircle, UploadCloud, Trash2 } from "lucide-react";
+import { LoaderCircle, UploadCloud, Trash2, PlusCircle, X } from "lucide-react";
 import Image from "next/image";
+import { Badge } from "./ui/badge";
+import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "./ui/table";
 
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
+
+const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração", "Tours"];
+
+function generateVariants(options: { name: string, values: string[] }[]) {
+    if (!options || options.length === 0 || options.some(o => o.values.length === 0)) {
+        return [];
+    }
+
+    let variants: any[] = [{}];
+
+    for (const option of options) {
+        const newVariants: any[] = [];
+        for (const variant of variants) {
+            for (const value of option.values) {
+                newVariants.push({
+                    ...variant,
+                    [option.name]: value
+                });
+            }
+        }
+        variants = newVariants;
+    }
+
+    return variants;
+}
+
 
 export function ProductEditForm({ product }: { product: any }) {
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
+    const [options, setOptions] = useState(product.options || []);
+    const [newOptionName, setNewOptionName] = useState('');
+    const [newOptionValue, setNewOptionValue] = useState('');
+    
+    const variants = useMemo(() => generateVariants(options), [options]);
+
+    const handleAddOption = () => {
+        if (newOptionName.trim() && !options.some((o: any) => o.name === newOptionName)) {
+            setOptions([...options, { name: newOptionName.trim(), values: [] }]);
+            setNewOptionName('');
+        }
+    };
+
+    const handleAddOptionValue = (optionName: string) => {
+        if (newOptionValue.trim()) {
+            setOptions(options.map((opt: any) => 
+                opt.name === optionName 
+                ? { ...opt, values: [...opt.values, newOptionValue.trim()] } 
+                : opt
+            ));
+            setNewOptionValue('');
+        }
+    };
+    
+    const handleRemoveOptionValue = (optionName: string, valueToRemove: string) => {
+         setOptions(options.map((opt: any) => 
+            opt.name === optionName 
+            ? { ...opt, values: opt.values.filter((v: string) => v !== valueToRemove) } 
+            : opt
+        ));
+    }
+    
+     const handleRemoveOption = (optionName: string) => {
+        setOptions(options.filter((opt: any) => opt.name !== optionName));
+    };
+
 
     const handleSubmit = async (formData: FormData) => {
+        formData.append('options', JSON.stringify(options));
         startTransition(async () => {
             const result = await updateProduct(product.id, formData);
             if (result.error) {
@@ -78,6 +142,70 @@ export function ProductEditForm({ product }: { product: any }) {
                             </div>
                         </CardContent>
                     </Card>
+                    
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Variantes e Opções</CardTitle>
+                            <CardDescription>Defina as opções do seu produto, como cor ou tamanho.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                           <div className="space-y-4">
+                                {options.map((opt: any, index: number) => (
+                                    <div key={index} className="p-3 border rounded-md">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <Label className="text-base font-bold">{opt.name}</Label>
+                                            <Button variant="ghost" size="icon" onClick={() => handleRemoveOption(opt.name)}><X className="w-4 h-4"/></Button>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 mb-2">
+                                            {opt.values.map((val: string) => (
+                                                <Badge key={val} variant="secondary" className="text-sm">
+                                                    {val} 
+                                                    <button type="button" onClick={() => handleRemoveOptionValue(opt.name, val)} className="ml-1.5"><X className="w-3 h-3"/></button>
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <Input value={newOptionValue} onChange={(e) => setNewOptionValue(e.target.value)} placeholder={`Adicionar valor para ${opt.name}`}/>
+                                            <Button type="button" onClick={() => handleAddOptionValue(opt.name)}>Adicionar</Button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div className="flex gap-2">
+                                    <Input value={newOptionName} onChange={(e) => setNewOptionName(e.target.value)} placeholder="Nova opção (ex: Cor)"/>
+                                    <Button type="button" onClick={handleAddOption}>
+                                        <PlusCircle className="mr-2 h-4 w-4"/> Adicionar Opção
+                                    </Button>
+                                </div>
+                           </div>
+
+                           {variants.length > 0 && (
+                               <div>
+                                   <h4 className="font-semibold mb-2">Variantes Geradas ({variants.length})</h4>
+                                   <div className="max-h-60 overflow-auto border rounded-md">
+                                       <Table>
+                                           <TableHeader>
+                                               <TableRow>
+                                                   {options.map((o: any) => <TableHead key={o.name}>{o.name}</TableHead>)}
+                                                   <TableHead>Preço</TableHead>
+                                                    <TableHead>Estoque</TableHead>
+                                               </TableRow>
+                                           </TableHeader>
+                                           <TableBody>
+                                                {variants.map((variant, index) => (
+                                                    <TableRow key={index}>
+                                                        {options.map((o: any) => <TableCell key={o.name}>{variant[o.name]}</TableCell>)}
+                                                        <TableCell>R$ {product.price.toFixed(2)}</TableCell>
+                                                        <TableCell>{Math.floor(Math.random() * 20) + 5}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                           </TableBody>
+                                       </Table>
+                                   </div>
+                               </div>
+                           )}
+
+                        </CardContent>
+                    </Card>
 
                     <Card>
                          <CardHeader>
@@ -92,14 +220,15 @@ export function ProductEditForm({ product }: { product: any }) {
 
                 {/* Right Column for Pricing & Organization */}
                 <div className="space-y-6">
-                     <Card>
+                     <Card className="sticky top-6">
                         <CardHeader>
                             <CardTitle>Organização</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                              <div className="space-y-2">
-                                <Label htmlFor="price">Preço (R$)</Label>
+                                <Label htmlFor="price">Preço Padrão (R$)</Label>
                                 <Input id="price" name="price" type="number" step="0.01" defaultValue={product.price} required />
+                                <p className="text-xs text-muted-foreground">Este é o preço base. Você poderá definir preços diferentes por variante no futuro.</p>
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="category">Categoria</Label>
@@ -115,11 +244,13 @@ export function ProductEditForm({ product }: { product: any }) {
                                 </Select>
                             </div>
                         </CardContent>
+                        <CardFooter>
+                           <Button type="submit" className="w-full" disabled={isPending}>
+                                {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                                Atualizar Produto
+                            </Button>
+                        </CardFooter>
                     </Card>
-                    <Button type="submit" className="w-full" disabled={isPending}>
-                        {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-                        Atualizar Produto
-                    </Button>
                 </div>
             </div>
         </form>
