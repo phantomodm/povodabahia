@@ -7,6 +7,7 @@ import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from './ui/skeleton';
+import { useParams } from 'next/navigation';
 
 // Define the props that the wrapped component will receive
 type WrappedComponentProps = {
@@ -28,8 +29,8 @@ const withAuth = <P extends object>(
   options?: WithAuthOptions
 ) => {
   const WithAuthComponent = (props: Omit<P, keyof WrappedComponentProps>) => {
-    // Hacky way to get lang from props if it exists. In a real app this might be context based.
-    const lang = (props as any).params?.lang || 'pt';
+    const params = useParams<{ lang?: Locale }>();
+    const lang = params?.lang || 'pt';
     const { user, profile, loading } = useAuth();
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
     const [hasPermission, setHasPermission] = useState<boolean | null>(null);
