@@ -23,7 +23,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     if (profile) {
       setSubscriptionTier(profile.subscriptionTier || 'free');
     } else {
-      setSubscriptionTier(null);
+      setSubscriptionTier('free'); // Default to free if no profile/user
     }
   }, [profile, authLoading]);
 

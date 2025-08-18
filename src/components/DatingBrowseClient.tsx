@@ -35,12 +35,11 @@ const ALL_INTERESTS = [
 
 
 export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale }) {
-    const { user, loading: authLoading } = useAuth();
+    const { user, profile: userProfile, loading: authLoading } = useAuth();
     const [profiles, setProfiles] = useState<any[]>([]);
     const [loadingProfiles, setLoadingProfiles] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isPending, startTransition] = useTransition();
-    const [userProfile, setUserProfile] = useState<any>(null);
     const { toast } = useToast();
     
     // Filter State
@@ -52,23 +51,18 @@ export function DatingBrowseClient({ dictionary, lang }: { dictionary: Awaited<R
     const fetchInitialData = async () => {
         if (user) {
             setLoadingProfiles(true);
-            const [profileData, matchesData] = await Promise.all([
-                getUserProfile(user.uid),
-                getPotentialMatches({
-                    minAge: filters.ageRange[0],
-                    maxAge: filters.ageRange[1],
-                    interests: filters.interests,
-                })
-            ]);
+            const { data, error } = await getPotentialMatches({
+                minAge: filters.ageRange[0],
+                maxAge: filters.ageRange[1],
+                interests: filters.interests,
+            });
             
-            setUserProfile(profileData);
-
-            if (matchesData.data) {
-                setProfiles(matchesData.data);
+            if (data) {
+                setProfiles(data);
                 setCurrentIndex(0);
             } else {
-                console.error(matchesData.error);
-                toast({ variant: "destructive", title: "Erro ao buscar perfis", description: matchesData.error });
+                console.error(error);
+                toast({ variant: "destructive", title: "Erro ao buscar perfis", description: error });
             }
             setLoadingProfiles(false);
         }

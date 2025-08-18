@@ -118,7 +118,7 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
                  <Button variant="outline" size="icon" className="w-20 h-20 rounded-full mx-auto self-center bg-primary hover:bg-primary/90" onClick={() => onLike(user.id)} disabled={isPending}>
                     {isPending ? <LoaderCircle className="animate-spin text-white" /> : <Heart className="w-10 h-10 text-white fill-white"/>}
                 </Button>
-                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable || isPending} onClick={onRewind}>
+                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable || isPending || !onRewind} onClick={onRewind}>
                      {isPending ? <LoaderCircle className="animate-spin" /> : <Undo2 className="w-8 h-8 text-yellow-500"/>}
                 </Button>
            </div>

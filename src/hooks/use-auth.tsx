@@ -29,6 +29,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setLoading(true);
       setUser(user);
       if (user) {
         // When user is authenticated, fetch their Firestore profile
@@ -52,7 +53,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const value = { user, profile, loading, signOut };
 
   // This prevents a flash of unauthenticated content on page load.
-  if (loading) {
+  if (loading && !user && !profile) {
     return (
         <div className="flex flex-col min-h-screen">
             <header className="p-4 border-b">

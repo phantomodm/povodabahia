@@ -27,7 +27,14 @@ export async function getUserProfile(uid: string) {
     } else {
       // User profile might not have been created yet.
       // For now, we can assume a 'free' tier.
-      return { id: uid, subscriptionTier: 'free' };
+      const authUser = await auth.getUser(uid);
+      return { 
+        id: uid, 
+        subscriptionTier: 'free',
+        name: authUser.displayName,
+        email: authUser.email,
+        roles: ['user'], // Default role
+      };
     }
   } catch (error) {
     await logError(error as Error, { flow: 'getUserProfile', uid });
