@@ -1,4 +1,5 @@
 
+
 "use server";
 
 import { db } from '@/lib/firebase-admin';
@@ -136,4 +137,5 @@ export async function getProviderData(providerId: string) {
         return null;
     }
 }
+
 

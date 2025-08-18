@@ -1,4 +1,5 @@
 
+
 import 'dotenv/config';
 import { db, auth } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -299,7 +300,7 @@ async function seedDatabase() {
   services.forEach(service => {
     const ref = db.collection('services').doc(service.id);
     const provider = users.find(u => u.uid === service.userId);
-    batch.set(ref, { ...service, availability: provider?.availability, createdAt: FieldValue.serverTimestamp() });
+    batch.set(ref, { ...service, availability: provider?.availability, subscriptionTier: 'vendor', createdAt: FieldValue.serverTimestamp() });
   });
   console.log(`Prepared ${services.length} services for seeding.`);
 
