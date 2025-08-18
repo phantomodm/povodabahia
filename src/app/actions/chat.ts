@@ -2,6 +2,7 @@
 "use server";
 
 import { db } from '@/lib/firebase-admin';
+import admin from 'firebase-admin';
 import { logError } from './logging';
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
@@ -35,6 +36,7 @@ function getServiceChatId(userId1: string, userId2: string): string {
 
 /**
  * Sends a message from one user to another in a specific chat, with subscription checks.
+ * After sending, it triggers an FCM push notification to the receiver.
  * @param senderId The ID of the user sending the message.
  * @param receiverId The ID of the user receiving the message.
  * @param content The text content of the message.
@@ -79,11 +81,37 @@ export async function sendMessage(senderId: string, receiverId: string, content:
             participants: [senderId, receiverId]
         }, { merge: true });
 
-        // Revalidate the chat page path for both participants
-        const langAgnosticPath = `/[lang]/${collectionPath.replace('_chats', '')}/chat/${receiverId}`;
-        revalidatePath(langAgnosticPath);
-        revalidatePath(langAgnosticPath.replace(receiverId, senderId));
+        revalidatePath(`/[lang]/${collectionPath.replace('_chats', '')}/chat/${receiverId}`);
+        revalidatePath(`/[lang]/${collectionPath.replace(receiverId, senderId)}`);
 
+        // --- Send Push Notification ---
+        const senderProfile = await getUserProfile(senderId);
+        const receiverProfile = await getUserProfile(receiverId);
+
+        if (receiverProfile?.fcmToken) {
+            const messagePayload = {
+                notification: {
+                    title: `Nova mensagem de ${senderProfile?.name || 'Alguém'}`,
+                    body: content,
+                },
+                token: receiverProfile.fcmToken,
+                webpush: {
+                    fcmOptions: {
+                        link: `/${'pt'}/${chatType}/chat/${senderId}` // Default to 'pt' for now
+                    }
+                }
+            };
+            
+            try {
+                await admin.messaging().send(messagePayload);
+                console.log('Successfully sent FCM message.');
+            } catch (fcmError) {
+                console.error('Error sending FCM message:', fcmError);
+                // We don't return an error to the user for failed notifications
+                await logError(fcmError as Error, { flow: 'sendMessage.fcm', senderId, receiverId });
+            }
+        }
+        // --- End Push Notification ---
 
         return { success: true };
 
