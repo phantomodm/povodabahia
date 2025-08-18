@@ -7,7 +7,6 @@ import { Locale } from '@/i18n-config';
 import { ComponentType, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from './ui/skeleton';
-import { getUserProfile } from '@/app/actions/users';
 
 // Define the props that the wrapped component will receive
 type WrappedComponentProps = {
@@ -31,35 +30,30 @@ const withAuth = <P extends object>(
   const WithAuthComponent = (props: Omit<P, keyof WrappedComponentProps>) => {
     // Hacky way to get lang from props if it exists. In a real app this might be context based.
     const lang = (props as any).params?.lang || 'pt';
-    const { user, loading } = useAuth();
+    const { user, profile, loading } = useAuth();
     const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof getDictionary>> | null>(null);
     const [hasPermission, setHasPermission] = useState<boolean | null>(null);
 
     useEffect(() => {
-        const checkPermission = async () => {
-            if (loading) return;
+        if (loading) return;
 
-            if (!user) {
-                setHasPermission(false);
-                return;
-            }
+        if (!user) {
+            setHasPermission(false);
+            return;
+        }
 
-            if (options?.requiredRole) {
-                const profile = await getUserProfile(user.uid);
-                const userRoles = profile?.roles || [];
-                if (userRoles.includes(options.requiredRole)) {
-                    setHasPermission(true);
-                } else {
-                    setHasPermission(false);
-                }
-            } else {
-                // If no role is required, just being logged in is enough
+        if (options?.requiredRole) {
+            const userRoles = profile?.roles || [];
+            if (userRoles.includes(options.requiredRole)) {
                 setHasPermission(true);
+            } else {
+                setHasPermission(false);
             }
-        };
-
-        checkPermission();
-    }, [user, loading]);
+        } else {
+            // If no role is required, just being logged in is enough
+            setHasPermission(true);
+        }
+    }, [user, profile, loading]);
     
     useEffect(() => {
         const fetchDictionary = async () => {
