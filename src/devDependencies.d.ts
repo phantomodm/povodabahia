@@ -4,6 +4,7 @@
 
 declare module 'react-beautiful-dnd';
 declare module 'react-joyride';
+declare module 'latlon-geohash';
 
 declare global {
   interface Window {
