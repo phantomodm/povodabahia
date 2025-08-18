@@ -11,6 +11,7 @@ import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { generateCustomVideo } from '@/ai/flows/generate-custom-video';
 import { sanitizeAndLinkify } from '@/lib/sanitize';
+import { getUserProfile } from './users';
 
 
 const PostSchema = z.object({
@@ -39,6 +40,7 @@ export async function createPost(formData: FormData) {
 
   try {
     const { content, geohash, videoPrompt } = parsed.data;
+    const authorProfile = await getUserProfile(user.uid);
 
     // Automatic Content Moderation
     const moderationResult = await moderateContent({ text: content });
@@ -64,8 +66,8 @@ export async function createPost(formData: FormData) {
 
     await db.collection("posts").add({
       authorId: user.uid,
-      authorName: user.name || "Usuário Anônimo",
-      authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+      authorName: authorProfile?.name || user.name || "Usuário Anônimo",
+      authorAvatar: authorProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
       authorHandle: user.email || `@usuario_${user.uid.substring(0,5)}`,
       content: sanitizeAndLinkify(content),
       geohash: geohash,
@@ -108,6 +110,8 @@ export async function createComment(formData: FormData) {
   try {
     const postRef = db.collection("posts").doc(parsed.data.postId);
     const commentRef = postRef.collection("comments").doc();
+    const authorProfile = await getUserProfile(user.uid);
+
 
     await db.runTransaction(async (transaction) => {
         const postDoc = await transaction.get(postRef);
@@ -116,8 +120,8 @@ export async function createComment(formData: FormData) {
         }
         transaction.set(commentRef, {
             authorId: user.uid,
-            authorName: user.name || "Usuário Anônimo",
-            authorAvatar: user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
+            authorName: authorProfile?.name || user.name || "Usuário Anônimo",
+            authorAvatar: authorProfile?.photos?.[0] || user.picture || `https://i.pravatar.cc/150?u=${user.uid}`,
             content: sanitizeAndLinkify(parsed.data.commentContent),
             createdAt: FieldValue.serverTimestamp(),
         });

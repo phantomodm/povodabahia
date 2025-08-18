@@ -42,12 +42,12 @@ const EMOJIS = ['😊', '😂', '❤️', '🙏', '👍', '🎉', '🤔', '😢'
 
 
 function CommentForm({ postId }: { postId: string }) {
-    const { user } = useAuth();
+    const { profile } = useAuth();
     return (
         <form action={createComment} className="flex items-start gap-2 pt-4">
             <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.photoURL || undefined} alt="Seu avatar" />
-                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                <AvatarImage src={profile?.photos?.[0]} alt="Seu avatar" />
+                <AvatarFallback>{profile?.name?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
             <Textarea
                 name="commentContent"
