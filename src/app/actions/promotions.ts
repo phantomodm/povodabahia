@@ -22,6 +22,11 @@ const PromotionSchema = z.object({
 });
 
 export async function createPromotion(formData: FormData) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+      return { error: "Usuário não autenticado." };
+  }
+  
   const data = {
     productId: formData.get("productId"),
     dailyBudget: formData.get("dailyBudget"),
@@ -37,9 +42,12 @@ export async function createPromotion(formData: FormData) {
   }
 
   try {
+    const sellerProfile = await getUserProfile(user.uid);
+
     const docRef = await db.collection("promotions").add({
       ...parsed.data,
-      sellerId: "Artesanato da Ilha", 
+      sellerId: user.uid, 
+      sellerName: sellerProfile?.name || 'Vendedor Anônimo',
       status: "active",
       createdAt: new Date(),
       impressions: 0,
@@ -49,8 +57,10 @@ export async function createPromotion(formData: FormData) {
     
     // Trigger video generation asynchronously. Do not block the UI.
     generateVideo({ productId: parsed.data.productId }).then(async (result) => {
-        await docRef.update({ videoUrl: result.videoUrl });
-        console.log(`Video generated and updated for promotion ${docRef.id}`);
+        if(result.videoUrl) {
+            await docRef.update({ videoUrl: result.videoUrl });
+            console.log(`Video generated and updated for promotion ${docRef.id}`);
+        }
     }).catch(error => {
         console.error(`Video generation failed for promotion ${docRef.id}:`, error);
         logError(error, { flow: 'createPromotion.generateVideo', promotionId: docRef.id });
