@@ -72,6 +72,7 @@ if (typeof window !== 'undefined') {
       // --- Marketplace Module ---
       "marketplace_enabled": true,
       "marketplace_seller_dashboard_enabled": true,
+      "seller_promotion_pay_at_creation_enabled": false,
 
       // --- Community & Social Modules ---
       "journalism_enabled": true,

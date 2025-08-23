@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { db } from '@/lib/firebase-admin';
@@ -16,6 +17,7 @@ const PromotionSchema = z.object({
   startDate: z.coerce.date({ required_error: "A data de início é obrigatória." }),
   endDate: z.coerce.date({ required_error: "A data de término é obrigatória." }),
   targetingCategory: z.string().optional(),
+  paymentIntentId: z.string().optional(),
 }).refine(data => data.endDate > data.startDate, {
   message: "A data de término deve ser posterior à data de início.",
   path: ["endDate"],
@@ -33,6 +35,7 @@ export async function createPromotion(formData: FormData) {
     startDate: new Date(formData.get("startDate") as string),
     endDate: new Date(formData.get("endDate") as string),
     targetingCategory: formData.get("targetingCategory") || undefined,
+    paymentIntentId: formData.get("paymentIntentId") || undefined,
   }
 
   const parsed = PromotionSchema.safeParse(data);

@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import 'dotenv/config';
@@ -203,6 +204,55 @@ export async function manageSubscription() {
         return { url: portalSession.url };
     } catch (error: any) {
         await logError(error, { flow: 'manageSubscription', userId: user.uid });
+        return { error: error.message };
+    }
+}
+
+export async function createPaymentIntentForPromotion(
+    dailyBudget: number,
+    startDate: Date,
+    endDate: Date,
+    productId: string
+) {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+        return { error: 'User not authenticated.' };
+    }
+
+    try {
+        const stripe = await getStripe();
+        
+        const oneDay = 24 * 60 * 60 * 1000;
+        const durationDays = Math.round(Math.abs((endDate.getTime() - startDate.getTime()) / oneDay)) + 1;
+        const totalAmount = dailyBudget * durationDays;
+        const amountInCents = Math.round(totalAmount * 100);
+        
+        if (amountInCents <= 50) { // Stripe has minimum charge amounts
+            return { error: 'O valor total da promoção é muito baixo para ser processado.' };
+        }
+
+        const paymentIntent = await stripe.paymentIntents.create({
+            amount: amountInCents,
+            currency: 'brl',
+            metadata: {
+                userId: user.uid,
+                productId: productId,
+                type: 'seller_promotion',
+                dailyBudget,
+                durationDays
+            },
+            automatic_payment_methods: {
+                enabled: true,
+            },
+        });
+
+        return {
+            clientSecret: paymentIntent.client_secret,
+            totalAmount: totalAmount,
+        };
+
+    } catch (error: any) {
+        await logError(error, { flow: 'createPaymentIntentForPromotion', userId: user.uid, productId });
         return { error: error.message };
     }
 }

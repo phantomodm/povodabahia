@@ -4,16 +4,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Megaphone, PlusCircle, X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Megaphone, PlusCircle, X, CheckCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,117 +20,185 @@ import { createPromotion, getPromotions } from "@/app/actions/promotions";
 import { getProducts } from "@/app/actions/products";
 import { getDictionary } from "@/lib/get-dictionary";
 import Image from "next/image";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { createPaymentIntentForPromotion } from "@/app/actions/stripe";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { LoaderCircle } from "lucide-react";
 
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
 function CreatePromotionDialog({ products, dictionary }: { products: any[], dictionary: any }) {
     const t = dictionary.seller_promotions;
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [isPending, startTransition] = useTransition();
+    const payAtCreationEnabled = useFeatureFlag('seller_promotion_pay_at_creation_enabled');
 
-    const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            setImageFile(file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setImagePreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
+    const [details, setDetails] = useState<any>(null);
+    const [clientSecret, setClientSecret] = useState<string>('');
+    const [totalAmount, setTotalAmount] = useState<number>(0);
+    const [isPending, startTransition] = useTransition();
+    const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
+    const [paymentSucceeded, setPaymentSucceeded] = useState(false);
+
+    const handleDetailsSubmit = async (formData: FormData) => {
+        const promotionDetails = {
+            productId: formData.get("productId") as string,
+            dailyBudget: parseFloat(formData.get("dailyBudget") as string),
+            startDate: new Date(formData.get("startDate") as string),
+            endDate: new Date(formData.get("endDate") as string),
+            targetingCategory: formData.get("targetingCategory") as string,
+            imageFile: formData.get('image') as File,
+        };
+
+        setDetails(promotionDetails);
+
+        if (payAtCreationEnabled) {
+            startTransition(async () => {
+                const result = await createPaymentIntentForPromotion(
+                    promotionDetails.dailyBudget,
+                    promotionDetails.startDate,
+                    promotionDetails.endDate,
+                    promotionDetails.productId
+                );
+                if (result.clientSecret) {
+                    setClientSecret(result.clientSecret);
+                    setTotalAmount(result.totalAmount!);
+                } else {
+                    console.error(result.error); // TODO: Show toast
+                }
+            });
+        } else {
+            // Original flow: create promotion directly
+            startTransition(async () => {
+                 await createPromotion(formData);
+                 setPaymentSucceeded(true); // Simulate success for non-payment flow
+            });
         }
     };
-    
-    const handleSubmit = async (formData: FormData) => {
-        if (imageFile) {
-            formData.append('image', imageFile);
-        }
-        startTransition(async () => {
-             await createPromotion(formData);
+
+    const stripe = useStripe();
+    const elements = useElements();
+
+    const handlePaymentSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!stripe || !elements || !details) return;
+
+        setIsPaymentProcessing(true);
+
+        const { error, paymentIntent } = await stripe.confirmPayment({
+            elements,
+            redirect: 'if_required',
         });
+        
+        if (error) {
+            console.error(error.message); // TODO: show toast
+        } else if (paymentIntent && paymentIntent.status === 'succeeded') {
+            const formData = new FormData();
+            Object.entries(details).forEach(([key, value]) => {
+                if (value) formData.append(key, value as any);
+            });
+            formData.append('paymentIntentId', paymentIntent.id);
+            await createPromotion(formData);
+            setPaymentSucceeded(true);
+        }
+        setIsPaymentProcessing(false);
+    }
+    
+    if (paymentSucceeded) {
+        return (
+            <div className="text-center p-8 space-y-4">
+                <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
+                <h3 className="text-2xl font-bold">Promoção Criada!</h3>
+                <p className="text-muted-foreground">Sua campanha foi criada e está ativa. Você pode fechar esta janela.</p>
+            </div>
+        )
+    }
+
+    if (clientSecret) {
+        return (
+            <div>
+                 <DialogHeader>
+                    <DialogTitle className="font-headline text-2xl">Finalizar Pagamento</DialogTitle>
+                    <DialogDescription>
+                        Custo total da campanha: <span className="font-bold">R$ {totalAmount.toFixed(2)}</span>.
+                        Complete o pagamento para ativar sua promoção.
+                    </DialogDescription>
+                </DialogHeader>
+                 <form onSubmit={handlePaymentSubmit} className="py-4">
+                    <PaymentElement />
+                    <Button disabled={isPaymentProcessing || !stripe || !elements} className='w-full mt-4 h-12 text-lg'>
+                        {isPaymentProcessing ? <LoaderCircle className="animate-spin" /> : `Pagar R$ ${totalAmount.toFixed(2)}`}
+                    </Button>
+                </form>
+            </div>
+        )
     }
 
     return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button>
-                    <PlusCircle className="mr-2 h-5 w-5"/>
-                    {t.create_new_promotion}
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl">{t.dialog.title}</DialogTitle>
-                    <DialogDescription>{t.dialog.description}</DialogDescription>
-                </DialogHeader>
-                <form action={handleSubmit} className="space-y-4">
-                    <div className="space-y-4 py-4">
+        <>
+            <DialogHeader>
+                <DialogTitle className="font-headline text-2xl">{t.dialog.title}</DialogTitle>
+                <DialogDescription>{t.dialog.description}</DialogDescription>
+            </DialogHeader>
+            <form action={handleDetailsSubmit} className="space-y-4">
+                <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="productId">{t.dialog.product_label}</Label>
+                        <Select name="productId" required>
+                            <SelectTrigger>
+                                <SelectValue placeholder={t.dialog.product_placeholder} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {products.map((product: any) => (
+                                    <SelectItem key={product.id} value={product.id}>{product.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Mídia da Campanha</Label>
+                        <Input type="file" name="image" accept="image/*" />
+                        <p className="text-xs text-muted-foreground">Envie uma imagem customizada ou deixe em branco para a IA gerar um vídeo automaticamente.</p>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="dailyBudget">{t.dialog.daily_budget_label}</Label>
+                        <Input id="dailyBudget" name="dailyBudget" type="number" step="1" min="5" placeholder="Ex: 20.00" required />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="productId">{t.dialog.product_label}</Label>
-                            <Select name="productId" required>
-                                <SelectTrigger>
-                                    <SelectValue placeholder={t.dialog.product_placeholder} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {products.map((product: any) => (
-                                        <SelectItem key={product.id} value={product.id}>{product.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="space-y-2">
-                            <Label>Mídia da Campanha</Label>
-                            {imagePreview ? (
-                                <div className="relative">
-                                    <Image src={imagePreview} alt="Pré-visualização" width={500} height={300} className="rounded-md object-cover max-h-40 w-full" />
-                                    <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => { setImagePreview(null); setImageFile(null); }}>
-                                        <X className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            ) : (
-                                <Input type="file" name="image" accept="image/*" onChange={handleImageSelect} />
-                            )}
-                            <p className="text-xs text-muted-foreground">Envie uma imagem customizada ou deixe em branco para a IA gerar um vídeo automaticamente.</p>
+                            <Label htmlFor="startDate">{t.dialog.start_date_label}</Label>
+                            <Input id="startDate" name="startDate" type="date" required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="dailyBudget">{t.dialog.daily_budget_label}</Label>
-                            <Input id="dailyBudget" name="dailyBudget" type="number" step="1" min="5" placeholder="Ex: 20.00" required />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="startDate">{t.dialog.start_date_label}</Label>
-                                <Input id="startDate" name="startDate" type="date" required />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="endDate">{t.dialog.end_date_label}</Label>
-                                <Input id="endDate" name="endDate" type="date" required />
-                            </div>
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="targetingCategory">Categoria de Interesse (Opcional)</Label>
-                            <Select name="targetingCategory">
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Segmentar para um interesse específico" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="null">Nenhuma (Geral)</SelectItem>
-                                    {PRODUCT_CATEGORIES.map((category) => (
-                                        <SelectItem key={category} value={category}>{category}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <Label htmlFor="endDate">{t.dialog.end_date_label}</Label>
+                            <Input id="endDate" name="endDate" type="date" required />
                         </div>
                     </div>
-                    <DialogFooter>
-                        <Button type="submit">{t.dialog.submit_button}</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    )
+                     <div className="space-y-2">
+                        <Label htmlFor="targetingCategory">Categoria de Interesse (Opcional)</Label>
+                        <Select name="targetingCategory">
+                            <SelectTrigger>
+                                <SelectValue placeholder="Segmentar para um interesse específico" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="null">Nenhuma (Geral)</SelectItem>
+                                {PRODUCT_CATEGORIES.map((category) => (
+                                    <SelectItem key={category} value={category}>{category}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button type="submit" disabled={isPending}>
+                        {isPending ? <LoaderCircle className="animate-spin" /> : payAtCreationEnabled ? "Continuar para Pagamento" : "Confirmar e Publicar"}
+                    </Button>
+                </DialogFooter>
+            </form>
+        </>
+    );
 }
-
 
 export default function SellerPromotionsPage({ params: { lang } }: { params: { lang: Locale }}) {
     const [promotions, setPromotions] = useState<any[]>([]);
@@ -197,7 +257,19 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                     </CardTitle>
                     <CardDescription>{t.description}</CardDescription>
                 </div>
-                <CreatePromotionDialog products={products} dictionary={dictionary}/>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-5 w-5"/>
+                            {t.create_new_promotion}
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <Elements stripe={stripePromise}>
+                            <CreatePromotionDialog products={products} dictionary={dictionary}/>
+                        </Elements>
+                    </DialogContent>
+                </Dialog>
             </div>
             
             <Card>

@@ -47,6 +47,9 @@ export async function POST(req: NextRequest) {
         if (paymentIntent.metadata.type === 'immediate_service_fee') {
             await handleServicePaymentSuccess(paymentIntent);
         }
+        // NOTE: We do not create the promotion here. We create it on the frontend after payment
+        // confirmation for a better user experience. The paymentIntentId is saved with the promotion
+        // for reconciliation.
         break;
 
     case 'invoice.paid':
