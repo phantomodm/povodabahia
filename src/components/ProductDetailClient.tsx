@@ -383,11 +383,11 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                     </p>
                     {isCurrentlyOnSale && (
                         <p className="text-lg font-medium text-muted-foreground line-through">
-                             R$ {Number(selectedVariant?.price || product.price).toFixed(2)}
+                             R$ {Number(originalPrice).toFixed(2)}
                         </p>
                     )}
                  </div>
-                 {isCurrentlyOnSale && (
+                 {isCurrentlyOnSale && savingsAmount > 0 && (
                     <div className="mt-2 text-sm font-semibold text-green-600 bg-green-500/10 p-2 rounded-md inline-flex items-center gap-2">
                         <BadgePercent className="w-4 h-4"/>
                         <span>Você economiza R$ {savingsAmount.toFixed(2)} ({savingsPercentage.toFixed(0)}%)!</span>

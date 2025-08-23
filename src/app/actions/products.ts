@@ -18,30 +18,37 @@ const ProductSchema = z.object({
   price: z.coerce.number().positive("O preço deve ser um número positivo."),
 });
 
-function generateVariants(options: { name: string, values: string[] }[], basePrice: number) {
+function generateInitialVariants(options: { name: string, values: string[] }[], basePrice: number) {
     if (!options || options.length === 0) {
-        return [];
+        // If there are no options, create a single default variant
+        return [{
+            options: { default: 'default' },
+            price: basePrice,
+            inventory: Math.floor(Math.random() * 20) + 10, // Random stock
+            sku: `DEFAULT-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+        }];
     }
 
-    const firstOption = options[0];
-    let variants: any[] = firstOption.values.map(value => ({ [firstOption.name]: value }));
+    let combinations: Record<string, string>[] = [{}];
 
-    for (let i = 1; i < options.length; i++) {
-        const currentOption = options[i];
-        const newVariants: any[] = [];
-        for (const variant of variants) {
-            for (const value of currentOption.values) {
-                newVariants.push({ ...variant, [currentOption.name]: value });
+    for (const option of options) {
+        const newCombinations: Record<string, string>[] = [];
+        for (const combination of combinations) {
+            for (const value of option.values) {
+                newCombinations.push({
+                    ...combination,
+                    [option.name]: value
+                });
             }
         }
-        variants = newVariants;
+        combinations = newCombinations;
     }
     
-    // Add price, sku, inventory to each variant
-    return variants.map(variantOptions => {
-        const sku = Object.values(variantOptions).map((v: any) => v.substring(0, 3)).join('-').toUpperCase();
+    // Add price, sku, inventory to each variant combination
+    return combinations.map(combo => {
+        const sku = Object.values(combo).map((v: any) => v.substring(0, 3)).join('-').toUpperCase();
         return {
-            options: variantOptions,
+            options: combo,
             price: basePrice,
             inventory: Math.floor(Math.random() * 20) + 10,
             sku: `${sku}-${Math.random().toString(36).substring(2, 5)}`
@@ -78,7 +85,7 @@ export async function createProduct(formData: FormData) {
       { name: "Color", presentation: "color-swatch", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
     ];
 
-    const variants = generateVariants(options, parsed.data.price);
+    const variants = generateInitialVariants(options, parsed.data.price);
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
@@ -122,19 +129,23 @@ export async function updateProduct(productId: string, formData: FormData) {
         return { error: 'Usuário não autenticado.' };
     }
     
+    const jsonParser = (str: string | null | undefined, ctx: z.RefinementCtx) => {
+        if (!str) return [];
+        try {
+            return JSON.parse(str);
+        } catch (e) {
+            ctx.addIssue({ code: 'custom', message: 'JSON inválido.' });
+            return z.NEVER;
+        }
+    };
+    
     const UpdateProductSchema = z.object({
         name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
         description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
         price: z.coerce.number().positive("O preço deve ser um número positivo."),
         category: z.string().min(3, "A categoria é obrigatória."),
-        options: z.string().transform((str, ctx) => {
-            try {
-                return JSON.parse(str);
-            } catch (e) {
-                ctx.addIssue({ code: 'custom', message: 'Opções inválidas.' });
-                return z.NEVER;
-            }
-        })
+        options: z.string().transform(jsonParser),
+        variants: z.string().transform(jsonParser),
     });
 
     const parsed = UpdateProductSchema.safeParse({
@@ -142,7 +153,8 @@ export async function updateProduct(productId: string, formData: FormData) {
         description: formData.get("description"),
         price: formData.get("price"),
         category: formData.get("category"),
-        options: formData.get("options")
+        options: formData.get("options"),
+        variants: formData.get("variants"),
     });
 
     if (!parsed.success) {
@@ -156,8 +168,7 @@ export async function updateProduct(productId: string, formData: FormData) {
             return { error: "Produto não encontrado ou você não tem permissão para editá-lo." };
         }
 
-        const { name, description, price, category, options } = parsed.data;
-        const variants = generateVariants(options, price);
+        const { name, description, price, category, options, variants } = parsed.data;
         
         await productRef.update({
             name,

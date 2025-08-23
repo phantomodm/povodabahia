@@ -16,15 +16,15 @@ import { Badge } from "./ui/badge";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "./ui/table";
 
 
-function generateVariants(options: { name: string, values: string[] }[]) {
+function generateVariantCombinations(options: { name: string, values: string[] }[]): Record<string, string>[] {
     if (!options || options.length === 0 || options.some(o => o.values.length === 0)) {
         return [];
     }
 
-    let variants: any[] = [{}];
+    let variants: Record<string, string>[] = [{}];
 
     for (const option of options) {
-        const newVariants: any[] = [];
+        const newVariants: Record<string, string>[] = [];
         for (const variant of variants) {
             for (const value of option.values) {
                 newVariants.push({
@@ -44,6 +44,7 @@ export function ProductEditForm({ product }: { product: any }) {
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
     const [options, setOptions] = useState(product.options || []);
+    const [variants, setVariants] = useState(product.variants || []);
     const [newOptionName, setNewOptionName] = useState('');
     const [newOptionValue, setNewOptionValue] = useState('');
     const [categories, setCategories] = useState<any[]>([]);
@@ -56,11 +57,32 @@ export function ProductEditForm({ product }: { product: any }) {
         fetchCategories();
     }, []);
 
-    const variants = useMemo(() => generateVariants(options), [options]);
+    useEffect(() => {
+        const newCombinations = generateVariantCombinations(options);
+        
+        // Preserve existing variant data (price, inventory) when combinations match
+        const updatedVariants = newCombinations.map(combo => {
+            const comboKey = Object.entries(combo).sort().join('-');
+            const existingVariant = variants.find((v: any) => {
+                const existingKey = Object.entries(v.options).sort().join('-');
+                return existingKey === comboKey;
+            });
+            return existingVariant || {
+                options: combo,
+                price: product.price,
+                inventory: 10,
+                sku: Object.values(combo).join('-').toUpperCase(),
+            };
+        });
+        
+        setVariants(updatedVariants);
+
+    }, [options, product.price]);
+
 
     const handleAddOption = () => {
         if (newOptionName.trim() && !options.some((o: any) => o.name === newOptionName)) {
-            setOptions([...options, { name: newOptionName.trim(), values: [] }]);
+            setOptions([...options, { name: newOptionName.trim(), presentation: 'radio', values: [] }]);
             setNewOptionName('');
         }
     };
@@ -87,10 +109,18 @@ export function ProductEditForm({ product }: { product: any }) {
      const handleRemoveOption = (optionName: string) => {
         setOptions(options.filter((opt: any) => opt.name !== optionName));
     };
+    
+    const handleVariantChange = (index: number, field: 'price' | 'inventory', value: string) => {
+        const newVariants = [...variants];
+        newVariants[index] = { ...newVariants[index], [field]: Number(value) };
+        setVariants(newVariants);
+    }
 
 
     const handleSubmit = async (formData: FormData) => {
         formData.append('options', JSON.stringify(options));
+        formData.append('variants', JSON.stringify(variants));
+
         startTransition(async () => {
             const result = await updateProduct(product.id, formData);
             if (result.error) {
@@ -153,12 +183,13 @@ export function ProductEditForm({ product }: { product: any }) {
                      <Card>
                         <CardHeader>
                             <CardTitle>Variantes e Opções</CardTitle>
-                            <CardDescription>Defina as opções do seu produto, como cor ou tamanho.</CardDescription>
+                            <CardDescription>Defina as opções do seu produto, como cor ou tamanho, e gerencie o preço e estoque de cada combinação.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                           <div className="space-y-4">
+                           <div className="space-y-4 p-4 border rounded-lg">
+                               <h4 className="font-semibold">Opções</h4>
                                 {options.map((opt: any, index: number) => (
-                                    <div key={index} className="p-3 border rounded-md">
+                                    <div key={index} className="p-3 border rounded-md bg-muted/50">
                                         <div className="flex justify-between items-center mb-2">
                                             <Label className="text-base font-bold">{opt.name}</Label>
                                             <Button variant="ghost" size="icon" onClick={() => handleRemoveOption(opt.name)}><X className="w-4 h-4"/></Button>
@@ -188,21 +219,37 @@ export function ProductEditForm({ product }: { product: any }) {
                            {variants.length > 0 && (
                                <div>
                                    <h4 className="font-semibold mb-2">Variantes Geradas ({variants.length})</h4>
-                                   <div className="max-h-60 overflow-auto border rounded-md">
+                                   <div className="max-h-80 overflow-auto border rounded-md">
                                        <Table>
-                                           <TableHeader>
+                                           <TableHeader className="sticky top-0 bg-muted z-10">
                                                <TableRow>
                                                    {options.map((o: any) => <TableHead key={o.name}>{o.name}</TableHead>)}
-                                                   <TableHead>Preço</TableHead>
-                                                    <TableHead>Estoque</TableHead>
+                                                   <TableHead>Preço (R$)</TableHead>
+                                                   <TableHead>Estoque</TableHead>
                                                </TableRow>
                                            </TableHeader>
                                            <TableBody>
                                                 {variants.map((variant, index) => (
                                                     <TableRow key={index}>
-                                                        {options.map((o: any) => <TableCell key={o.name}>{variant[o.name]}</TableCell>)}
-                                                        <TableCell>R$ {product.price.toFixed(2)}</TableCell>
-                                                        <TableCell>{Math.floor(Math.random() * 20) + 5}</TableCell>
+                                                        {options.map((o: any) => <TableCell key={o.name}>{variant.options[o.name]}</TableCell>)}
+                                                        <TableCell>
+                                                            <Input 
+                                                                type="number" 
+                                                                step="0.01" 
+                                                                value={variant.price}
+                                                                onChange={(e) => handleVariantChange(index, 'price', e.target.value)}
+                                                                className="w-24"
+                                                            />
+                                                        </TableCell>
+                                                        <TableCell>
+                                                             <Input 
+                                                                type="number" 
+                                                                step="1" 
+                                                                value={variant.inventory}
+                                                                onChange={(e) => handleVariantChange(index, 'inventory', e.target.value)}
+                                                                 className="w-20"
+                                                            />
+                                                        </TableCell>
                                                     </TableRow>
                                                 ))}
                                            </TableBody>
@@ -235,7 +282,7 @@ export function ProductEditForm({ product }: { product: any }) {
                              <div className="space-y-2">
                                 <Label htmlFor="price">Preço Padrão (R$)</Label>
                                 <Input id="price" name="price" type="number" step="0.01" defaultValue={product.price} required />
-                                <p className="text-xs text-muted-foreground">Este é o preço base. Você poderá definir preços diferentes por variante no futuro.</p>
+                                <p className="text-xs text-muted-foreground">Este é o preço base para novas variantes. Você pode definir preços diferentes para cada variante na tabela.</p>
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="category">Categoria</Label>
