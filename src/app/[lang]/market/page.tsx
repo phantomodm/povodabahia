@@ -7,7 +7,7 @@ import Link from "next/link";
 import { MainLayout } from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star, Settings, SwatchBook } from "lucide-react";
+import { Search, ChevronDown, Store, BadgePercent, PlusCircle, Trash2, Zap, LoaderCircle, Inbox, Star, Settings, SwatchBook, SlidersHorizontal, X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
@@ -26,13 +26,14 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useEffect, useState, useTransition, useMemo } from "react";
+import { useEffect, useState, useTransition, useMemo, useCallback } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePathname, useRouter } from "next/navigation";
 import { MarketplaceSearch } from "@/components/MarketplaceSearch";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { getDictionary } from "@/lib/get-dictionary";
+import { MarketplaceFilters, FilterState } from "@/components/MarketplaceFilters";
 
 
 function DeleteButton({ id }: { id: string }) {
@@ -109,8 +110,6 @@ function CreateProductDialog({ dictionary }: { dictionary: any }) {
         </Dialog>
     )
 }
-
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração", "Tours"];
 
 const ProductCard = ({ product, lang, isSellerView }: { product: any, lang: Locale, isSellerView: boolean }) => {
     const isCurrentlyOnSale = product.onSale && product.salePrice;
@@ -189,11 +188,17 @@ export default function MarketPage({ lang }: { lang: Locale }) {
     const [products, setProducts] = useState<any[]>([]);
     const [promotions, setPromotions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeCategory, setActiveCategory] = useState<string | null>(null);
     const pathname = usePathname();
     const { user } = useAuth();
     const isSellerView = pathname.includes('/seller');
 
+    const [filters, setFilters] = useState<FilterState>({
+        categories: [],
+        priceRange: [0, 500],
+        rating: 0,
+        onSale: false,
+    });
+    
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
@@ -209,7 +214,7 @@ export default function MarketPage({ lang }: { lang: Locale }) {
         };
         fetchData();
     }, [lang]);
-
+    
     const sellerProducts = useMemo(() => {
         if (!isSellerView || !user) return [];
         return products.filter(p => p.sellerId === user.uid);
@@ -218,10 +223,19 @@ export default function MarketPage({ lang }: { lang: Locale }) {
     const displayedProducts = isSellerView ? sellerProducts : products;
 
     const filteredProducts = useMemo(() => {
-        if (!activeCategory) return displayedProducts;
-        return displayedProducts.filter(p => p.category === activeCategory);
-    }, [displayedProducts, activeCategory]);
+        return displayedProducts.filter(p => {
+            const { categories, priceRange, rating, onSale } = filters;
+            const price = p.onSale ? p.salePrice : p.price;
 
+            if (categories.length > 0 && !categories.includes(p.category)) return false;
+            if (price < priceRange[0] || price > priceRange[1]) return false;
+            if (rating > 0 && (p.averageRating || 0) < rating) return false;
+            if (onSale && !p.onSale) return false;
+
+            return true;
+        });
+    }, [displayedProducts, filters]);
+    
     const promotedProductIds = new Set(promotions.map(p => p.productId));
   
     const promotedProducts = useMemo(() => {
@@ -231,12 +245,25 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                 return promotion ? { ...p, promotion: promotion } : p;
             })
             .filter((p: any) => p.promotion)
-            .filter((p: any) => !activeCategory || p.promotion.targetingCategory === activeCategory || !p.promotion.targetingCategory);
-    }, [displayedProducts, promotions, activeCategory]);
-
+            // Apply category filter to promotions as well
+            .filter((p: any) => filters.categories.length === 0 || filters.categories.includes(p.category));
+    }, [displayedProducts, promotions, filters.categories]);
 
     const regularProducts = filteredProducts.filter((p: any) => !promotedProductIds.has(p.id));
-
+    
+    const handleFilterReset = (filterKey: keyof FilterState) => {
+        setFilters(prev => {
+            const newFilters = { ...prev };
+            switch (filterKey) {
+                case 'categories': newFilters.categories = []; break;
+                case 'priceRange': newFilters.priceRange = [0, 500]; break;
+                case 'rating': newFilters.rating = 0; break;
+                case 'onSale': newFilters.onSale = false; break;
+            }
+            return newFilters;
+        });
+    };
+    
     if (loading || !dictionary) {
         return (
             <div className="flex flex-col min-h-screen">
@@ -258,11 +285,11 @@ export default function MarketPage({ lang }: { lang: Locale }) {
     }
   
     const t = dictionary.market;
-
+    
     return (
         <MainLayout lang={lang} dictionary={dictionary}>
         <AppHeader lang={lang} dictionary={dictionary} />
-        <div className="p-4 space-y-6">
+        <div className="p-4 space-y-4">
             <div className="flex justify-between items-center">
                 <div>
                 <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
@@ -274,15 +301,37 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                 {isSellerView && <CreateProductDialog dictionary={dictionary} />}
             </div>
 
-            <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
+            <div className="flex flex-col sm:flex-row gap-2">
+                <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
+                <MarketplaceFilters filters={filters} onFilterChange={setFilters} />
+            </div>
 
-            <div className="flex gap-2 overflow-x-auto pb-2">
-                <Button variant={activeCategory === null ? 'default' : 'outline'} onClick={() => setActiveCategory(null)}>Todos</Button>
-                {PRODUCT_CATEGORIES.map(category => (
-                    <Button key={category} variant={activeCategory === category ? 'default' : 'outline'} onClick={() => setActiveCategory(category)}>
-                        {category}
-                    </Button>
+            {/* Applied Filters Display */}
+            <div className="flex flex-wrap gap-2 items-center">
+                 {filters.categories.map(cat => (
+                    <Badge key={cat} variant="secondary" className="pl-2">
+                        {cat}
+                        <button onClick={() => setFilters(f => ({...f, categories: f.categories.filter(c => c !== cat)}))} className="ml-1.5 p-0.5 rounded-full hover:bg-background/50"><X className="h-3 w-3"/></button>
+                    </Badge>
                 ))}
+                {filters.onSale && (
+                    <Badge variant="secondary" className="pl-2">
+                        Em oferta
+                         <button onClick={() => handleFilterReset('onSale')} className="ml-1.5 p-0.5 rounded-full hover:bg-background/50"><X className="h-3 w-3"/></button>
+                    </Badge>
+                )}
+                 {filters.rating > 0 && (
+                     <Badge variant="secondary" className="pl-2 flex items-center gap-1">
+                        <Star className="h-3 w-3 text-yellow-500"/> {filters.rating} e acima
+                        <button onClick={() => handleFilterReset('rating')} className="ml-1.5 p-0.5 rounded-full hover:bg-background/50"><X className="h-3 w-3"/></button>
+                    </Badge>
+                )}
+                {(filters.priceRange[0] > 0 || filters.priceRange[1] < 500) && (
+                    <Badge variant="secondary" className="pl-2">
+                        R${filters.priceRange[0]} - R${filters.priceRange[1]}
+                        <button onClick={() => handleFilterReset('priceRange')} className="ml-1.5 p-0.5 rounded-full hover:bg-background/50"><X className="h-3 w-3"/></button>
+                    </Badge>
+                )}
             </div>
 
             {promotedProducts.length > 0 && !isSellerView && (
@@ -301,10 +350,9 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                 </section>
             )}
 
+            <h2 className="text-2xl font-headline pt-4">{isSellerView ? "Seus Produtos" : "Todos os Produtos"} ({filteredProducts.length})</h2>
 
-            <h2 className="text-2xl font-headline">{activeCategory || (isSellerView ? "Todos os Seus Produtos" : "Todos os Produtos")}</h2>
-
-            {regularProducts.length > 0 ? (
+            {filteredProducts.length > 0 ? (
                 <div className="grid grid-cols-2 gap-4">
                 {regularProducts.map((product: any) => (
                    <ProductCard key={product.id} product={product} lang={lang} isSellerView={isSellerView} />
