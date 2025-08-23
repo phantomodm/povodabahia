@@ -34,6 +34,7 @@ async function fetcher(url: string) {
 }
 
 const PlaceSchema = z.object({
+    placeId: z.string().describe("The unique ID from Google Places."),
     name: z.string().describe("The name of the location."),
     address: z.string().describe("The full address of the location."),
     rating: z.number().describe("The user rating of the location (out of 5)."),
@@ -86,6 +87,7 @@ export const discoverLocationTool = ai.defineTool(
                     const { lat, lng } = place.geometry.location;
                     const geohash = Geohash.encode(lat, lng, 7);
                     return {
+                        placeId: place.place_id,
                         name: place.name,
                         address: place.formatted_address,
                         rating: place.rating,

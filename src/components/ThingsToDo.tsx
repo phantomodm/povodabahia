@@ -7,15 +7,19 @@ import { getThingsToDo } from '@/app/actions/tourism';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
-import { Star, MapPin, Compass, AlertCircle, ExternalLink } from 'lucide-react';
+import { Star, MapPin, Compass, AlertCircle, ArrowRight } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { Locale } from '@/i18n-config';
 
 type Place = {
+    placeId: string;
     name: string;
     address: string;
     rating: number;
     type: string;
-    googleMapsUrl: string; // Changed from mapsUrl
+    googleMapsUrl: string;
 }
 
 const ThingsToDoSkeleton = () => (
@@ -39,6 +43,7 @@ export function ThingsToDo() {
     const [places, setPlaces] = useState<Place[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
+    const params = useParams<{ lang: Locale }>();
 
     useEffect(() => {
         if (!city || locationLoading) return;
@@ -72,7 +77,7 @@ export function ThingsToDo() {
          return (
             <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Could Not Fetch Suggestions</AlertTitle>
+                <AlertTitle>Não foi possível buscar sugestões</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
         )
@@ -82,35 +87,34 @@ export function ThingsToDo() {
         <section>
             <h2 className="text-2xl font-headline mb-4 flex items-center gap-2">
                 <Compass className="w-6 h-6 text-primary" />
-                Suggestions in {city}
+                Sugestões em {city}
             </h2>
             <div className="space-y-4">
                 {places.map((place) => (
-                    <Card key={place.name}>
-                        <CardHeader>
-                            <CardTitle>{place.name}</CardTitle>
-                            <CardDescription className="capitalize flex items-center gap-4 pt-1">
-                                <span>{place.type}</span>
-                                <span className="flex items-center gap-1">
-                                    <Star className="w-4 h-4 text-yellow-500"/> {place.rating}
-                                </span>
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                           <p className="text-sm text-muted-foreground flex items-center gap-2">
-                                <MapPin className="w-4 h-4" />
-                                {place.address}
-                           </p>
-                        </CardContent>
-                        <CardFooter>
-                            <a href={place.googleMapsUrl} target="_blank" rel="noopener noreferrer">
-                                <Button>
-                                    <ExternalLink className="mr-2 h-4 w-4"/>
-                                    Directions
-                                </Button>
-                            </a>
-                        </CardFooter>
-                    </Card>
+                    <Link key={place.placeId} href={`/${params.lang}/tourism/${place.placeId}`} className="block group">
+                        <Card className="hover:border-primary/50 transition-colors cursor-pointer">
+                            <CardHeader>
+                                <CardTitle>{place.name}</CardTitle>
+                                <CardDescription className="capitalize flex items-center gap-4 pt-1">
+                                    <span>{place.type}</span>
+                                    <span className="flex items-center gap-1">
+                                        <Star className="w-4 h-4 text-yellow-500"/> {place.rating}
+                                    </span>
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                               <p className="text-sm text-muted-foreground flex items-center gap-2">
+                                    <MapPin className="w-4 h-4" />
+                                    {place.address}
+                               </p>
+                            </CardContent>
+                            <CardFooter>
+                               <div className="text-sm text-primary font-semibold flex items-center gap-2">
+                                 Ver Detalhes <ArrowRight className="w-4 h-4" />
+                               </div>
+                            </CardFooter>
+                        </Card>
+                    </Link>
                 ))}
             </div>
         </section>
