@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -148,8 +149,8 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
     const t = dictionary.seller_promotions;
 
     return (
-        <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+        <div className="p-4 md:p-6 space-y-6">
+            <div className="flex justify-between items-center">
                 <div>
                     <CardTitle className="text-3xl font-headline flex items-center gap-2">
                         <Megaphone className="w-8 h-8 text-primary" />
@@ -187,7 +188,7 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                                     <TableCell>
                                         {format(promo.startDate.toDate(), 'dd/MM/yyyy')} - {format(promo.endDate.toDate(), 'dd/MM/yyyy')}
                                     </TableCell>
-                                    <TableCell className="text-right">R$ {promo.dailyBudget.toFixed(2)}</TableCell>
+                                    <TableCell>R$ {promo.dailyBudget.toFixed(2)}</TableCell>
                                     <TableCell>
                                         <Badge variant={promo.targetingCategory ? "default" : "secondary"}>
                                             {promo.targetingCategory || "Geral"}
