@@ -4,7 +4,7 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send, BadgePercent } from "lucide-react";
+import { Star, Truck, Shield, Heart, ShoppingCart, MessageSquare, PlusCircle, MinusCircle, Check, Send, BadgePercent, CheckCircle, XCircle } from "lucide-react";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +26,7 @@ import { ShippingCalculator } from "./ShippingCalculator";
 import { sanitizeAndLinkify } from "@/lib/sanitize";
 import { Label } from "./ui/label";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
+import Script from "next/script";
 
 type ProductOption = {
   name: string;
@@ -135,13 +136,13 @@ const renderOptionSelector = (
   return (
     <div key={option.name}>
         <Label className="font-bold text-lg mb-2 block">{option.name}</Label>
-        <RadioGroup 
-            value={selectedValue} 
+        <RadioGroup
+            value={selectedValue}
             onValueChange={(value) => handleOptionSelect(option.name, value)}
             className="flex flex-wrap gap-2"
         >
           {option.values.map((value) => (
-            <Label 
+            <Label
               key={value}
               htmlFor={`${option.name}-${value}`}
               className={cn(
@@ -151,8 +152,8 @@ const renderOptionSelector = (
             >
               <RadioGroupItem value={value} id={`${option.name}-${value}`} className="sr-only" />
               {isColor ? (
-                <div 
-                  className="w-10 h-10 rounded-md" 
+                <div
+                  className="w-10 h-10 rounded-md"
                   style={{ backgroundColor: value }}
                   aria-label={value}
                 />
@@ -175,7 +176,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
   const { user } = useAuth();
   const { addItem } = useCart();
   const { toast } = useToast();
-  
+
   useEffect(() => {
     if (productId) {
       const fetchProductAndReviews = async () => {
@@ -186,7 +187,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
         if (productSnap.exists()) {
           const productData = { id: productSnap.id, ...productSnap.data() };
           setProduct(productData);
-          
+
           if (productData.options) {
             const initialSelections: Record<string, string> = {};
             productData.options.forEach((option: ProductOption) => {
@@ -196,15 +197,15 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
             });
             setSelectedOptions(initialSelections);
           }
-          
+
           if (user) {
-              trackUserActivity(user.uid, "VIEW_PRODUCT", { 
+              trackUserActivity(user.uid, "VIEW_PRODUCT", {
                   productId: productSnap.id,
                   productName: productData.name,
                   productCategory: productData.category
               });
           }
-          
+
           // Fetch reviews
           const reviewsQuery = query(collection(db, "products", productId, "reviews"), orderBy("createdAt", "desc"), limit(10));
           const reviewsSnap = await getDocs(reviewsQuery);
@@ -224,10 +225,10 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
   const handleOptionSelect = (optionName: string, value: string) => {
     setSelectedOptions(prev => ({ ...prev, [optionName]: value }));
   };
-  
+
   const selectedVariant = useMemo<Variant | undefined>(() => {
     if (!product?.variants) return undefined;
-    
+
     return product.variants.find((variant: Variant) => {
       return Object.entries(selectedOptions).every(
         ([key, value]) => variant.options[key] === value
@@ -235,7 +236,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
     });
 
   }, [product, selectedOptions]);
-  
+
   const isCurrentlyOnSale = useMemo(() => {
     if (!product?.onSale || !product.salePrice) return false;
     // In a real app, you'd also check saleDateStart and saleDateEnd against the current date.
@@ -245,7 +246,15 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
   const handleAddToCart = () => {
       if (!product || !selectedVariant) return;
-      
+      if (selectedVariant.inventory === 0) {
+           toast({
+              title: "Produto Esgotado",
+              description: "Esta variação do produto não está mais disponível em estoque.",
+              variant: "destructive"
+          });
+          return;
+      }
+
       const priceToUse = isCurrentlyOnSale ? product.salePrice : selectedVariant.price;
 
       const itemToAdd: CartItem = {
@@ -266,6 +275,39 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
           description: `${quantity}x ${product.name} foi adicionado ao seu carrinho.`,
       })
   }
+
+  const generateProductJsonLd = () => {
+      if (!product) return null;
+      const priceToUse = isCurrentlyOnSale ? product.salePrice : selectedVariant?.price || product.price;
+
+      const data = {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": product.name,
+          "image": product.imageUrl,
+          "description": product.description,
+          "sku": selectedVariant?.sku || product.id,
+          "offers": {
+              "@type": "Offer",
+              "url": typeof window !== "undefined" ? window.location.href : "",
+              "priceCurrency": "BRL",
+              "price": priceToUse.toFixed(2),
+              "availability": selectedVariant?.inventory > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              "seller": {
+                  "@type": "Organization",
+                  "name": product.seller
+              }
+          },
+          ...(product.ratingCount > 0 && {
+              "aggregateRating": {
+                  "@type": "AggregateRating",
+                  "ratingValue": product.averageRating.toFixed(1),
+                  "reviewCount": product.ratingCount
+              }
+          })
+      };
+      return JSON.stringify(data);
+  };
 
 
   if (loading) {
@@ -296,6 +338,13 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
 
   return (
     <div>
+        {product && (
+            <Script
+                id="product-jsonld"
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: generateProductJsonLd()! }}
+            />
+        )}
         <Carousel className="w-full">
           <CarouselContent>
             {[product.imageUrl, ...Array(2).fill("https://placehold.co/600x600")].map((url, index) => (
@@ -345,10 +394,21 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                     </div>
                  )}
             </div>
-            
+
             {product.options?.map((option: ProductOption) =>
               renderOptionSelector(option, selectedOptions, handleOptionSelect)
             )}
+
+            {selectedVariant && (
+                <div className={cn(
+                    "flex items-center gap-2 text-sm font-semibold rounded-md p-2",
+                    selectedVariant.inventory > 0 ? "text-green-600 bg-green-500/10" : "text-red-600 bg-red-500/10"
+                )}>
+                    {selectedVariant.inventory > 0 ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                    <span>{selectedVariant.inventory > 0 ? `${selectedVariant.inventory} em estoque` : "Esgotado"}</span>
+                </div>
+            )}
+
 
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 border rounded-md p-1">
@@ -356,9 +416,9 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
                   <span className="font-bold text-lg w-8 text-center">{quantity}</span>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQuantity(q => q+1)}><PlusCircle className="h-5 w-5"/></Button>
               </div>
-              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant} onClick={handleAddToCart}>
+              <Button className="flex-grow h-12 text-lg bg-accent hover:bg-accent/90" disabled={!selectedVariant || selectedVariant.inventory === 0} onClick={handleAddToCart}>
                 <ShoppingCart className="mr-2 h-6 w-6" />
-                {selectedVariant ? t.addToCart : "Selecione uma opção"}
+                {selectedVariant ? (selectedVariant.inventory > 0 ? t.addToCart : "Esgotado") : "Selecione uma opção"}
               </Button>
             </div>
 
