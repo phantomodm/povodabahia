@@ -164,9 +164,6 @@ export default function JournalismPage() {
     }
     fetchData();
   }, [lang]);
-
-
-  const firstPromotion = promotions.length > 0 ? promotions[0] : null;
   
   if (loading || !dictionary) {
     return (
@@ -211,65 +208,71 @@ export default function JournalismPage() {
 
 
         <div className="space-y-4">
-          {reports.map((report: any, index: number) => (
-            <React.Fragment key={report.id}>
-              <Card>
-                <CardHeader className="p-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarImage src={report.avatar} alt={`Avatar de ${report.author}`} />
-                      <AvatarFallback>{report.author.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-bold">{report.author}</p>
-                      <p className="text-sm text-muted-foreground">{report.handle}</p>
-                    </div>
-                    <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
-                     {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" aria-label="Usuário verificado" />}
-                  </div>
-                </CardHeader>
-                <CardContent className="p-4 pt-0">
-                  <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
-                  <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
-                  {report.imageUrl && (
-                     <div className="mt-4 rounded-lg overflow-hidden border">
-                      {report.status === 'processing' ? (
-                        <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center">
-                            <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
-                            <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
+          {reports.map((report: any, index: number) => {
+            // Logic to interleave ads
+            const adIndex = Math.floor((index + 1) / 3);
+            const shouldShowAd = (index + 1) % 3 === 1 && promotions[adIndex];
+            
+            return (
+                <Fragment key={report.id}>
+                <Card>
+                    <CardHeader className="p-4">
+                    <div className="flex items-center gap-3">
+                        <Avatar>
+                        <AvatarImage src={report.avatar} alt={`Avatar de ${report.author}`} />
+                        <AvatarFallback>{report.author.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                        <p className="font-bold">{report.author}</p>
+                        <p className="text-sm text-muted-foreground">{report.handle}</p>
                         </div>
-                      ) : (
-                        <Image
-                            src={report.imageUrl}
-                            alt={report.title}
-                            width={600}
-                            height={400}
-                            className="w-full h-auto object-cover"
-                        />
-                      )}
-                     </div>
-                  )}
-                </CardContent>
-                <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                    <div className="flex gap-2">
-                      <AudioPlayer textToSpeak={report.summary} title={report.title} />
-                      <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`${report.comments} comentários`}>
-                          <MessageCircle className="w-5 h-5"/> {report.comments}
-                      </Button>
-                      <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
-                          <Share2 className="w-5 h-5"/> Compartilhar
-                      </Button>
+                        <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
+                        {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" aria-label="Usuário verificado" />}
                     </div>
-                    <form action={deleteReport.bind(null, report.id)}>
-                      <Button variant="ghost" size="icon" type="submit" aria-label="Deletar reportagem">
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </form>
-                </CardFooter>
-              </Card>
-              {index === 0 && firstPromotion && <SponsoredContent lang={lang} promotion={firstPromotion} />}
-            </React.Fragment>
-          ))}
+                    </CardHeader>
+                    <CardContent className="p-4 pt-0">
+                    <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
+                    <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
+                    {report.imageUrl && (
+                        <div className="mt-4 rounded-lg overflow-hidden border">
+                        {report.status === 'processing' ? (
+                            <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center">
+                                <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
+                                <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
+                            </div>
+                        ) : (
+                            <Image
+                                src={report.imageUrl}
+                                alt={report.title}
+                                width={600}
+                                height={400}
+                                className="w-full h-auto object-cover"
+                            />
+                        )}
+                        </div>
+                    )}
+                    </CardContent>
+                    <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
+                        <div className="flex gap-2">
+                        <AudioPlayer textToSpeak={report.summary} title={report.title} />
+                        <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`${report.comments} comentários`}>
+                            <MessageCircle className="w-5 h-5"/> {report.comments}
+                        </Button>
+                        <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
+                            <Share2 className="w-5 h-5"/> Compartilhar
+                        </Button>
+                        </div>
+                        <form action={deleteReport.bind(null, report.id)}>
+                        <Button variant="ghost" size="icon" type="submit" aria-label="Deletar reportagem">
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                        </form>
+                    </CardFooter>
+                </Card>
+                 {shouldShowAd && <SponsoredContent lang={lang} promotion={promotions[adIndex]} />}
+                </Fragment>
+            )
+          })}
         </div>
       </div>
     </MainLayout>
