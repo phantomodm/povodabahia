@@ -280,6 +280,8 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
     const [products, setProducts] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [dictionary, setDictionary] = useState<any>(null);
+    const globalAdRateMultiplier = useFeatureFlag('global_ad_rate_multiplier') as number;
+    const targetedCityAdRateMultiplier = useFeatureFlag('targeted_city_ad_rate_multiplier') as number;
 
     useEffect(() => {
         const fetchData = async () => {
@@ -355,9 +357,14 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground space-y-2">
-                    <p>Nossas campanhas são cobradas com base em um <strong>orçamento diário</strong> definido por você. O valor total da campanha é calculado multiplicando seu orçamento diário pelo número de dias da campanha.</p>
+                    <p>Nossas campanhas são cobradas com base em um <strong>orçamento diário</strong> definido por você. O valor total da campanha é calculado multiplicando seu orçamento diário pelo número de dias da campanha, mais possíveis multiplicadores de alcance.</p>
                     <p>O pagamento do valor total é realizado no momento da criação da campanha via Stripe.</p>
-                    <p><strong>Alcance Global & por Cidade:</strong> Campanhas com alcance "Global" ou "Cidades" têm um custo maior, refletido por um multiplicador sobre o valor total, para compensar a maior exposição.</p>
+                    <p>
+                        <strong>Alcance Global:</strong> Campanhas com alcance "Global" têm um custo maior, refletido por um multiplicador de <strong>{globalAdRateMultiplier}x</strong> sobre o valor total, para compensar a maior exposição.
+                    </p>
+                     <p>
+                        <strong>Alcance por Cidade:</strong> Campanhas com alcance para cidades específicas têm um multiplicador de <strong>{targetedCityAdRateMultiplier}x</strong> sobre o valor total.
+                    </p>
                 </CardContent>
             </Card>
 
@@ -420,3 +427,6 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
         </div>
     )
 }
+
+
+    
