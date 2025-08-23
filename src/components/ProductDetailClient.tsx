@@ -30,6 +30,7 @@ import Script from "next/script";
 
 type ProductOption = {
   name: string;
+  presentation: 'radio' | 'color-swatch';
   values: string[];
 }
 
@@ -130,8 +131,7 @@ const renderOptionSelector = (
   handleOptionSelect: (optionName: string, value: string) => void
 ) => {
   const selectedValue = selectedOptions[option.name];
-
-  const isColor = option.name.toLowerCase() === "color";
+  const isColor = option.presentation === 'color-swatch';
 
   return (
     <div key={option.name}>

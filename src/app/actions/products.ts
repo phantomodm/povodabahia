@@ -74,8 +74,8 @@ export async function createProduct(formData: FormData) {
 
     // Hardcoded options for new products as a starting point.
     const options = [
-      { name: "Size", values: ["P", "M", "G", "GG"] },
-      { name: "Color", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
+      { name: "Size", presentation: "radio", values: ["P", "M", "G", "GG"] },
+      { name: "Color", presentation: "color-swatch", values: ["#F5F5DC", "#E47A2E", "#4CAF50", "#212121"] }
     ];
 
     const variants = generateVariants(options, parsed.data.price);
@@ -98,6 +98,7 @@ export async function createProduct(formData: FormData) {
       saleDateEnd: null,
       ratingCount: 0,
       averageRating: 0,
+      metadata: {}, // Add new metadata field
     });
     
     revalidatePath("/[lang]/market");
