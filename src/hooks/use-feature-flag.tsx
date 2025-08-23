@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { remoteConfig, getBoolean, getNumber, getValue } from '@/lib/firebase';
+import { remoteConfig, getValue } from '@/lib/firebase';
 import { Value } from '@radix-ui/react-select';
 
 export function useFeatureFlag(key: string): boolean | number | string {
