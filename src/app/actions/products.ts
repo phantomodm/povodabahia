@@ -86,6 +86,11 @@ export async function createProduct(formData: FormData) {
     ];
 
     const variants = generateInitialVariants(options, parsed.data.price);
+    
+    // Find the category document to link by ID
+    const categoryQuery = await db.collection('categories').where('name', '==', processedData.category).limit(1).get();
+    const categoryId = categoryQuery.empty ? null : categoryQuery.docs[0].id;
+
 
     const docRef = await db.collection("products").add({
       ...parsed.data,
@@ -95,7 +100,8 @@ export async function createProduct(formData: FormData) {
       sellerStripeAccountId: "acct_1PQ6Q1RqyWJ3s2vP",
       createdAt: new Date(),
       description: sanitizeAndLinkify(processedData.enhancedDescription),
-      category: processedData.category,
+      categoryName: processedData.category,
+      categoryId: categoryId,
       imageUrl: processedData.imageUrl,
       options: options,
       variants: variants,
@@ -105,7 +111,7 @@ export async function createProduct(formData: FormData) {
       saleDateEnd: null,
       ratingCount: 0,
       averageRating: 0,
-      metadata: {}, // Add new metadata field
+      metadata: {},
     });
     
     revalidatePath("/[lang]/market");
@@ -143,7 +149,7 @@ export async function updateProduct(productId: string, formData: FormData) {
         name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
         description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
         price: z.coerce.number().positive("O preço deve ser um número positivo."),
-        category: z.string().min(3, "A categoria é obrigatória."),
+        categoryId: z.string().min(1, "A categoria é obrigatória."), // Changed from category to categoryId
         options: z.string().transform(jsonParser),
         variants: z.string().transform(jsonParser),
     });
@@ -152,7 +158,7 @@ export async function updateProduct(productId: string, formData: FormData) {
         name: formData.get("name"),
         description: formData.get("description"),
         price: formData.get("price"),
-        category: formData.get("category"),
+        categoryId: formData.get("categoryId"),
         options: formData.get("options"),
         variants: formData.get("variants"),
     });
@@ -168,13 +174,18 @@ export async function updateProduct(productId: string, formData: FormData) {
             return { error: "Produto não encontrado ou você não tem permissão para editá-lo." };
         }
 
-        const { name, description, price, category, options, variants } = parsed.data;
+        const { name, description, price, categoryId, options, variants } = parsed.data;
+        
+        // Fetch category name for denormalization
+        const categoryDoc = await db.collection('categories').doc(categoryId).get();
+        const categoryName = categoryDoc.exists ? categoryDoc.data()?.name : null;
         
         await productRef.update({
             name,
             description,
             price,
-            category,
+            categoryId,
+            categoryName,
             options,
             variants,
             updatedAt: FieldValue.serverTimestamp()

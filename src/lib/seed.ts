@@ -109,11 +109,12 @@ const users = [
 ];
 
 const categories = [
-    { id: 'acessorios', name: 'Acessórios' },
-    { id: 'instrumentos', name: 'Instrumentos' },
-    { id: 'vestuario', name: 'Vestuário' },
-    { id: 'decoracao', name: 'Decoração' },
-    { id: 'tours', name: 'Tours' },
+    { id: 'acessorios', name: 'Acessórios', parentId: null, description: 'Brincos, colares, pulseiras e mais.', imageUrl: 'https://placehold.co/600x400?text=Acessórios' },
+    { id: 'bolsas', name: 'Bolsas', parentId: 'acessorios', description: 'Bolsas de couro, palha e tecido.', imageUrl: 'https://placehold.co/600x400?text=Bolsas' },
+    { id: 'instrumentos', name: 'Instrumentos', parentId: null, description: 'Instrumentos musicais típicos da Bahia.', imageUrl: 'https://placehold.co/600x400?text=Instrumentos' },
+    { id: 'vestuario', name: 'Vestuário', parentId: null, description: 'Roupas com a cara da Bahia.', imageUrl: 'https://placehold.co/600x400?text=Vestuário' },
+    { id: 'decoracao', name: 'Decoração', parentId: null, description: 'Itens para decorar sua casa com o axé da Bahia.', imageUrl: 'https://placehold.co/600x400?text=Decoração' },
+    { id: 'tours', name: 'Tours', parentId: null, description: 'Passeios e experiências turísticas.', imageUrl: 'https://placehold.co/600x400?text=Tours' },
 ];
 
 // --- MARKETPLACE DATA (RAW) ---
@@ -222,11 +223,13 @@ async function processWithAI() {
             });
 
             const seller = users.find(u => u.uid === rawProduct.sellerId);
+            const category = categories.find(c => c.name === aiData.category);
 
             processedData.products.push({
                 ...rawProduct,
                 description: aiData.enhancedDescription,
-                category: aiData.category,
+                categoryName: aiData.category, // Keep name for display if needed
+                categoryId: category?.id || null, // Link to category ID
                 imageUrl: aiData.imageUrl,
                 seller: seller?.name || 'Vendedor Local',
                 averageRating: 4.8,
@@ -279,7 +282,12 @@ async function seedDatabase() {
   // Seed Categories
   categories.forEach(category => {
     const ref = db.collection('categories').doc(category.id);
-    batch.set(ref, { name: category.name });
+    batch.set(ref, { 
+      name: category.name,
+      parentId: category.parentId,
+      description: category.description,
+      imageUrl: category.imageUrl
+    });
   });
   console.log(`Prepared ${categories.length} categories for seeding.`);
 

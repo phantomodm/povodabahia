@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -285,14 +286,14 @@ export function ProductEditForm({ product }: { product: any }) {
                                 <p className="text-xs text-muted-foreground">Este é o preço base para novas variantes. Você pode definir preços diferentes para cada variante na tabela.</p>
                             </div>
                              <div className="space-y-2">
-                                <Label htmlFor="category">Categoria</Label>
-                                 <Select name="category" defaultValue={product.category} required>
+                                <Label htmlFor="categoryId">Categoria</Label>
+                                 <Select name="categoryId" defaultValue={product.categoryId} required>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Selecione uma categoria" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {categories.map((category) => (
-                                            <SelectItem key={category.id} value={category.name}>{category.name}</SelectItem>
+                                            <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
