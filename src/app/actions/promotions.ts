@@ -1,5 +1,5 @@
 
-"use server";
+'use server';
 
 import { db } from '@/lib/firebase-admin';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
@@ -44,6 +44,17 @@ export async function createPromotion(formData: FormData) {
   try {
     const sellerProfile = await getUserProfile(user.uid);
 
+    let videoUrl = null;
+    let customImageUrl = null;
+    const imageFile = formData.get('image') as File;
+
+    if (imageFile && imageFile.size > 0) {
+        // In a real app, upload to a storage bucket and get the URL.
+        // For now, we simulate this with a placeholder.
+        console.log(`Simulating upload for custom ad image: ${imageFile.name}`);
+        customImageUrl = "https://placehold.co/800x600?text=Custom+Ad"; // Placeholder URL
+    }
+
     const docRef = await db.collection("promotions").add({
       ...parsed.data,
       sellerId: user.uid, 
@@ -52,20 +63,22 @@ export async function createPromotion(formData: FormData) {
       createdAt: new Date(),
       impressions: 0,
       clicks: 0,
-      videoUrl: null, // Add videoUrl field
+      videoUrl: null,
+      customImageUrl: customImageUrl,
     });
     
-    // Trigger video generation asynchronously. Do not block the UI.
-    generateVideo({ productId: parsed.data.productId }).then(async (result) => {
-        if(result.videoUrl) {
-            await docRef.update({ videoUrl: result.videoUrl });
-            console.log(`Video generated and updated for promotion ${docRef.id}`);
-        }
-    }).catch(error => {
-        console.error(`Video generation failed for promotion ${docRef.id}:`, error);
-        logError(error, { flow: 'createPromotion.generateVideo', promotionId: docRef.id });
-    });
-
+    // Trigger video generation only if no custom image was uploaded.
+    if (!customImageUrl) {
+        generateVideo({ productId: parsed.data.productId }).then(async (result) => {
+            if(result.videoUrl) {
+                await docRef.update({ videoUrl: result.videoUrl });
+                console.log(`Video generated and updated for promotion ${docRef.id}`);
+            }
+        }).catch(error => {
+            console.error(`Video generation failed for promotion ${docRef.id}:`, error);
+            logError(error, { flow: 'createPromotion.generateVideo', promotionId: docRef.id });
+        });
+    }
 
     revalidatePath("/[lang]/seller/promotions");
     revalidatePath("/[lang]/market");

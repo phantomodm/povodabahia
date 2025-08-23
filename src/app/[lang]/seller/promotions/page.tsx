@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Megaphone, PlusCircle } from "lucide-react";
+import { Megaphone, PlusCircle, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,19 +20,44 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import type { getDictionary } from '@/lib/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { Skeleton } from '@/components/ui/skeleton';
 import { createPromotion, getPromotions } from "@/app/actions/promotions";
 import { getProducts } from "@/app/actions/products";
 import { getDictionary } from "@/lib/get-dictionary";
+import Image from "next/image";
 
 
 const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração"];
 
 function CreatePromotionDialog({ products, dictionary }: { products: any[], dictionary: any }) {
     const t = dictionary.seller_promotions;
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [isPending, startTransition] = useTransition();
+
+    const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setImageFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const handleSubmit = async (formData: FormData) => {
+        if (imageFile) {
+            formData.append('image', imageFile);
+        }
+        startTransition(async () => {
+             await createPromotion(formData);
+        });
+    }
 
     return (
         <Dialog>
@@ -47,7 +72,7 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                     <DialogTitle className="font-headline text-2xl">{t.dialog.title}</DialogTitle>
                     <DialogDescription>{t.dialog.description}</DialogDescription>
                 </DialogHeader>
-                <form action={createPromotion}>
+                <form action={handleSubmit} className="space-y-4">
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
                             <Label htmlFor="productId">{t.dialog.product_label}</Label>
@@ -61,6 +86,20 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Mídia da Campanha</Label>
+                            {imagePreview ? (
+                                <div className="relative">
+                                    <Image src={imagePreview} alt="Pré-visualização" width={500} height={300} className="rounded-md object-cover max-h-40 w-full" />
+                                    <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => { setImagePreview(null); setImageFile(null); }}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ) : (
+                                <Input type="file" name="image" accept="image/*" onChange={handleImageSelect} />
+                            )}
+                            <p className="text-xs text-muted-foreground">Envie uma imagem customizada ou deixe em branco para a IA gerar um vídeo automaticamente.</p>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="dailyBudget">{t.dialog.daily_budget_label}</Label>

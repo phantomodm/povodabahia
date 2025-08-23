@@ -25,7 +25,15 @@ export function SponsoredContent({ promotion, lang }: { promotion: any, lang: Lo
       }}>
         <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300 border-2 border-yellow-500/50">
             <CardHeader className="p-0 relative h-48 bg-muted flex items-center justify-center">
-                 {promotion.videoUrl ? (
+                 {promotion.customImageUrl ? (
+                    <Image
+                        src={promotion.customImageUrl}
+                        alt={promotion.productName}
+                        width={600}
+                        height={300}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                 ) : promotion.videoUrl ? (
                     <video
                         src={promotion.videoUrl}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
