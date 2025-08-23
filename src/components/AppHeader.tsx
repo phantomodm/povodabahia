@@ -43,7 +43,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const { user, signOut } = useAuth();
   const { cart } = useCart();
   
-  if (!dictionary) {
+  if (!dictionary?.nav || !dictionary?.header || !dictionary?.profile_menu) {
     return null; // or a loading skeleton
   }
 
@@ -51,8 +51,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
   const tHeader = dictionary.header;
   const tProfileMenu = dictionary.profile_menu;
 
-  // Prevent crash if dictionary is not fully loaded yet
-  const menuItems = (tNav && Object.keys(tNav).length > 0) ? [
+  const menuItems = [
       { href: `/${lang}/notifications`, label: tNav.notifications, icon: Bell },
       { href: `/${lang}/community`, label: tNav.community, icon: Users },
       { href: `/${lang}/dating/likes`, label: tNav.likes, icon: Heart, className: "text-primary" },
@@ -65,7 +64,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
       { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
       { href: `/${lang}/market`, label: tNav.marketplace, icon: Store },
-  ].sort((a, b) => a.label.localeCompare(b.label)) : [];
+  ].sort((a, b) => a.label.localeCompare(b.label));
 
 
   const getTitle = () => {
