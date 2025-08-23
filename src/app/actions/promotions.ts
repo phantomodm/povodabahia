@@ -10,6 +10,9 @@ import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { getUserProfile } from "./users";
 import { generateVideo } from '@/ai/flows/generate-video';
+import { remoteConfig as adminRemoteConfig } from '@/lib/firebase-admin';
+import Geohash from 'latlon-geohash';
+import getHaversineDistance from '@/lib/haversine-distance';
 
 const PromotionSchema = z.object({
   productId: z.string().min(1, "Por favor, selecione um produto."),
@@ -94,77 +97,98 @@ export async function createPromotion(formData: FormData) {
   }
 }
 
-export async function getPromotions() {
+type Coords = {
+    latitude: number;
+    longitude: number;
+}
+
+export async function getPromotions(userCoords?: Coords) {
     const user = await getAuthenticatedUser();
     const userProfile = user ? await getUserProfile(user.uid) : null;
     const userInterests = userProfile?.interests || [];
+    
+    // Fetch ad serving radius from Remote Config
+    const config = await adminRemoteConfig.getTemplate();
+    const adRadiusKm = Number(config.parameters.ad_serving_radius_km.defaultValue?.value || '25');
 
     try {
-        let promotionsSnapshot;
+        const promotionsSnapshot = await db.collection("promotions")
+            .where("status", "==", "active")
+            // In a real app, you'd also filter by date here
+            .orderBy("createdAt", "desc")
+            .get();
         
-        // 1. Try to get targeted promotions first
-        if (userInterests.length > 0) {
-            promotionsSnapshot = await db.collection("promotions")
-                .where("status", "==", "active")
-                .where("targetingCategory", "in", userInterests)
-                // Add date filtering in a real app
-                .orderBy("createdAt", "desc")
-                .get();
-        }
-
-        // 2. If no targeted promotions found, get generic promotions
-        if (!promotionsSnapshot || promotionsSnapshot.empty) {
-             promotionsSnapshot = await db.collection("promotions")
-                .where("status", "==", "active")
-                .where("targetingCategory", "==", null) // Get promotions without specific targeting
-                .orderBy("createdAt", "desc")
-                .get();
-        }
-
-        // 3. Fallback to any active promotion if still nothing
-         if (promotionsSnapshot.empty) {
-             promotionsSnapshot = await db.collection("promotions")
-                .where("status", "==", "active")
-                .orderBy("createdAt", "desc")
-                .limit(5) // Limit to avoid showing too many
-                .get();
-        }
-            
         if (promotionsSnapshot.empty) {
             return [];
         }
 
-        const promotionUpdates: Promise<any>[] = [];
-
-        const promotions = await Promise.all(promotionsSnapshot.docs.map(async (promoDoc) => {
+        // 1. Fetch all promotions and associated product data
+        const allPromos = await Promise.all(promotionsSnapshot.docs.map(async (promoDoc) => {
             const promoData = promoDoc.data();
             const productDoc = await db.collection("products").doc(promoData.productId).get();
-            
-            const productData = productDoc.exists ? productDoc.data() : null;
+            if (!productDoc.exists) return null;
 
-            const promoRef = db.collection("promotions").doc(promoDoc.id);
-            promotionUpdates.push(promoRef.update({ impressions: FieldValue.increment(1) }));
-            
-            const ctr = (promoData.impressions > 0) ? (promoData.clicks / (promoData.impressions + 1)) * 100 : 0;
-
+            const productData = productDoc.data()!;
             return {
                 id: promoDoc.id,
                 ...promoData,
-                productName: productData?.name || "Produto não encontrado",
-                productImageUrl: productData?.imageUrl || null,
-                productSeller: productData?.seller || "Vendedor não encontrado",
-                ctr: ctr.toFixed(2) + '%',
+                productGeohash: productData.geohash, // Assuming product has a geohash
+                productName: productData.name,
+                productImageUrl: productData.imageUrl,
+                productSeller: productData.seller,
             };
         }));
         
+        // 2. Filter out nulls (promotions for deleted products)
+        let availablePromos = allPromos.filter(Boolean);
+
+        // 3. Filter by location if user coordinates are provided
+        if (userCoords) {
+            availablePromos = availablePromos.filter(promo => {
+                if (!promo?.productGeohash) return false;
+                try {
+                    const adCoords = Geohash.decode(promo.productGeohash);
+                    const distance = getHaversineDistance(userCoords, adCoords);
+                    return distance <= adRadiusKm;
+                } catch (e) {
+                    console.error(`Invalid geohash for promo ${promo.id}`, e);
+                    return false;
+                }
+            });
+        }
+        
+        // 4. Separate into targeted and generic promotions
+        const targetedPromos = availablePromos.filter(p => p?.targetingCategory && userInterests.includes(p.targetingCategory));
+        const genericPromos = availablePromos.filter(p => !p?.targetingCategory);
+
+        // 5. Prioritize targeted ads, then fill with generic ones
+        const finalPromos = [...targetedPromos, ...genericPromos];
+        
+        if (finalPromos.length === 0) return [];
+        
+        // 6. Increment impressions and calculate CTR for the final list
+        const promotionUpdates: Promise<any>[] = [];
+        const processedPromos = finalPromos.map(promo => {
+            if (!promo) return null;
+            const promoRef = db.collection("promotions").doc(promo.id);
+            promotionUpdates.push(promoRef.update({ impressions: FieldValue.increment(1) }));
+            const ctr = (promo.impressions > 0) ? (promo.clicks / (promo.impressions + 1)) * 100 : 0;
+
+            return {
+                ...promo,
+                ctr: ctr.toFixed(2) + '%',
+            };
+        }).filter(Boolean);
+
         await Promise.all(promotionUpdates);
-        return promotions;
+        return processedPromos;
 
     } catch (error) {
         await logError(error as Error, { flow: 'getPromotions', userId: user?.uid });
         return [];
     }
 }
+
 
 export async function trackClick(promotionId: string) {
     if (!promotionId) return;

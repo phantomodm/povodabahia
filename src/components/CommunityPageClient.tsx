@@ -11,17 +11,20 @@ import { SponsoredContent } from "@/components/SponsoredContent";
 import { useEffect, useState, Fragment } from "react";
 import { EventCard } from "@/components/EventCard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLocation } from "@/hooks/use-location";
 
 export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale }) {
   const [promotions, setPromotions] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { location, loading: locationLoading } = useLocation();
 
   useEffect(() => {
     async function fetchData() {
+        if (locationLoading) return;
         setLoading(true);
         const [promos, eventData] = await Promise.all([
-          getPromotions(),
+          getPromotions(location),
           getCommunityEvents()
         ]);
         setPromotions(promos);
@@ -29,7 +32,7 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
         setLoading(false);
     }
     fetchData();
-  }, [lang]);
+  }, [lang, location, locationLoading]);
 
   if (loading) {
     return (

@@ -53,6 +53,7 @@ if (typeof window !== 'undefined') {
       "dev_mode_enabled": true,
       "maintenance_mode_enabled": false,
       "povo_pay_enabled": true,
+      "ad_serving_radius_km": 25,
 
       // --- Dating Module ---
       "dating_enabled": true,

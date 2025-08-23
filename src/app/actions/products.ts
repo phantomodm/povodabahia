@@ -16,6 +16,7 @@ const ProductSchema = z.object({
   name: z.string().min(3, "O nome do produto deve ter pelo menos 3 caracteres."),
   description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
   price: z.coerce.number().positive("O preço deve ser um número positivo."),
+  geohash: z.string().optional(),
 });
 
 function generateInitialVariants(options: { name: string, values: string[] }[], basePrice: number) {
@@ -62,6 +63,7 @@ export async function createProduct(formData: FormData) {
     name: formData.get("name"),
     description: formData.get("description"),
     price: formData.get("price"),
+    geohash: formData.get("geohash")
   });
 
   if (!parsed.success) {
@@ -112,6 +114,7 @@ export async function createProduct(formData: FormData) {
       ratingCount: 0,
       averageRating: 0,
       metadata: {},
+      geohash: parsed.data.geohash, // Store geohash for location filtering
     });
     
     revalidatePath("/[lang]/market");
