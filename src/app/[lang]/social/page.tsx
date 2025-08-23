@@ -16,7 +16,7 @@ import { getPosts, createPost, deletePost, createComment, likePost } from "@/app
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, ptBR, es, de, fr, it, ja } from 'date-fns/locale';
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState, useTransition, useRef } from "react";
+import { useEffect, useState, useTransition, useRef, useCallback } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams } from "next/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -27,6 +27,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { sanitizeAndLinkify } from "@/lib/sanitize";
+import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
+import type { DocumentSnapshot } from 'firebase-admin/firestore';
+
 
 const localeMap: Record<string, any> = {
   en: enUS,
@@ -199,26 +202,46 @@ export default function SocialPage() {
   const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingInitial, setLoadingInitial] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const { user, loading: authLoading } = useAuth();
   const { city, geohash, loading: locationLoading } = useLocation();
+
+  const loadMorePosts = useCallback(async () => {
+    if (!hasMore || loadingMore) return;
+    setLoadingMore(true);
+    const { posts: newPosts, lastDoc: newLastDoc } = await getPosts(geohash?.substring(0, 4), 10, lastDoc as DocumentSnapshot);
+    setPosts(prev => [...prev, ...newPosts]);
+    setLastDoc(newLastDoc);
+    setHasMore(newPosts.length > 0);
+    setLoadingMore(false);
+  }, [hasMore, loadingMore, geohash, lastDoc]);
+
+  const { ref } = useIntersectionObserver({
+      onIntersect: loadMorePosts,
+      threshold: 0.1,
+  });
 
   useEffect(() => {
     const fetchData = async () => {
         if(locationLoading) return;
-        setLoading(true);
-        const [dict, postData] = await Promise.all([
+        setLoadingInitial(true);
+        const [dict, initialPostData] = await Promise.all([
             getDictionary(lang),
-            getPosts(geohash?.substring(0, 4)) // Filter by a broader geohash prefix
+            getPosts(geohash?.substring(0, 4))
         ]);
         setDictionary(dict);
-        setPosts(postData);
-        setLoading(false);
+        setPosts(initialPostData.posts);
+        setLastDoc(initialPostData.lastDoc);
+        setHasMore(initialPostData.posts.length > 0);
+        setLoadingInitial(false);
     }
     fetchData();
   }, [lang, locationLoading, geohash]);
 
-  const isLoading = loading || authLoading || locationLoading || !dictionary;
+  const isLoading = loadingInitial || authLoading || locationLoading || !dictionary;
 
   if (isLoading) {
     return (
@@ -355,6 +378,13 @@ export default function SocialPage() {
             </div>
           )}
         </div>
+
+        {hasMore && (
+            <div ref={ref} className="flex justify-center items-center py-6">
+                <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground" />
+            </div>
+        )}
+
       </div>
     </MainLayout>
   );

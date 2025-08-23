@@ -6,7 +6,7 @@ import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, DocumentSnapshot } from "firebase-admin/firestore";
 import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { generateCustomVideo } from '@/ai/flows/generate-custom-video';
@@ -138,7 +138,7 @@ export async function createComment(formData: FormData) {
   }
 }
 
-export async function getPosts(geohash?: string) {
+export async function getPosts(geohash?: string, limitParam: number = 10, startAfterDoc?: DocumentSnapshot) {
     try {
         let query: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = db.collection("posts");
 
@@ -146,33 +146,40 @@ export async function getPosts(geohash?: string) {
              query = query.where("geohash", "==", geohash);
         }
 
-        const snapshot = await query.orderBy("createdAt", "desc").limit(20).get();
-        if (snapshot.empty) {
-            // Return hardcoded dummy data if no posts are found
-             return [
-                {
-                    id: 'post1',
-                    content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
-                    authorId: 'user-bruno',
-                    authorName: 'Bruno Carvalho',
-                    authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
-                    authorHandle: '@brunosurfista',
-                    likes: 42,
-                    commentsCount: 2,
-                    geohash: 'd1mz',
-                    createdAt: new Date().toISOString(),
-                    comments: [
-                        { id: 'c1', authorName: 'Alice Santos', authorAvatar: 'https://i.pravatar.cc/150?u=user-alice', content: 'Que foto linda! Deu até vontade de ir.', createdAt: new Date().toISOString() },
-                        { id: 'c2', authorName: 'Carla Paixão', authorAvatar: 'https://i.pravatar.cc/150?u=user-carla', content: 'Amo esse lugar!', createdAt: new Date().toISOString() },
-                    ]
-                }
-            ];
+        query = query.orderBy("createdAt", "desc").limit(limitParam);
+
+        if (startAfterDoc) {
+            query = query.startAfter(startAfterDoc);
+        }
+
+        const snapshot = await query.get();
+        if (snapshot.empty && !startAfterDoc) {
+             return {
+                posts: [
+                    {
+                        id: 'post1',
+                        content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
+                        authorId: 'user-bruno',
+                        authorName: 'Bruno Carvalho',
+                        authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
+                        authorHandle: '@brunosurfista',
+                        likes: 42,
+                        commentsCount: 2,
+                        geohash: 'd1mz',
+                        createdAt: new Date().toISOString(),
+                        comments: [
+                            { id: 'c1', authorName: 'Alice Santos', authorAvatar: 'https://i.pravatar.cc/150?u=user-alice', content: 'Que foto linda! Deu até vontade de ir.', createdAt: new Date().toISOString() },
+                            { id: 'c2', authorName: 'Carla Paixão', authorAvatar: 'https://i.pravatar.cc/150?u=user-carla', content: 'Amo esse lugar!', createdAt: new Date().toISOString() },
+                        ]
+                    }
+                ],
+                lastDoc: null
+            };
         }
 
         const posts = await Promise.all(snapshot.docs.map(async (doc) => {
             const data = doc.data();
             
-            // Fetch comments for each post
             const commentsSnapshot = await doc.ref.collection("comments").orderBy("createdAt", "asc").limit(5).get();
             const comments = commentsSnapshot.docs.map(commentDoc => {
                 const commentData = commentDoc.data();
@@ -190,12 +197,14 @@ export async function getPosts(geohash?: string) {
                 comments: comments || [],
             }
         }));
+        
+        const lastVisible = snapshot.docs[snapshot.docs.length-1];
 
-        return posts;
+        return { posts, lastDoc: lastVisible };
 
     } catch (error) {
         await logError(error as Error, { flow: 'getPosts', geohash });
-        return [];
+        return { posts: [], lastDoc: null, error: "Failed to fetch posts." };
     }
 }
 
