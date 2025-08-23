@@ -104,8 +104,16 @@ const users = [
     roles: ['admin', 'user'],
     subscriptionTier: 'premium',
     bio: 'Administrador da plataforma Povo da Bahia.',
-    interests: ['Tecnologia', 'Comunidade']
+    interests: ['Tecnologia']
   }
+];
+
+const categories = [
+    { id: 'acessorios', name: 'Acessórios' },
+    { id: 'instrumentos', name: 'Instrumentos' },
+    { id: 'vestuario', name: 'Vestuário' },
+    { id: 'decoracao', name: 'Decoração' },
+    { id: 'tours', name: 'Tours' },
 ];
 
 // --- MARKETPLACE DATA (RAW) ---
@@ -267,6 +275,14 @@ async function seedDatabase() {
     batch.set(ref, { ...userData, createdAt: FieldValue.serverTimestamp() });
   });
   console.log(`Prepared ${users.length} users for seeding.`);
+  
+  // Seed Categories
+  categories.forEach(category => {
+    const ref = db.collection('categories').doc(category.id);
+    batch.set(ref, { name: category.name });
+  });
+  console.log(`Prepared ${categories.length} categories for seeding.`);
+
 
   // Seed AI-processed Products
   aiData.products.forEach(product => {

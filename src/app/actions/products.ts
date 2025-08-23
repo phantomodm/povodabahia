@@ -1,6 +1,6 @@
 
 
-"use server";
+'use server';
 
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { db } from '@/lib/firebase-admin';
@@ -195,6 +195,19 @@ export async function getProducts() {
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } catch (error) {
         await logError(error as Error, { flow: 'getProducts' });
+        return [];
+    }
+}
+
+export async function getCategories() {
+    try {
+        const snapshot = await db.collection("categories").orderBy("name").get();
+        if (snapshot.empty) {
+            return [];
+        }
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+        await logError(error as Error, { flow: 'getCategories' });
         return [];
     }
 }

@@ -9,14 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useTransition, useEffect, useMemo } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { updateProduct } from "@/app/actions/products";
+import { getCategories, updateProduct } from "@/app/actions/products";
 import { LoaderCircle, UploadCloud, Trash2, PlusCircle, X } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "./ui/badge";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "./ui/table";
 
-
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração", "Tours"];
 
 function generateVariants(options: { name: string, values: string[] }[]) {
     if (!options || options.length === 0 || options.some(o => o.values.length === 0)) {
@@ -48,7 +46,16 @@ export function ProductEditForm({ product }: { product: any }) {
     const [options, setOptions] = useState(product.options || []);
     const [newOptionName, setNewOptionName] = useState('');
     const [newOptionValue, setNewOptionValue] = useState('');
+    const [categories, setCategories] = useState<any[]>([]);
     
+    useEffect(() => {
+        const fetchCategories = async () => {
+            const fetchedCategories = await getCategories();
+            setCategories(fetchedCategories);
+        };
+        fetchCategories();
+    }, []);
+
     const variants = useMemo(() => generateVariants(options), [options]);
 
     const handleAddOption = () => {
@@ -237,8 +244,8 @@ export function ProductEditForm({ product }: { product: any }) {
                                         <SelectValue placeholder="Selecione uma categoria" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {PRODUCT_CATEGORIES.map((category) => (
-                                            <SelectItem key={category} value={category}>{category}</SelectItem>
+                                        {categories.map((category) => (
+                                            <SelectItem key={category.id} value={category.name}>{category.name}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>

@@ -17,6 +17,9 @@ import { Slider } from "./ui/slider";
 import { Checkbox } from "./ui/checkbox";
 import { Switch } from "./ui/switch";
 import { cn } from "@/lib/utils";
+import { getCategories } from "@/app/actions/products";
+import { useEffect, useState } from "react";
+import { Skeleton } from "./ui/skeleton";
 
 export type FilterState = {
     categories: string[];
@@ -29,8 +32,6 @@ type MarketplaceFiltersProps = {
     filters: FilterState;
     onFilterChange: React.Dispatch<React.SetStateAction<FilterState>>;
 };
-
-const PRODUCT_CATEGORIES = ["Acessórios", "Instrumentos", "Vestuário", "Decoração", "Tours"];
 
 const StarRatingInput = ({ rating, setRating }: { rating: number, setRating: (r: number) => void}) => {
     return (
@@ -50,13 +51,25 @@ const StarRatingInput = ({ rating, setRating }: { rating: number, setRating: (r:
 };
 
 export function MarketplaceFilters({ filters, onFilterChange }: MarketplaceFiltersProps) {
+    const [categories, setCategories] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const handleCategoryChange = (category: string, checked: boolean) => {
+    useEffect(() => {
+        const fetchCategories = async () => {
+            setLoading(true);
+            const fetchedCategories = await getCategories();
+            setCategories(fetchedCategories);
+            setLoading(false);
+        };
+        fetchCategories();
+    }, []);
+
+    const handleCategoryChange = (categoryName: string, checked: boolean) => {
         onFilterChange(prev => ({
             ...prev,
             categories: checked
-                ? [...prev.categories, category]
-                : prev.categories.filter(c => c !== category),
+                ? [...prev.categories, categoryName]
+                : prev.categories.filter(c => c !== categoryName),
         }));
     };
 
@@ -75,18 +88,24 @@ export function MarketplaceFilters({ filters, onFilterChange }: MarketplaceFilte
                 <div className="py-6 space-y-8">
                     <div className="space-y-4">
                         <Label className="text-lg font-semibold">Categorias</Label>
-                        <div className="space-y-2">
-                           {PRODUCT_CATEGORIES.map(category => (
-                               <div key={category} className="flex items-center space-x-2">
-                                   <Checkbox
-                                        id={category}
-                                        checked={filters.categories.includes(category)}
-                                        onCheckedChange={(checked) => handleCategoryChange(category, !!checked)}
-                                   />
-                                   <Label htmlFor={category} className="font-normal">{category}</Label>
-                               </div>
-                           ))}
-                        </div>
+                        {loading ? (
+                             <div className="space-y-2">
+                                {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-6 w-full" />)}
+                             </div>
+                        ) : (
+                            <div className="space-y-2">
+                            {categories.map(category => (
+                                <div key={category.id} className="flex items-center space-x-2">
+                                    <Checkbox
+                                            id={category.name}
+                                            checked={filters.categories.includes(category.name)}
+                                            onCheckedChange={(checked) => handleCategoryChange(category.name, !!checked)}
+                                    />
+                                    <Label htmlFor={category.name} className="font-normal">{category.name}</Label>
+                                </div>
+                            ))}
+                            </div>
+                        )}
                     </div>
 
                     <div className="space-y-4">
