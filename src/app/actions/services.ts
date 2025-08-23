@@ -159,6 +159,3 @@ export async function getProviderData(providerId: string) {
         return null;
     }
 }
-
-
-

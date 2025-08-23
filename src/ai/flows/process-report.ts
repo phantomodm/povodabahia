@@ -16,7 +16,7 @@ import { logError } from '@/app/actions/logging';
 
 const ProcessReportInputSchema = z.object({
   reportContent: z.string().describe('The raw, user-submitted content of the news report.'),
-  location: z.string().optional().describe('The location where the report is relevant, e.g., "Pelourinho, Salvador". This will be used to contextualize the news.'),
+  location: z.string().optional().describe('The location where the report is relevant, e.g., "Pelourinho". This will be used to contextualize the news.'),
   category: z.string().describe('The user-selected category for the report (e.g., "Serviço Público", "Cultura", "Esporte").'),
 });
 export type ProcessReportInput = z.infer<typeof ProcessReportInputSchema>;
@@ -43,7 +43,7 @@ const reportEnhancerPrompt = ai.definePrompt({
         summary: ProcessReportOutputSchema.shape.summary,
         imagePrompt: z.string().describe('A detailed text-to-image prompt to generate a photorealistic image that represents the news report. This prompt should be in English.'),
     })},
-    prompt: `You are a helpful assistant for a community news app in Salvador, Brazil.
+    prompt: `You are a helpful assistant for a community news app.
 Your task is to analyze the following user-submitted report and generate a journalistic title, a one-sentence summary, and an English text-to-image prompt.
 
 The user has categorized this report as: **{{{category}}}**

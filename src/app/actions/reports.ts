@@ -65,7 +65,7 @@ export async function createReport(formData: FormData) {
                 const tourProduct = productSnapshot.docs[0];
                 // In a real app, the locale would be dynamic
                 const productUrl = `/pt/market/${tourProduct.id}`;
-                callToAction = `\n\nGostou do que leu? Contrate ${authorName} para ser seu guia e conhecer este e outros lugares incríveis em Salvador. [Clique aqui para ver o tour!](${productUrl})`;
+                callToAction = `\n\nGostou do que leu? Contrate ${authorName} para ser seu guia e conhecer este e outros lugares incríveis. [Clique aqui para ver o tour!](${productUrl})`;
             }
         }
         // --- End CTA Generation ---

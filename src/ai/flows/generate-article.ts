@@ -41,7 +41,7 @@ const articleGeneratorPrompt = ai.definePrompt({
         category: z.string().describe('The most relevant category for the report (e.g., "Turismo", "Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente").'),
         imagePrompt: z.string().describe('A detailed text-to-image prompt in English to generate a photorealistic image that represents the article. For example: "A vibrant, wide-angle shot of a crowded street festival with musicians playing drums."'),
     })},
-    prompt: `You are an expert journalist and content creator for a community news app in Salvador, Brazil.
+    prompt: `You are an expert journalist and content creator for a local community news app.
 Your task is to write a complete, engaging, and informative article about the following topic.
 
 Topic: {{{topic}}}

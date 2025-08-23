@@ -27,14 +27,14 @@ const users = [
     name: 'Alice Santos',
     roles: ['user'],
     subscriptionTier: 'premium',
-    bio: 'Fotógrafa amadora e amante da cultura baiana. Sempre em busca de novos sabores e histórias.',
+    bio: 'Fotógrafa amadora e amante da cultura local. Sempre em busca de novos sabores e histórias.',
     interests: ['Fotografia', 'Culinária', 'Praia', 'Arte e Cultura'],
     datingUsername: 'AliceAstro',
     age: 28,
     gender: 'female',
     interestedIn: 'male',
     relationshipStatus: 'Solteira',
-    datingBio: 'Explorando as cores e a vida de Salvador através da minha lente. Adoraria encontrar alguém para compartilhar um acarajé e um pôr do sol na Barra.',
+    datingBio: 'Explorando as cores e a vida da cidade através da minha lente. Adoraria encontrar alguém para compartilhar um acarajé e um pôr do sol na praia.',
     photos: [
         `https://i.pravatar.cc/500?u=user-alice`
     ],
@@ -113,7 +113,7 @@ const rawProducts = [
     {
         id: 'prod1',
         name: 'Bolsa de Palha de Carnaúba',
-        description: 'Uma bolsa de praia elegante e sustentável, feita à mão por artesãos locais com palha de carnaúba trançada. Perfeita para um dia de sol na Barra. Leve, espaçosa e com um toque rústico-chique.',
+        description: 'Uma bolsa de praia elegante e sustentável, feita à mão por artesãos locais com palha de carnaúba trançada. Perfeita para um dia de sol. Leve, espaçosa e com um toque rústico-chique.',
         price: 75.50,
         sellerId: 'user-carla',
         onSale: true,
@@ -135,7 +135,7 @@ const rawProducts = [
 const rawReports = [
     {
         id: 'report1',
-        content: 'O Festival de Verão de Salvador, um dos eventos mais aguardados do calendário baiano, acaba de anunciar mais três grandes nomes para o line-up de 2025. A organização também revelou a criação de um novo espaço, o "Palco Ponte", que promete integrar diferentes ritmos e artistas em performances únicas e colaborativas. A expectativa é que o novo formato atraia um público ainda maior e mais diverso para a Arena Fonte Nova.',
+        content: 'O Festival de Verão, um dos eventos mais aguardados do calendário local, acaba de anunciar mais três grandes nomes para o line-up de 2025. A organização também revelou a criação de um novo espaço, o "Palco Ponte", que promete integrar diferentes ritmos e artistas em performances únicas e colaborativas. A expectativa é que o novo formato atraia um público ainda maior e mais diverso para a Arena.',
         author: 'Povo da Bahia Bot',
         avatar: `https://i.pravatar.cc/150?u=bot_cultura`,
         handle: "@povo_bot",
@@ -148,12 +148,12 @@ const rawReports = [
 const questions = [
     {
         id: 'q1',
-        title: 'Qual a melhor moqueca de Salvador, na opinião de vocês?',
-        content: 'Estou com uns amigos vindo de fora e queria levar eles no melhor lugar pra comer uma moqueca de verdade. O que vocês recomendam no Rio Vermelho ou no Pelourinho?',
+        title: 'Qual a melhor moqueca da cidade, na opinião de vocês?',
+        content: 'Estou com uns amigos vindo de fora e queria levar eles no melhor lugar pra comer uma moqueca de verdade. O que vocês recomendam?',
         category: 'Dicas Locais',
         author: 'Jorge M.',
         answers: 3,
-        geohash: 'd1mz' // Geohash for Salvador
+        geohash: 'd1mz' // Geohash for a generic location
     }
 ];
 
@@ -161,7 +161,7 @@ const questions = [
 const posts = [
     {
         id: 'post1',
-        content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
+        content: 'Dia incrível hoje na praia! O mar estava perfeito. ☀️ #verão #praia',
         authorId: 'user-bruno',
         authorName: 'Bruno Carvalho',
         authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
@@ -180,7 +180,7 @@ const services = [
         name: 'Diego Lima - Reparos Residenciais',
         mainService: 'Encanador',
         services: ['Encanador', 'Eletricista'],
-        bio: 'Marido de aluguel especialista em hidráulica e elétrica. Atendimento rápido e de confiança em toda a região de Salvador.',
+        bio: 'Marido de aluguel especialista em hidráulica e elétrica. Atendimento rápido e de confiança em toda a região.',
         averageRating: 4.9,
         reviewCount: 89,
         photos: ['https://placehold.co/800x600?text=Diego+Trabalhando'],
@@ -190,9 +190,9 @@ const services = [
 
 // --- VIDEO PROMPTS ---
 const videoPrompts = [
-    { prompt: "Pessoas dançando capoeira no Pelourinho ao pôr do sol", locationName: "Pelourinho", geohash: "d1mz", isActive: true },
-    { prompt: "Vista aérea do Farol da Barra com o mar agitado", locationName: "Farol da Barra", geohash: "d1my", isActive: true },
-    { prompt: "Uma baiana vendendo acarajé em seu tabuleiro colorido em Rio Vermelho", locationName: "Rio Vermelho", geohash: "d1mz", isActive: true },
+    { prompt: "Pessoas dançando capoeira em uma praça histórica ao pôr do sol", locationName: "Centro Histórico", geohash: "d1mz", isActive: true },
+    { prompt: "Vista aérea de um farol com o mar agitado", locationName: "Farol", geohash: "d1my", isActive: true },
+    { prompt: "Uma baiana vendendo acarajé em seu tabuleiro colorido em uma rua movimentada", locationName: "Rua do Comércio", geohash: "d1mz", isActive: true },
 ];
 
 async function processWithAI() {

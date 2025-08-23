@@ -37,9 +37,9 @@ const productEnhancerPromptTemplate = {
     output: { schema: z.object({
         enhancedDescription: ProcessProductOutputSchema.shape.enhancedDescription,
         category: ProcessProductOutputSchema.shape.category,
-        imagePrompt: z.string().describe('A detailed text-to-image prompt in English to generate a high-quality, photorealistic image of the product or service, suitable for a listing. For products, use a studio shot style. For services/tours, describe a scene representing the experience. Example for a tour: "A vibrant, wide-angle shot of a happy group of tourists following a guide through the colorful colonial streets of Pelourinho, Salvador."'),
+        imagePrompt: z.string().describe('A detailed text-to-image prompt in English to generate a high-quality, photorealistic image of the product or service, suitable for a listing. For products, use a studio shot style. For services/tours, describe a scene representing the experience. Example for a tour: "A vibrant, wide-angle shot of a happy group of tourists following a guide through the colorful colonial streets of a historic city."'),
     })},
-    prompt: `You are an expert e-commerce assistant for a marketplace in Salvador, Brazil, that sells local crafts, products, and tourist experiences.
+    prompt: `You are an expert e-commerce assistant for a marketplace that sells local crafts, products, and tourist experiences.
 Your task is to analyze the following user-submitted listing information and generate a compelling description, a category, and an English text-to-image prompt.
 
 Listing Name: {{{name}}}

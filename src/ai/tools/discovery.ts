@@ -48,7 +48,7 @@ export const discoverLocationTool = ai.defineTool(
         name: 'discoverLocationTool',
         description: 'Discovers famous, real-world tourist attractions in a given city. It first checks a Firestore cache. If not found, it uses the Google Places API, then caches the results before returning them.',
         inputSchema: z.object({
-            city: z.string().describe("The city to search for locations in, e.g., 'Salvador, Bahia, Brazil'"),
+            city: z.string().describe("The city to search for locations in, e.g., 'Rio de Janeiro, Brazil'"),
         }),
         outputSchema: z.array(PlaceSchema)
     },
