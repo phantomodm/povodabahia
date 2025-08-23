@@ -74,20 +74,6 @@ export function MarketplaceFilters({ filters, onFilterChange }: MarketplaceFilte
                 </SheetHeader>
                 <div className="py-6 space-y-8">
                     <div className="space-y-4">
-                        <Label className="text-lg font-semibold">Preço</Label>
-                        <Slider
-                            value={filters.priceRange}
-                            onValueChange={(value) => onFilterChange(f => ({ ...f, priceRange: value as [number, number] }))}
-                            max={500}
-                            step={10}
-                        />
-                        <div className="flex justify-between text-sm text-muted-foreground">
-                            <span>R$ {filters.priceRange[0]}</span>
-                            <span>R$ {filters.priceRange[1]}</span>
-                        </div>
-                    </div>
-
-                    <div className="space-y-4">
                         <Label className="text-lg font-semibold">Categorias</Label>
                         <div className="space-y-2">
                            {PRODUCT_CATEGORIES.map(category => (
@@ -100,6 +86,20 @@ export function MarketplaceFilters({ filters, onFilterChange }: MarketplaceFilte
                                    <Label htmlFor={category} className="font-normal">{category}</Label>
                                </div>
                            ))}
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <Label className="text-lg font-semibold">Preço</Label>
+                        <Slider
+                            value={filters.priceRange}
+                            onValueChange={(value) => onFilterChange(f => ({ ...f, priceRange: value as [number, number] }))}
+                            max={500}
+                            step={10}
+                        />
+                        <div className="flex justify-between text-sm text-muted-foreground">
+                            <span>R$ {filters.priceRange[0]}</span>
+                            <span>R$ {filters.priceRange[1]}</span>
                         </div>
                     </div>
 
