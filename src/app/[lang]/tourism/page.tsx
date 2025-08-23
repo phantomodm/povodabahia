@@ -5,35 +5,22 @@ import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Landmark } from "lucide-react";
+import { Landmark, Newspaper, MessagesSquare, ArrowRight } from "lucide-react";
+import { ThingsToDo } from "@/components/ThingsToDo";
+import { useLocation } from "@/hooks/use-location";
+import { WeatherCard } from "@/components/WeatherCard";
+import { getReports } from "@/app/actions/reports";
+import { getQuestions } from "@/app/actions/forum";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 export default async function TourismPage({ params: { lang } }: { params: { lang: Locale }}) {
   const dictionary = await getDictionary(lang);
   const t = dictionary.tourism;
 
-  const locations = [
-    {
-      id: "pelourinho",
-      image: "https://placehold.co/600x400",
-      hint: "pelourinho salvador"
-    },
-    {
-      id: "elevador_lacerda",
-      image: "https://placehold.co/600x400",
-      hint: "lacerda elevator"
-    },
-    {
-      id: "farol_da_barra",
-      image: "https://placehold.co/600x400",
-      hint: "farol da barra"
-    },
-    {
-      id: "mercado_modelo",
-      image: "https://placehold.co/600x400",
-      hint: "mercado modelo"
-    }
-  ];
+  // Fetch recent articles and questions
+  const recentReports = await getReports();
+  const recentQuestions = await getQuestions();
 
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
@@ -45,51 +32,55 @@ export default async function TourismPage({ params: { lang } }: { params: { lang
             <p className="text-muted-foreground mt-2">{t.description}</p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="md:col-span-2 space-y-6">
-                {locations.map(loc => {
-                    const locData = t.locations[loc.id as keyof typeof t.locations];
-                    return (
-                        <Card key={loc.id} className="overflow-hidden">
-                            <CardHeader className="p-0">
-                                <Image
-                                    src={loc.image}
-                                    alt={locData.title}
-                                    width={800}
-                                    height={300}
-                                    className="w-full h-48 object-cover"
-                                    data-ai-hint={loc.hint}
-                                />
-                            </CardHeader>
-                            <CardContent className="p-6">
-                                <CardTitle className="font-headline text-3xl text-primary">{locData.title}</CardTitle>
-                                <CardDescription className="mt-2 text-base">{locData.description}</CardDescription>
-                                
-                                <Accordion type="single" collapsible className="w-full mt-4">
-                                    <AccordionItem value="history">
-                                        <AccordionTrigger className="text-lg font-semibold">{t.history}</AccordionTrigger>
-                                        <AccordionContent className="text-muted-foreground pt-2">
-                                            {locData.history}
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                </Accordion>
-                            </CardContent>
-                        </Card>
-                    )
-                })}
+                <ThingsToDo />
             </div>
-            <aside className="md:col-span-1 space-y-6" aria-labelledby="advertisers-heading">
-                <Card className="sticky top-20">
-                    <CardHeader>
-                        <CardTitle id="advertisers-heading">Anunciantes</CardTitle>
-                        <CardDescription>Espaço reservado para futuros anunciantes.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="bg-muted h-64 rounded-md flex items-center justify-center">
-                           <p className="text-muted-foreground text-sm">Anúncio Aqui</p>
-                        </div>
-                    </CardContent>
-                </Card>
+            <aside className="md:col-span-1 space-y-6 sticky top-20">
+                <WeatherCard />
+                
+                {recentReports.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-xl flex items-center gap-2">
+                               <Newspaper className="w-5 h-5" />
+                               Últimas Notícias
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                            {recentReports.slice(0, 2).map((report: any) => (
+                                <Link key={report.id} href={`/${lang}/journalism`} className="block group">
+                                     <div className="space-y-1">
+                                        <p className="font-semibold text-sm group-hover:text-primary transition-colors">{report.title}</p>
+                                        <p className="text-xs text-muted-foreground">{report.category}</p>
+                                     </div>
+                                </Link>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )}
+
+                 {recentQuestions.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-xl flex items-center gap-2">
+                               <MessagesSquare className="w-5 h-5" />
+                               Fórum da Comunidade
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                             {recentQuestions.slice(0, 2).map((q: any) => (
+                                <Link key={q.id} href={`/${lang}/forum/${q.id}`} className="block group">
+                                     <div className="space-y-1">
+                                        <p className="font-semibold text-sm group-hover:text-primary transition-colors">{q.title}</p>
+                                        <p className="text-xs text-muted-foreground">por {q.author} • {q.answers} respostas</p>
+                                     </div>
+                                </Link>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )}
+
             </aside>
         </div>
       </div>
