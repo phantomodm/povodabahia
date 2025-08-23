@@ -11,6 +11,7 @@ import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { db } from '@/lib/firebase-admin';
+import { default as fetch } from 'node-fetch';
 
 export async function generateRandomVideo(): Promise<{ videoId: string, prompt: string }> {
   return generateRandomVideoFlow();
@@ -65,7 +66,9 @@ const generateRandomVideoFlow = ai.defineFlow(
     }
     
     // 5. Download and re-encode video as a data URI
-    const response = await fetch(`${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`);
+    const response = await fetch(videoPart.media.url, {
+      headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY! },
+    });
     if (!response.ok || !response.body) {
         throw new Error(`Failed to download video from generated URL. Status: ${response.status}`);
     }

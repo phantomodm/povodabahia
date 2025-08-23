@@ -13,6 +13,7 @@ import { z } from 'genkit';
 import { db } from '@/lib/firebase-admin';
 import { discoverLocationTool } from '../tools/discovery';
 import { logError } from '@/app/actions/logging';
+import { default as fetch } from 'node-fetch';
 
 const GenerateDiscoveryVideoInputSchema = z.object({
     city: z.string().describe("The city to generate a discovery video for, e.g., 'Ilhéus, Bahia, Brazil'"),
@@ -88,7 +89,9 @@ const generateDiscoveryVideoFlow = ai.defineFlow(
         }
         
         // 4. Download and re-encode video as a data URI
-        const response = await fetch(`${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`);
+        const response = await fetch(videoPart.media.url, {
+          headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY! },
+        });
         if (!response.ok || !response.body) {
             throw new Error(`Failed to download video from generated URL. Status: ${response.status}`);
         }

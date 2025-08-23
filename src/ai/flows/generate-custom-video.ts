@@ -12,6 +12,8 @@ import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { logError } from '@/app/actions/logging';
+import { default as fetch } from 'node-fetch';
+
 
 const GenerateCustomVideoInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate a video from.'),
@@ -67,7 +69,9 @@ const generateCustomVideoFlow = ai.defineFlow(
             throw new Error('Generated content did not contain a video.');
         }
         
-        const response = await fetch(`${videoPart.media.url}&key=${process.env.GEMINI_API_KEY}`);
+        const response = await fetch(videoPart.media.url, {
+          headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY! },
+        });
         if (!response.ok || !response.body) {
             throw new Error(`Failed to download video from generated URL. Status: ${response.status}`);
         }
