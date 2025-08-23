@@ -149,7 +149,7 @@ export default function JournalismPage() {
   const [reports, setReports] = useState<any[]>([]);
   const [promotions, setPromotions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const { location, loading: locationLoading } = useLocation();
+  const { city, location, loading: locationLoading } = useLocation();
 
   useEffect(() => {
     async function fetchData() {
@@ -158,7 +158,7 @@ export default function JournalismPage() {
       const [dict, reportsData, promotionsData] = await Promise.all([
         getDictionary(lang),
         getReports(),
-        getPromotions(location)
+        getPromotions(location, city)
       ]);
       setDictionary(dict);
       setReports(reportsData);
@@ -166,7 +166,7 @@ export default function JournalismPage() {
       setLoading(false);
     }
     fetchData();
-  }, [lang, location, locationLoading]);
+  }, [lang, location, locationLoading, city]);
   
   if (loading || !dictionary) {
     return (

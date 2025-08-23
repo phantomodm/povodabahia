@@ -20,7 +20,8 @@ const PromotionSchema = z.object({
   startDate: z.coerce.date({ required_error: "A data de início é obrigatória." }),
   endDate: z.coerce.date({ required_error: "A data de término é obrigatória." }),
   targetingCategory: z.string().optional(),
-  targetingScope: z.enum(['local', 'global']).default('local'),
+  targetingScope: z.enum(['local', 'global', 'city']).default('local'),
+  targetingCities: z.array(z.string()).optional(),
   paymentIntentId: z.string().optional(),
 }).refine(data => data.endDate > data.startDate, {
   message: "A data de término deve ser posterior à data de início.",
@@ -33,6 +34,8 @@ export async function createPromotion(formData: FormData) {
       return { error: "Usuário não autenticado." };
   }
   
+  const targetingCities = formData.getAll('targetingCities').map(String).filter(c => c.trim() !== '');
+
   const data = {
     productId: formData.get("productId"),
     dailyBudget: formData.get("dailyBudget"),
@@ -40,6 +43,7 @@ export async function createPromotion(formData: FormData) {
     endDate: new Date(formData.get("endDate") as string),
     targetingCategory: formData.get("targetingCategory") || undefined,
     targetingScope: formData.get("targetingScope"),
+    targetingCities: targetingCities,
     paymentIntentId: formData.get("paymentIntentId") || undefined,
   }
 
@@ -104,7 +108,7 @@ type Coords = {
     longitude: number;
 }
 
-export async function getPromotions(userCoords?: Coords) {
+export async function getPromotions(userCoords?: Coords, userCity?: string) {
     const user = await getAuthenticatedUser();
     const userProfile = user ? await getUserProfile(user.uid) : null;
     const userInterests = userProfile?.interests || [];
@@ -140,22 +144,28 @@ export async function getPromotions(userCoords?: Coords) {
         
         let availablePromos = allPromos.filter(Boolean) as (typeof allPromos[0] & {})[];
 
-        if (userCoords) {
-            availablePromos = availablePromos.filter(promo => {
-                if (promo.targetingScope === 'global') {
+        availablePromos = availablePromos.filter(promo => {
+            switch(promo.targetingScope) {
+                case 'global':
                     return true;
-                }
-                if (!promo.productGeohash) return false; 
-                try {
-                    const adCoords = Geohash.decode(promo.productGeohash);
-                    const distance = getHaversineDistance(userCoords, adCoords);
-                    return distance <= adRadiusKm;
-                } catch (e) {
-                    console.error(`Invalid geohash for promo ${promo.id}`, e);
-                    return false;
-                }
-            });
-        }
+                case 'city':
+                    // User's city must be in the list of targeted cities (case-insensitive)
+                    return userCity && promo.targetingCities?.map((c: string) => c.toLowerCase()).includes(userCity.toLowerCase());
+                case 'local':
+                default:
+                    // Default to local if scope is not set or is 'local'
+                    if (!userCoords) return false; // Can't serve local ads without user location
+                    if (!promo.productGeohash) return false; 
+                    try {
+                        const adCoords = Geohash.decode(promo.productGeohash);
+                        const distance = getHaversineDistance(userCoords, adCoords);
+                        return distance <= adRadiusKm;
+                    } catch (e) {
+                        console.error(`Invalid geohash for promo ${promo.id}`, e);
+                        return false;
+                    }
+            }
+        });
         
         const targetedPromos = availablePromos.filter(p => p?.targetingCategory && userInterests.includes(p.targetingCategory));
         const genericPromos = availablePromos.filter(p => !p?.targetingCategory);

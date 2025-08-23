@@ -54,7 +54,8 @@ if (typeof window !== 'undefined') {
       "maintenance_mode_enabled": false,
       "povo_pay_enabled": true,
       "ad_serving_radius_km": 25,
-      "global_ad_rate_multiplier": 1.5,
+      "global_ad_rate_multiplier": 2.5,
+      "targeted_city_ad_rate_multiplier": 1.5,
 
       // --- Dating Module ---
       "dating_enabled": true,

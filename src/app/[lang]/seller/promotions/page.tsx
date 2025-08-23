@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Megaphone, PlusCircle, X, CheckCircle, Globe, MapPin, Info } from "lucide-react";
+import { Megaphone, PlusCircle, X, CheckCircle, Globe, MapPin, Info, Users, XCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,10 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
     const [isPending, startTransition] = useTransition();
     const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
     const [paymentSucceeded, setPaymentSucceeded] = useState(false);
+    
+    // New state for city targeting
+    const [targetingCities, setTargetingCities] = useState<string[]>([]);
+    const [currentCity, setCurrentCity] = useState('');
 
     const handleDetailsSubmit = async (formData: FormData) => {
         const promotionDetails = {
@@ -49,8 +53,9 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
             startDate: new Date(formData.get("startDate") as string),
             endDate: new Date(formData.get("endDate") as string),
             targetingCategory: formData.get("targetingCategory") as string,
-            targetingScope: formData.get("targetingScope") as 'local' | 'global',
+            targetingScope: formData.get("targetingScope") as 'local' | 'global' | 'city',
             imageFile: formData.get('image') as File,
+            targetingCities: targetingCities,
         };
 
         setDetails(promotionDetails);
@@ -62,7 +67,8 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                     promotionDetails.startDate,
                     promotionDetails.endDate,
                     promotionDetails.productId,
-                    promotionDetails.targetingScope
+                    promotionDetails.targetingScope,
+                    promotionDetails.targetingCities
                 );
                 if (result.clientSecret) {
                     setClientSecret(result.clientSecret);
@@ -99,7 +105,11 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
         } else if (paymentIntent && paymentIntent.status === 'succeeded') {
             const formData = new FormData();
             Object.entries(details).forEach(([key, value]) => {
-                if (value) formData.append(key, value as any);
+                if (key === 'targetingCities' && Array.isArray(value)) {
+                    value.forEach(city => formData.append('targetingCities', city));
+                } else if (value) {
+                    formData.append(key, value as any);
+                }
             });
             formData.append('paymentIntentId', paymentIntent.id);
             await createPromotion(formData);
@@ -137,6 +147,17 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
             </div>
         )
     }
+    
+    const addCity = () => {
+        if (currentCity && !targetingCities.includes(currentCity)) {
+            setTargetingCities([...targetingCities, currentCity]);
+            setCurrentCity('');
+        }
+    };
+
+    const removeCity = (cityToRemove: string) => {
+        setTargetingCities(targetingCities.filter(city => city !== cityToRemove));
+    };
 
     return (
         <>
@@ -180,7 +201,7 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                     </div>
                      <div className="space-y-2">
                         <Label>Alcance do Anúncio</Label>
-                        <RadioGroup name="targetingScope" defaultValue="local" className="flex gap-4">
+                        <RadioGroup name="targetingScope" defaultValue="local" className="grid grid-cols-1 md:grid-cols-3 gap-2">
                             <Label htmlFor="scope-local" className="flex items-center gap-2 p-3 border rounded-md has-[:checked]:border-primary flex-1 cursor-pointer">
                                 <RadioGroupItem value="local" id="scope-local" />
                                 <MapPin className="w-5 h-5 text-blue-500"/>
@@ -189,16 +210,46 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                                     <p className="text-xs text-muted-foreground">Alcança usuários perto de você.</p>
                                 </div>
                             </Label>
+                            <Label htmlFor="scope-city" className="flex items-center gap-2 p-3 border rounded-md has-[:checked]:border-primary flex-1 cursor-pointer">
+                                <RadioGroupItem value="city" id="scope-city" />
+                                <Users className="w-5 h-5 text-purple-500"/>
+                                 <div>
+                                    <p className="font-semibold">Cidades</p>
+                                    <p className="text-xs text-muted-foreground">Alcança cidades específicas.</p>
+                                </div>
+                            </Label>
                              <Label htmlFor="scope-global" className="flex items-center gap-2 p-3 border rounded-md has-[:checked]:border-primary flex-1 cursor-pointer">
                                 <RadioGroupItem value="global" id="scope-global" />
                                 <Globe className="w-5 h-5 text-green-500"/>
                                  <div>
                                     <p className="font-semibold">Global</p>
-                                    <p className="text-xs text-muted-foreground">Alcança todos os usuários. (Custo maior)</p>
+                                    <p className="text-xs text-muted-foreground">Alcança todos os usuários.</p>
                                 </div>
                             </Label>
                         </RadioGroup>
                     </div>
+
+                    <div className="space-y-2">
+                        <Label>Cidades Alvo</Label>
+                         <div className="flex gap-2">
+                           <Input 
+                               value={currentCity}
+                               onChange={(e) => setCurrentCity(e.target.value)}
+                               placeholder="Ex: Ilhéus"
+                           />
+                           <Button type="button" onClick={addCity}>Adicionar</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            {targetingCities.map(city => (
+                                <Badge key={city} variant="secondary">
+                                    {city}
+                                    <button type="button" onClick={() => removeCity(city)} className="ml-1.5"><XCircle className="h-4 w-4"/></button>
+                                </Badge>
+                            ))}
+                        </div>
+                    </div>
+
+
                      <div className="space-y-2">
                         <Label htmlFor="targetingCategory">Público-Alvo (Opcional)</Label>
                         <Select name="targetingCategory">
@@ -306,7 +357,7 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                 <CardContent className="text-sm text-muted-foreground space-y-2">
                     <p>Nossas campanhas são cobradas com base em um <strong>orçamento diário</strong> definido por você. O valor total da campanha é calculado multiplicando seu orçamento diário pelo número de dias da campanha.</p>
                     <p>O pagamento do valor total é realizado no momento da criação da campanha via Stripe.</p>
-                    <p><strong>Alcance Global:</strong> Campanhas com alcance "Global" têm um custo maior, refletido por um multiplicador sobre o valor total, para compensar a maior exposição.</p>
+                    <p><strong>Alcance Global & por Cidade:</strong> Campanhas com alcance "Global" ou "Cidades" têm um custo maior, refletido por um multiplicador sobre o valor total, para compensar a maior exposição.</p>
                 </CardContent>
             </Card>
 
@@ -335,9 +386,12 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                                     <TableCell className="font-medium">{promo.productName}</TableCell>
                                     <TableCell>
                                         <Badge variant={promo.targetingScope === 'global' ? 'default' : 'secondary'}>
-                                            {promo.targetingScope === 'global' ? <Globe className="w-3 h-3 mr-1" /> : <MapPin className="w-3 h-3 mr-1" />}
-                                            {promo.targetingScope === 'global' ? 'Global' : 'Local'}
+                                            {promo.targetingScope === 'global' ? <Globe className="w-3 h-3 mr-1" /> : (promo.targetingScope === 'city' ? <Users className="w-3 h-3 mr-1" /> : <MapPin className="w-3 h-3 mr-1" />) }
+                                            {promo.targetingScope === 'global' ? 'Global' : (promo.targetingScope === 'city' ? 'Cidades' : 'Local')}
                                         </Badge>
+                                        {promo.targetingScope === 'city' && (
+                                            <p className="text-xs text-muted-foreground truncate max-w-xs">{promo.targetingCities.join(', ')}</p>
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         {format(promo.startDate.toDate(), 'dd/MM/yy')} - {format(promo.endDate.toDate(), 'dd/MM/yy')}

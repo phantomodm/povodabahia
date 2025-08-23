@@ -214,7 +214,8 @@ export async function createPaymentIntentForPromotion(
     startDate: Date,
     endDate: Date,
     productId: string,
-    targetingScope: 'local' | 'global'
+    targetingScope: 'local' | 'global' | 'city',
+    targetingCities?: string[]
 ) {
     const user = await getAuthenticatedUser();
     if (!user) {
@@ -225,8 +226,15 @@ export async function createPaymentIntentForPromotion(
         const stripe = await getStripe();
         
         const config = await remoteConfig.getTemplate();
-        const multiplier = Number(config.parameters.global_ad_rate_multiplier.defaultValue?.value || '1.5');
-        const finalMultiplier = targetingScope === 'global' ? multiplier : 1;
+        const globalMultiplier = Number(config.parameters.global_ad_rate_multiplier.defaultValue?.value || '1.5');
+        const cityMultiplier = Number(config.parameters.targeted_city_ad_rate_multiplier.defaultValue?.value || '1.2');
+
+        let finalMultiplier = 1.0;
+        if (targetingScope === 'global') {
+            finalMultiplier = globalMultiplier;
+        } else if (targetingScope === 'city') {
+            finalMultiplier = cityMultiplier;
+        }
 
         const oneDay = 24 * 60 * 60 * 1000;
         const durationDays = Math.round(Math.abs((endDate.getTime() - startDate.getTime()) / oneDay)) + 1;
@@ -247,6 +255,7 @@ export async function createPaymentIntentForPromotion(
                 dailyBudget,
                 durationDays,
                 targetingScope,
+                targetingCities: targetingCities?.join(','),
                 multiplier: finalMultiplier
             },
             automatic_payment_methods: {
