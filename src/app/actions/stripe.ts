@@ -9,6 +9,7 @@ import Stripe from 'stripe';
 import { CartItem } from '@/hooks/use-cart.tsx';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { accessSecret } from '@/lib/secrets';
+import { remoteConfig } from '@/lib/firebase-admin';
 
 
 let stripe: Stripe;
@@ -212,7 +213,8 @@ export async function createPaymentIntentForPromotion(
     dailyBudget: number,
     startDate: Date,
     endDate: Date,
-    productId: string
+    productId: string,
+    targetingScope: 'local' | 'global'
 ) {
     const user = await getAuthenticatedUser();
     if (!user) {
@@ -222,9 +224,13 @@ export async function createPaymentIntentForPromotion(
     try {
         const stripe = await getStripe();
         
+        const config = await remoteConfig.getTemplate();
+        const multiplier = Number(config.parameters.global_ad_rate_multiplier.defaultValue?.value || '1.5');
+        const finalMultiplier = targetingScope === 'global' ? multiplier : 1;
+
         const oneDay = 24 * 60 * 60 * 1000;
         const durationDays = Math.round(Math.abs((endDate.getTime() - startDate.getTime()) / oneDay)) + 1;
-        const totalAmount = dailyBudget * durationDays;
+        const totalAmount = dailyBudget * durationDays * finalMultiplier;
         const amountInCents = Math.round(totalAmount * 100);
         
         if (amountInCents <= 50) { // Stripe has minimum charge amounts
@@ -239,7 +245,9 @@ export async function createPaymentIntentForPromotion(
                 productId: productId,
                 type: 'seller_promotion',
                 dailyBudget,
-                durationDays
+                durationDays,
+                targetingScope,
+                multiplier: finalMultiplier
             },
             automatic_payment_methods: {
                 enabled: true,

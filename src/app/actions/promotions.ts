@@ -20,6 +20,7 @@ const PromotionSchema = z.object({
   startDate: z.coerce.date({ required_error: "A data de início é obrigatória." }),
   endDate: z.coerce.date({ required_error: "A data de término é obrigatória." }),
   targetingCategory: z.string().optional(),
+  targetingScope: z.enum(['local', 'global']).default('local'),
   paymentIntentId: z.string().optional(),
 }).refine(data => data.endDate > data.startDate, {
   message: "A data de término deve ser posterior à data de início.",
@@ -38,6 +39,7 @@ export async function createPromotion(formData: FormData) {
     startDate: new Date(formData.get("startDate") as string),
     endDate: new Date(formData.get("endDate") as string),
     targetingCategory: formData.get("targetingCategory") || undefined,
+    targetingScope: formData.get("targetingScope"),
     paymentIntentId: formData.get("paymentIntentId") || undefined,
   }
 
@@ -107,14 +109,12 @@ export async function getPromotions(userCoords?: Coords) {
     const userProfile = user ? await getUserProfile(user.uid) : null;
     const userInterests = userProfile?.interests || [];
     
-    // Fetch ad serving radius from Remote Config
     const config = await adminRemoteConfig.getTemplate();
     const adRadiusKm = Number(config.parameters.ad_serving_radius_km.defaultValue?.value || '25');
 
     try {
         const promotionsSnapshot = await db.collection("promotions")
             .where("status", "==", "active")
-            // In a real app, you'd also filter by date here
             .orderBy("createdAt", "desc")
             .get();
         
@@ -122,7 +122,6 @@ export async function getPromotions(userCoords?: Coords) {
             return [];
         }
 
-        // 1. Fetch all promotions and associated product data
         const allPromos = await Promise.all(promotionsSnapshot.docs.map(async (promoDoc) => {
             const promoData = promoDoc.data();
             const productDoc = await db.collection("products").doc(promoData.productId).get();
@@ -132,20 +131,21 @@ export async function getPromotions(userCoords?: Coords) {
             return {
                 id: promoDoc.id,
                 ...promoData,
-                productGeohash: productData.geohash, // Assuming product has a geohash
+                productGeohash: productData.geohash,
                 productName: productData.name,
                 productImageUrl: productData.imageUrl,
                 productSeller: productData.seller,
             };
         }));
         
-        // 2. Filter out nulls (promotions for deleted products)
-        let availablePromos = allPromos.filter(Boolean);
+        let availablePromos = allPromos.filter(Boolean) as (typeof allPromos[0] & {})[];
 
-        // 3. Filter by location if user coordinates are provided
         if (userCoords) {
             availablePromos = availablePromos.filter(promo => {
-                if (!promo?.productGeohash) return false;
+                if (promo.targetingScope === 'global') {
+                    return true;
+                }
+                if (!promo.productGeohash) return false; 
                 try {
                     const adCoords = Geohash.decode(promo.productGeohash);
                     const distance = getHaversineDistance(userCoords, adCoords);
@@ -157,16 +157,13 @@ export async function getPromotions(userCoords?: Coords) {
             });
         }
         
-        // 4. Separate into targeted and generic promotions
         const targetedPromos = availablePromos.filter(p => p?.targetingCategory && userInterests.includes(p.targetingCategory));
         const genericPromos = availablePromos.filter(p => !p?.targetingCategory);
 
-        // 5. Prioritize targeted ads, then fill with generic ones
         const finalPromos = [...targetedPromos, ...genericPromos];
         
         if (finalPromos.length === 0) return [];
         
-        // 6. Increment impressions and calculate CTR for the final list
         const promotionUpdates: Promise<any>[] = [];
         const processedPromos = finalPromos.map(promo => {
             if (!promo) return null;

@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Megaphone, PlusCircle, X, CheckCircle } from "lucide-react";
+import { Megaphone, PlusCircle, X, CheckCircle, Globe, MapPin, Info } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ import { createPaymentIntentForPromotion } from "@/app/actions/stripe";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { LoaderCircle } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -48,6 +49,7 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
             startDate: new Date(formData.get("startDate") as string),
             endDate: new Date(formData.get("endDate") as string),
             targetingCategory: formData.get("targetingCategory") as string,
+            targetingScope: formData.get("targetingScope") as 'local' | 'global',
             imageFile: formData.get('image') as File,
         };
 
@@ -59,7 +61,8 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                     promotionDetails.dailyBudget,
                     promotionDetails.startDate,
                     promotionDetails.endDate,
-                    promotionDetails.productId
+                    promotionDetails.productId,
+                    promotionDetails.targetingScope
                 );
                 if (result.clientSecret) {
                     setClientSecret(result.clientSecret);
@@ -176,13 +179,34 @@ function CreatePromotionDialog({ products, dictionary }: { products: any[], dict
                         </div>
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="targetingCategory">Categoria de Interesse (Opcional)</Label>
+                        <Label>Alcance do Anúncio</Label>
+                        <RadioGroup name="targetingScope" defaultValue="local" className="flex gap-4">
+                            <Label htmlFor="scope-local" className="flex items-center gap-2 p-3 border rounded-md has-[:checked]:border-primary flex-1 cursor-pointer">
+                                <RadioGroupItem value="local" id="scope-local" />
+                                <MapPin className="w-5 h-5 text-blue-500"/>
+                                <div>
+                                    <p className="font-semibold">Local</p>
+                                    <p className="text-xs text-muted-foreground">Alcança usuários perto de você.</p>
+                                </div>
+                            </Label>
+                             <Label htmlFor="scope-global" className="flex items-center gap-2 p-3 border rounded-md has-[:checked]:border-primary flex-1 cursor-pointer">
+                                <RadioGroupItem value="global" id="scope-global" />
+                                <Globe className="w-5 h-5 text-green-500"/>
+                                 <div>
+                                    <p className="font-semibold">Global</p>
+                                    <p className="text-xs text-muted-foreground">Alcança todos os usuários. (Custo maior)</p>
+                                </div>
+                            </Label>
+                        </RadioGroup>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="targetingCategory">Público-Alvo (Opcional)</Label>
                         <Select name="targetingCategory">
                             <SelectTrigger>
                                 <SelectValue placeholder="Segmentar para um interesse específico" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="null">Nenhuma (Geral)</SelectItem>
+                                <SelectItem value="null">Nenhum (Geral)</SelectItem>
                                 {PRODUCT_CATEGORIES.map((category) => (
                                     <SelectItem key={category} value={category}>{category}</SelectItem>
                                 ))}
@@ -264,7 +288,7 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                             {t.create_new_promotion}
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="max-w-2xl">
                         <Elements stripe={stripePromise}>
                             <CreatePromotionDialog products={products} dictionary={dictionary}/>
                         </Elements>
@@ -272,6 +296,20 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                 </Dialog>
             </div>
             
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                       <Info className="w-5 h-5 text-blue-500" />
+                        Como Funciona a Cobrança
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground space-y-2">
+                    <p>Nossas campanhas são cobradas com base em um <strong>orçamento diário</strong> definido por você. O valor total da campanha é calculado multiplicando seu orçamento diário pelo número de dias da campanha.</p>
+                    <p>O pagamento do valor total é realizado no momento da criação da campanha via Stripe.</p>
+                    <p><strong>Alcance Global:</strong> Campanhas com alcance "Global" têm um custo maior, refletido por um multiplicador sobre o valor total, para compensar a maior exposição.</p>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <CardTitle>{t.table_title}</CardTitle>
@@ -282,7 +320,7 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t.table_headers.product}</TableHead>
-                                <TableHead>{t.table_headers.status}</TableHead>
+                                <TableHead>Alcance</TableHead>
                                 <TableHead>{t.table_headers.period}</TableHead>
                                 <TableHead>{t.table_headers.budget}</TableHead>
                                 <TableHead>Público</TableHead>
@@ -295,9 +333,14 @@ export default function SellerPromotionsPage({ params: { lang } }: { params: { l
                             {promotions.length > 0 ? promotions.map((promo: any) => (
                                 <TableRow key={promo.id}>
                                     <TableCell className="font-medium">{promo.productName}</TableCell>
-                                    <TableCell><Badge>{promo.status}</Badge></TableCell>
                                     <TableCell>
-                                        {format(promo.startDate.toDate(), 'dd/MM/yyyy')} - {format(promo.endDate.toDate(), 'dd/MM/yyyy')}
+                                        <Badge variant={promo.targetingScope === 'global' ? 'default' : 'secondary'}>
+                                            {promo.targetingScope === 'global' ? <Globe className="w-3 h-3 mr-1" /> : <MapPin className="w-3 h-3 mr-1" />}
+                                            {promo.targetingScope === 'global' ? 'Global' : 'Local'}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        {format(promo.startDate.toDate(), 'dd/MM/yy')} - {format(promo.endDate.toDate(), 'dd/MM/yy')}
                                     </TableCell>
                                     <TableCell>R$ {promo.dailyBudget.toFixed(2)}</TableCell>
                                     <TableCell>

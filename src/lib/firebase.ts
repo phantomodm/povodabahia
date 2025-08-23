@@ -54,6 +54,7 @@ if (typeof window !== 'undefined') {
       "maintenance_mode_enabled": false,
       "povo_pay_enabled": true,
       "ad_serving_radius_km": 25,
+      "global_ad_rate_multiplier": 1.5,
 
       // --- Dating Module ---
       "dating_enabled": true,
@@ -73,7 +74,7 @@ if (typeof window !== 'undefined') {
       // --- Marketplace Module ---
       "marketplace_enabled": true,
       "marketplace_seller_dashboard_enabled": true,
-      "seller_promotion_pay_at_creation_enabled": false,
+      "seller_promotion_pay_at_creation_enabled": true,
 
       // --- Community & Social Modules ---
       "journalism_enabled": true,
