@@ -1,4 +1,5 @@
 
+
 "use server";
 
 import { db } from '@/lib/firebase-admin';
@@ -7,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { moderateContent } from '@/ai/flows/moderate-content';
+import { remoteConfig } from '@/lib/firebase-admin';
 
 const QuestionSchema = z.object({
   title: z.string().min(10, "O título precisa ter pelo menos 10 caracteres."),
@@ -54,6 +56,18 @@ export async function createQuestion(formData: FormData) {
 }
 
 export async function getQuestions(geohash?: string) {
+    const config = await remoteConfig.getTemplate();
+    const devModeParam = config.parameters.dev_mode_enabled;
+    const isDevMode = devModeParam?.defaultValue?.value === 'true';
+
+    if (isDevMode) {
+        console.log("DEV MODE: Returning hardcoded questions for tourism page.");
+        return [
+            { id: 'q1', title: 'Onde comer a melhor moqueca perto do Pelourinho?', author: 'Ana B.', answers: 12, createdAt: new Date().toISOString() },
+            { id: 'q2', title: 'Dicas de segurança para o Carnaval 2025?', author: 'Marcos V.', answers: 45, createdAt: new Date().toISOString() }
+        ];
+    }
+    
     try {
         let query: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = db.collection("questions");
 
