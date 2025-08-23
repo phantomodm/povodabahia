@@ -50,7 +50,7 @@ if (typeof window !== 'undefined') {
     // Default values for all feature flags and app settings
     remoteConfig.defaultConfig = {
       // General App Settings
-      "dev_mode_enabled": true, // NEW: Use hardcoded data when true
+      "dev_mode_enabled": true,
       "maintenance_mode_enabled": false,
       "povo_pay_enabled": true,
 
