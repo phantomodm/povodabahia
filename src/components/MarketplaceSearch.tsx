@@ -2,7 +2,7 @@
 'use client';
 
 import { useRouter } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Command,
   CommandEmpty,
@@ -11,20 +11,12 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { Input } from "./ui/input";
 import Image from "next/image";
-import { Search } from "lucide-react";
 import { Locale } from "@/i18n-config";
 
 
 export function MarketplaceSearch({ products, lang, dictionary }: { products: any[], lang: Locale, dictionary: any }) {
     const router = useRouter();
-    const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
     
     const t = dictionary.market;
@@ -39,26 +31,22 @@ export function MarketplaceSearch({ products, lang, dictionary }: { products: an
 
     const handleSelect = (productId: string) => {
         router.push(`/${lang}/market/${productId}`);
-        setOpen(false);
+        setSearch("");
     };
+    
+    const showResults = search && filteredProducts.length > 0;
 
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder={t.searchPlaceholder}
-                        className="pl-10 h-12 text-base"
-                    />
-                </div>
-            </PopoverTrigger>
-            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <Command>
-                    <CommandInput placeholder={t.searchPlaceholder} value={search} onValueChange={setSearch} />
-                    <CommandList>
+        <div className="w-full relative">
+            <Command className="overflow-visible">
+                <CommandInput 
+                    placeholder={t.searchPlaceholder} 
+                    value={search} 
+                    onValueChange={setSearch} 
+                    className="h-12 text-base"
+                />
+                {showResults && (
+                    <CommandList className="absolute top-full mt-2 w-full rounded-lg border bg-background shadow-lg z-20">
                         <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
                         <CommandGroup>
                             {filteredProducts.map((product) => (
@@ -81,8 +69,8 @@ export function MarketplaceSearch({ products, lang, dictionary }: { products: an
                             ))}
                         </CommandGroup>
                     </CommandList>
-                </Command>
-            </PopoverContent>
-        </Popover>
+                )}
+            </Command>
+        </div>
     );
 }

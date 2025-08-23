@@ -301,8 +301,10 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                 {isSellerView && <CreateProductDialog dictionary={dictionary} />}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2">
-                <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
+            <div className="flex flex-row gap-2">
+                <div className="flex-grow">
+                  <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
+                </div>
                 <MarketplaceFilters filters={filters} onFilterChange={setFilters} />
             </div>
 
