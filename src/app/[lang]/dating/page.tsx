@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -6,6 +8,8 @@ import { Locale } from "@/i18n-config";
 import { Check, Heart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { useEffect, useState } from "react";
 
 const Plan = ({
   plan,
@@ -55,21 +59,43 @@ const Plan = ({
   </Card>
 );
 
-export default async function DatingPage({ params: { lang } }: { params: { lang: Locale }}) {
-  const dictionary = await getDictionary(lang);
+export default function DatingPage({ params: { lang } }: { params: { lang: Locale }}) {
+  const [dictionary, setDictionary] = useState<any>(null);
+  const caminhosConectadosEnabled = useFeatureFlag('dating_caminhos_conectados_enabled');
+
+  useEffect(() => {
+    const fetchDict = async () => {
+        const d = await getDictionary(lang);
+        setDictionary(d);
+    }
+    fetchDict();
+  }, [lang]);
+
+  if (!dictionary) {
+      return <div>Carregando...</div>
+  }
+
   const t = dictionary.dating;
+
+  const essentialPlanFeatures = t.essentialPlan.features;
+
+  const premiumPlanFeatures = [
+      ...t.premiumPlan.base_features,
+      ...(caminhosConectadosEnabled ? [t.premiumPlan.connected_paths_feature] : []),
+      ...t.premiumPlan.other_features,
+  ];
 
   const essentialPlan = {
     title: t.essentialPlan.title,
     price: t.essentialPlan.price,
-    features: t.essentialPlan.features,
+    features: essentialPlanFeatures,
     action: t.essentialPlan.action
   };
 
   const premiumPlan = {
     title: t.premiumPlan.title,
     price: t.premiumPlan.price,
-    features: t.premiumPlan.features,
+    features: premiumPlanFeatures,
     action: t.premiumPlan.action,
     popular: t.premiumPlan.popular
   };

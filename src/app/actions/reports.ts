@@ -115,19 +115,19 @@ export async function createReport(formData: FormData) {
 }
 
 export async function getReports() {
-    const config = await remoteConfig.getTemplate();
-    const devModeParam = config.parameters.dev_mode_enabled;
-    const isDevMode = devModeParam?.defaultValue?.value === 'true';
-
-    if (isDevMode) {
-        console.log("DEV MODE: Returning hardcoded reports for tourism page.");
-        return [
-            { id: 'report1', title: 'Festival de Verão de Salvador: Um Guia Completo', category: 'Cultura', createdAt: new Date().toISOString() },
-            { id: 'report2', title: 'Novas ciclovias na Orla: O que muda para moradores e turistas', category: 'Cidade', createdAt: new Date().toISOString() }
-        ];
-    }
-    
     try {
+        const template = await remoteConfig.getTemplate();
+        const devModeParam = template.parameters.dev_mode_enabled;
+        const isDevMode = devModeParam?.defaultValue?.value === 'true';
+
+        if (isDevMode) {
+            console.log("DEV MODE: Returning hardcoded reports for tourism page.");
+            return [
+                { id: 'report1', title: 'Festival de Verão de Salvador: Um Guia Completo', category: 'Cultura', createdAt: new Date().toISOString() },
+                { id: 'report2', title: 'Novas ciclovias na Orla: O que muda para moradores e turistas', category: 'Cidade', createdAt: new Date().toISOString() }
+            ];
+        }
+    
         const snapshot = await db.collection("reports").orderBy("createdAt", "desc").get();
         if (snapshot.empty) {
             return [];

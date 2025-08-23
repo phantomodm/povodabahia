@@ -176,10 +176,12 @@
             "price": "R$ 15,00 /mês",
             "popular": "Mais Popular",
             "action": "Assinar Premium",
-            "features": [
+            "base_features": [
                 "Tudo do Plano Essencial, MAIS:",
-                "Curtidas e descartes ilimitados.",
-                "Exclusivo: 'Caminhos Conectados' - veja com quem você cruza no dia a dia.",
+                "Curtidas e descartes ilimitados."
+            ],
+            "connected_paths_feature": "Exclusivo: 'Caminhos Conectados' - veja com quem você cruza no dia a dia.",
+            "other_features": [
                 "5 Super Curtidas por dia para se destacar.",
                 "Veja quem te curtiu antes mesmo do match.",
                 "Filtros de busca avançados (hobbies, estilo de vida, etc.).",
