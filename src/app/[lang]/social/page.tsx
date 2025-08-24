@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { sanitizeAndLinkify } from "@/lib/sanitize";
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
-import type { DocumentSnapshot } from 'firebase-admin/firestore';
+import type { DocumentSnapshot } from 'firebase/firestore';
 import { getPromotions } from "@/app/actions/promotions";
 import { SponsoredContent } from "@/components/SponsoredContent";
 import Link from "next/link";
@@ -220,7 +220,7 @@ export default function SocialPage() {
     setLastDoc(newLastDoc);
     setHasMore(newPosts.length > 0);
     setLoadingMore(false);
-  }, [hasMore, loadingMore, geohash, lastDoc]);
+  }, [hasMore, loadingMore, geohash]);
 
   const { ref } = useIntersectionObserver({
       onIntersect: loadMorePosts,
