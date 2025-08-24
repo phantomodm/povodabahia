@@ -52,7 +52,6 @@ export function SellerSidebar({
     { id: "requests", label: t.requests, icon: FileText, href: "/seller/requests" },
     { id: "promotions", icon: Megaphone, href: "/seller/promotions" },
     { id: "coupons", label: t.coupons, icon: TicketPercent, href: "/seller/coupons" },
-    { id: "sales", icon: LineChart, href: "/seller/sales" },
     { id: "settings", icon: Settings, href: "/seller/settings" },
     { id: "subscription", icon: CreditCard, href: "/seller/subscription" },
     { id: "support", icon: LifeBuoy, href: "/seller/support" },
