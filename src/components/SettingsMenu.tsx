@@ -17,11 +17,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Settings, Building, Map, Languages } from 'lucide-react';
 import { i18n, Locale } from '@/i18n-config';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export function SettingsMenu() {
   const { displayMode, setUserMode, loading } = useLocation();
   const pathName = usePathname();
+  const router = useRouter();
 
   if (loading) {
     return null;
@@ -47,7 +48,7 @@ export function SettingsMenu() {
 
   const handleLangChange = (locale: string) => {
     const newPath = redirectedPathName(locale as Locale);
-    window.location.href = newPath;
+    router.push(newPath);
   };
 
   const modes = [
