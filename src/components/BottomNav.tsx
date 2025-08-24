@@ -10,6 +10,11 @@ import type { getDictionary } from "@/lib/get-dictionary";
 
 export function BottomNav({ lang, dictionary }: { lang: Locale, dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
   const pathname = usePathname();
+  
+  if (!dictionary?.nav) {
+    return null; // Don't render if dictionary is not loaded
+  }
+
   const t = dictionary.nav;
 
   const navItems = [
