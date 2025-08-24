@@ -156,7 +156,7 @@ export async function getPromotions(userCoords?: Coords, userCity?: string) {
                 default:
                     // Default to local if scope is not set or is 'local'
                     if (!userCoords) return false; // Can't serve local ads without user location
-                    if (!promo.productGeohash) return false; 
+                    if (!promo.productGeohash || typeof promo.productGeohash !== 'string') return false; 
                     try {
                         const adCoords = Geohash.decode(promo.productGeohash);
                         const distance = getHaversineDistance(userCoords, adCoords);
