@@ -114,7 +114,8 @@ export async function getPromotions(userCoords?: Coords, userCity?: string) {
     const userInterests = userProfile?.interests || [];
     
     const config = await adminRemoteConfig.getTemplate();
-    const adRadiusKm = Number(config.parameters.ad_serving_radius_km.defaultValue?.value || '25');
+    const adRadiusKmParam = config.parameters.ad_serving_radius_km;
+    const adRadiusKm = adRadiusKmParam ? Number(adRadiusKmParam.defaultValue?.value || '25') : 25;
 
     try {
         const promotionsSnapshot = await db.collection("promotions")
