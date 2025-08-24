@@ -15,11 +15,9 @@ export default async function RootLayout({
 }) {
   const dictionary = await getDictionary(params.lang);
   return (
-    <html lang={params.lang}>
-      <body>
-        {children}
-        <BottomNav lang={params.lang} dictionary={dictionary.nav} />
-      </body>
-    </html>
+    <>
+      {children}
+      <BottomNav lang={params.lang} dictionary={dictionary.nav} />
+    </>
   );
 }
