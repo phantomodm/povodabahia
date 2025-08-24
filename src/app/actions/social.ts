@@ -153,28 +153,8 @@ export async function getPosts(geohash?: string, limitParam: number = 10, startA
         }
 
         const snapshot = await query.get();
-        if (snapshot.empty && !startAfterDoc) {
-             return {
-                posts: [
-                    {
-                        id: 'post1',
-                        content: 'Dia incrível hoje no Porto da Barra! O mar estava perfeito. ☀️ #Salvador #Bahia',
-                        authorId: 'user-bruno',
-                        authorName: 'Bruno Carvalho',
-                        authorAvatar: `https://i.pravatar.cc/150?u=user-bruno`,
-                        authorHandle: '@brunosurfista',
-                        likes: 42,
-                        commentsCount: 2,
-                        geohash: 'd1mz',
-                        createdAt: new Date().toISOString(),
-                        comments: [
-                            { id: 'c1', authorName: 'Alice Santos', authorAvatar: 'https://i.pravatar.cc/150?u=user-alice', content: 'Que foto linda! Deu até vontade de ir.', createdAt: new Date().toISOString() },
-                            { id: 'c2', authorName: 'Carla Paixão', authorAvatar: 'https://i.pravatar.cc/150?u=user-carla', content: 'Amo esse lugar!', createdAt: new Date().toISOString() },
-                        ]
-                    }
-                ],
-                lastDoc: null
-            };
+        if (snapshot.empty) {
+            return { posts: [], lastDoc: null };
         }
 
         const posts = await Promise.all(snapshot.docs.map(async (doc) => {
