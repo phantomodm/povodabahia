@@ -293,7 +293,7 @@ export default function JournalismPage() {
                              <Link key={report.id} href="#" className="block group">
                                 <div className="flex items-start gap-3">
                                     <Image 
-                                        src={report.imageUrl}
+                                        src={report.imageUrl || 'https://placehold.co/80x80'}
                                         alt={report.title}
                                         width={80}
                                         height={80}
@@ -331,4 +331,3 @@ export default function JournalismPage() {
     </MainLayout>
   );
 }
-
