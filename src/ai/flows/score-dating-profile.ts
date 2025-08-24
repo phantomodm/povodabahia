@@ -23,11 +23,13 @@ const UserProfileSchema = z.object({
     socialPreference: z.string(),
     summary: z.string(),
   }).optional(),
+  quizAnswers: z.record(z.string()).optional().describe("A map of quiz question IDs to the user's selected option ID."),
 });
 
 export const ScoreDatingProfileInputSchema = z.object({
   currentUser: UserProfileSchema.describe("The profile of the user who is browsing."),
   candidateUser: UserProfileSchema.describe("The profile of the user being considered as a potential match."),
+  quizQuestions: z.record(z.string()).optional().describe("A map of question IDs to question text, for context."),
 });
 export type ScoreDatingProfileInput = z.infer<typeof ScoreDatingProfileInputSchema>;
 
@@ -50,6 +52,7 @@ Analyze the following factors:
 1.  **Shared Interests**: More shared interests increase the score.
 2.  **Psychological Profile**: Look for complementary life stages, communication styles, and social preferences.
 3.  **Bio Content**: Analyze their bios for shared values, humor, or lifestyle compatibility.
+4.  **Quiz Answers**: Compare their answers to the dating scenario quizzes. Similar or complementary answers indicate higher compatibility.
 
 **Current User Profile:**
 - Name: {{{currentUser.name}}}
@@ -57,6 +60,12 @@ Analyze the following factors:
 - Interests: {{#each currentUser.interests}} {{{this}}}{{/each}}
 - Bio: {{{currentUser.datingBio}}}
 - Psychological Profile: {{{currentUser.psychologicalProfile.summary}}} ({{currentUser.psychologicalProfile.lifeStage}}, {{currentUser.psychologicalProfile.communicationStyle}}, {{currentUser.psychologicalProfile.socialPreference}})
+{{#if currentUser.quizAnswers}}
+- Quiz Answers:
+  {{#each currentUser.quizAnswers}}
+  - Question: {{{lookup ../quizQuestions @key}}} / Answer: {{{this}}}
+  {{/each}}
+{{/if}}
 
 
 **Candidate User Profile:**
@@ -65,6 +74,13 @@ Analyze the following factors:
 - Interests: {{#each candidateUser.interests}} {{{this}}}{{/each}}
 - Bio: {{{candidateUser.datingBio}}}
 - Psychological Profile: {{{candidateUser.psychologicalProfile.summary}}} ({{candidateUser.psychologicalProfile.lifeStage}}, {{candidateUser.psychologicalProfile.communicationStyle}}, {{candidateUser.psychologicalProfile.socialPreference}})
+{{#if candidateUser.quizAnswers}}
+- Quiz Answers:
+  {{#each candidateUser.quizAnswers}}
+  - Question: {{{lookup ../quizQuestions @key}}} / Answer: {{{this}}}
+  {{/each}}
+{{/if}}
+
 
 Provide only the JSON output with the compatibilityScore and justification.
 `
@@ -99,5 +115,3 @@ const scoreDatingProfileFlow = ai.defineFlow(
 export async function scoreDatingProfile(input: ScoreDatingProfileInput): Promise<ScoreDatingProfileOutput> {
   return scoreDatingProfileFlow(input);
 }
-
-    

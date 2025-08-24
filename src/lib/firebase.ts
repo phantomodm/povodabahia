@@ -63,7 +63,26 @@ if (typeof window !== 'undefined') {
       "dating_video_chat_enabled": true,
       "dating_caminhos_conectados_enabled": true,
       "dating_premium_tier_enabled": true,
-      "dating_free_message_limit": 5, // New configurable limit
+      "dating_free_message_limit": 5,
+      "dating_quizzes_json": JSON.stringify([
+        {
+          "id": "q_date_preference",
+          "title": "Preferência de Encontro",
+          "description": "Como você imagina um primeiro encontro ideal?",
+          "questions": [
+            {
+              "id": "q1",
+              "text": "Um primeiro encontro perfeito para mim é:",
+              "options": [
+                { "id": "q1o1", "text": "Um jantar romântico à luz de velas." },
+                { "id": "q1o2", "text": "Um show de música ao vivo ou um barzinho animado." },
+                { "id": "q1o3", "text": "Uma caminhada na praia ou uma trilha na natureza." },
+                { "id": "q1o4", "text": "Uma visita a um museu ou galeria de arte." }
+              ]
+            }
+          ]
+        }
+      ]),
 
       // --- Services Module ---
       "services_enabled": true,

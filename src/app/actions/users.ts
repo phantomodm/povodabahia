@@ -252,3 +252,34 @@ export async function createUserProfile(uid: string, data: { name: string; email
         return { error: 'Failed to create user profile.' };
     }
 }
+
+
+/**
+ * Saves a user's answers to a quiz.
+ * @param answers A map of question IDs to selected option IDs.
+ */
+export async function saveQuizAnswers(answers: Record<string, string>) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return { error: 'Usuário não autenticado.' };
+  }
+
+  if (!answers || Object.keys(answers).length === 0) {
+    return { error: 'Nenhuma resposta fornecida.' };
+  }
+
+  try {
+    const userRef = db.collection('users').doc(user.uid);
+    // We merge the new answers with any existing answers.
+    // The keys are question IDs, so submitting a new answer to an old question will overwrite it.
+    await userRef.set({
+      quizAnswers: answers
+    }, { merge: true });
+
+    revalidatePath(`/[lang]/dating/quizzes`);
+    return { success: true };
+  } catch (error) {
+    await logError(error as Error, { flow: 'saveQuizAnswers', userId: user.uid });
+    return { error: 'Falha ao salvar as respostas.' };
+  }
+}
