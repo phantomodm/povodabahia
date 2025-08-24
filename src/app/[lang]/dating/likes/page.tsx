@@ -1,6 +1,4 @@
 
-'use client';
-
 import type { getDictionary } from "@/lib/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,8 +12,11 @@ import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Heart, Construction } from "lucide-react";
 import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { getDictionary } from "@/lib/get-dictionary";
 
 function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale }) {
+    'use client';
+    
     const { user, loading: authLoading } = useAuth();
     const [userProfile, setUserProfile] = useState<any>(null);
     const [loadingProfile, setLoadingProfile] = useState(true);
@@ -118,9 +119,7 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
     );
 }
 
-// Server Component Wrapper to fetch dictionary
-import { getDictionary } from "@/lib/get-dictionary";
-
+// This is now a pure Server Component.
 export default async function LikesPage({ params: { lang } }: { params: { lang: Locale }}) {
     const dictionary = await getDictionary(lang);
     return <LikesPageClient dictionary={dictionary} lang={lang} />;
