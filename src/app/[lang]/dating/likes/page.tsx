@@ -8,11 +8,12 @@ import { useEffect, useState } from "react";
 import { getUserProfile } from "@/app/actions/users";
 import { getUsersWhoLikedMe } from "@/app/actions/dating";
 import AccessDenied from "@/components/AccessDenied";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Heart } from "lucide-react";
+import { Heart, Construction } from "lucide-react";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
 
 function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<typeof getDictionary>>, lang: Locale }) {
     const { user, loading: authLoading } = useAuth();
@@ -20,10 +21,11 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
     const [loadingProfile, setLoadingProfile] = useState(true);
     const [likes, setLikes] = useState<any[]>([]);
     const [loadingLikes, setLoadingLikes] = useState(true);
+    const premiumEnabled = useFeatureFlag('dating_premium_tier_enabled');
 
     useEffect(() => {
         const fetchProfileAndLikes = async () => {
-            if (user) {
+            if (user && premiumEnabled) {
                 setLoadingProfile(true);
                 setLoadingLikes(true);
                 const profile = await getUserProfile(user.uid);
@@ -43,7 +45,7 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
             }
         };
         fetchProfileAndLikes();
-    }, [user]);
+    }, [user, premiumEnabled]);
 
     const isLoading = authLoading || loadingProfile;
 
@@ -57,6 +59,18 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
             </div>
         );
     }
+    
+    const t = dictionary.dating_likes;
+
+    if (!premiumEnabled) {
+        return (
+            <div className="text-center py-16 text-muted-foreground space-y-4">
+                <Construction className="w-16 h-16 mx-auto" />
+                <h2 className="text-2xl font-bold">Funcionalidade Indisponível</h2>
+                <p>Esta área está temporariamente desativada. Volte mais tarde!</p>
+            </div>
+        )
+    }
 
     const isPremium = userProfile?.subscriptionTier === 'premium';
 
@@ -64,8 +78,6 @@ function LikesPageClient({ dictionary, lang }: { dictionary: Awaited<ReturnType<
         return <AccessDenied dictionary={dictionary.errors} />;
     }
     
-    const t = dictionary.dating_likes;
-
     return (
          <div className="p-4">
             <div className="text-center mb-6">

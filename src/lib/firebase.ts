@@ -56,7 +56,7 @@ if (typeof window !== 'undefined') {
       "ad_serving_radius_km": 25,
       "global_ad_rate_multiplier": 2.5,
       "targeted_city_ad_rate_multiplier": 1.5,
-      "ml_interest_inference_enabled": false,
+      "ml_interest_inference_enabled": true,
 
       // --- Dating Module ---
       "dating_enabled": true,
