@@ -213,7 +213,7 @@ export default function JournalismPage() {
             
             return (
                 <Fragment key={report.id}>
-                <Card>
+                <Card className="overflow-hidden shadow-md transition-shadow hover:shadow-lg">
                     <CardHeader className="p-4">
                     <div className="flex items-center gap-3">
                         <Avatar>
@@ -230,11 +230,11 @@ export default function JournalismPage() {
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                     <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
-                    <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
+                    <p className="whitespace-pre-wrap text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
                     {report.imageUrl && (
-                        <div className="mt-4 rounded-lg overflow-hidden border">
+                        <div className="mt-4 rounded-lg overflow-hidden">
                         {report.status === 'processing' ? (
-                            <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center">
+                            <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center rounded-lg">
                                 <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
                                 <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
                             </div>
@@ -244,14 +244,14 @@ export default function JournalismPage() {
                                 alt={report.title}
                                 width={600}
                                 height={400}
-                                className="w-full h-auto object-cover"
+                                className="w-full h-auto object-cover rounded-lg"
                             />
                         )}
                         </div>
                     )}
                     </CardContent>
-                    <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                        <div className="flex gap-2">
+                    <CardFooter className="p-2 flex justify-between text-muted-foreground bg-muted/50">
+                        <div className="flex">
                         <AudioPlayer textToSpeak={report.summary} title={report.title} />
                         <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`${report.comments} comentários`}>
                             <MessageCircle className="w-5 h-5"/> {report.comments}
