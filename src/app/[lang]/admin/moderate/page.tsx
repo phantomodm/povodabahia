@@ -7,6 +7,7 @@ import { ModerationTool } from "@/components/ModerationTool";
 import { LocationSettings } from "@/components/LocationSettings";
 import { ContentGeneration } from "@/components/ContentGeneration";
 import { TrendArticleGenerator } from "@/components/TrendArticleGenerator";
+import { QuizGenerator } from "@/components/QuizGenerator";
 
 export default function AdminModeratePage() {
     return (
@@ -45,6 +46,18 @@ export default function AdminModeratePage() {
                     </CardHeader>
                     <CardContent className="pt-4">
                         <TrendArticleGenerator />
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Gerador de Quiz de Paquera</CardTitle>
+                        <CardDescription>
+                           Use a IA para criar novos quizzes de cenário para o módulo de paquera, ajudando a melhorar a compatibilidade dos matches.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="pt-4">
+                        <QuizGenerator />
                     </CardContent>
                 </Card>
 

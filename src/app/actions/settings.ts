@@ -53,9 +53,16 @@ export async function updateRemoteConfigSettings(updatedParams: Record<string, s
 
         for (const key in updatedParams) {
             if (Object.prototype.hasOwnProperty.call(template.parameters, key)) {
+                 // The value from the client can be a string, boolean, or number.
+                // We ensure it is stringified before setting, as Remote Config stores values as strings.
+                const valueToSet = String(updatedParams[key]);
                 (template.parameters[key] as RemoteConfigParameter).defaultValue = {
-                    value: String(updatedParams[key])
+                    value: valueToSet
                 };
+            } else {
+                 // This allows creating new parameters if they don't exist, though it's less common.
+                 // For now, we assume we only update existing ones based on the FeatureFlagManager UI.
+                 console.warn(`Parameter '${key}' not found in current template. It will not be updated.`);
             }
         }
         
