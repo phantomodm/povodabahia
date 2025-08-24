@@ -8,6 +8,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { getAuthenticatedUser } from '@/lib/get-authenticated-user';
 import { getUserProfile } from './users';
+import { scoreDatingProfile } from '@/ai/flows/score-dating-profile';
 
 /**
  * Records a "like" from the current authenticated user to another user.
@@ -129,7 +130,7 @@ export async function getUsersWhoLikedMe() {
 
 
 /**
- * Fetches potential matches for the current user based on their preferences.
+ * Fetches potential matches for the current user based on their preferences and AI scoring.
  * @param filters Optional criteria to refine the search (e.g., age range).
  * @returns A list of potential user profiles to show in the browse/swipe interface.
  */
@@ -146,76 +147,58 @@ export async function getPotentialMatches(filters?: { minAge?: number; maxAge?: 
       return { error: 'User profile is incomplete. Please finish onboarding.' };
     }
 
-    // 1. Determine which gender(s) to query for
     let queryGender: string | null = null;
     if (userProfile.interestedIn === 'male' || userProfile.interestedIn === 'female') {
       queryGender = userProfile.interestedIn;
     } 
-    // If 'everyone', we don't filter by gender.
 
-    // 2. Fetch users who have already been interacted with (liked or disliked)
     const likesSentSnapshot = await db.collection('users').doc(currentUserId).collection('likesSent').get();
     const dislikesSentSnapshot = await db.collection('users').doc(currentUserId).collection('dislikesSent').get();
     
     const interactedUserIds = new Set([
         ...likesSentSnapshot.docs.map(doc => doc.id),
         ...dislikesSentSnapshot.docs.map(doc => doc.id),
-        currentUserId // Exclude the user themselves
+        currentUserId
     ]);
 
-    // 3. Build the base query
     let baseQuery: admin.firestore.Query = db.collection('users').where('datingUsername', '!=', null);
     
     if (queryGender) {
         baseQuery = baseQuery.where('gender', '==', queryGender);
     }
     
-    // 4. Apply user-defined filters
-    if (filters?.minAge) {
-      baseQuery = baseQuery.where('age', '>=', filters.minAge);
-    }
-    if (filters?.maxAge) {
-      baseQuery = baseQuery.where('age', '<=', filters.maxAge);
-    }
+    if (filters?.minAge) baseQuery = baseQuery.where('age', '>=', filters.minAge);
+    if (filters?.maxAge) baseQuery = baseQuery.where('age', '<=', filters.maxAge);
     if (filters?.interests && filters.interests.length > 0) {
       baseQuery = baseQuery.where('interests', 'array-contains-any', filters.interests);
     }
 
-
-    // 5. Fetch potential matches
-    const snapshot = await baseQuery.limit(50).get(); // Limit initial fetch for performance
+    const snapshot = await baseQuery.limit(50).get();
 
     if (snapshot.empty) {
         return { data: [] };
     }
 
-    // 6. Filter out already-interacted users and score the rest
-    const potentialMatches = snapshot.docs
+    const potentialCandidates = snapshot.docs
       .map(doc => ({ id: doc.id, ...doc.data() }))
-      .filter(user => !interactedUserIds.has(user.id))
-      .map((user: any) => {
-        // Simple scoring based on shared interests
-        const currentUserInterests = new Set(userProfile.interests || []);
-        const potentialMatchInterests = new Set(user.interests || []);
-        const sharedInterests = [...currentUserInterests].filter(interest => potentialMatchInterests.has(interest));
-        
-        let score = 0;
-        score += sharedInterests.length * 10; // 10 points for each shared interest
-        
-        // Add bonus points if the user has at least one of the filtered interests
-        if (filters?.interests && filters.interests.length > 0) {
-            const hasFilteredInterest = filters.interests.some(fi => potentialMatchInterests.has(fi));
-            if (hasFilteredInterest) {
-                score += 50; // Give a significant boost
-            }
-        }
+      .filter((user: any) => !interactedUserIds.has(user.id) && user.psychologicalProfile);
 
-        return { ...user, score };
-      })
-      .sort((a, b) => b.score - a.score) // Sort by highest score
-      .slice(0, 20); // Return the top 20 matches
+    // Score the candidates in parallel using the AI flow
+    const scoringPromises = potentialCandidates.map(async (candidate: any) => {
+        const scoreResult = await scoreDatingProfile({
+            currentUser: userProfile,
+            candidateUser: candidate
+        });
+        return { ...candidate, score: scoreResult.compatibilityScore, justification: scoreResult.justification };
+    });
 
-    return { data: potentialMatches };
+    const scoredMatches = await Promise.all(scoringPromises);
+
+    const sortedMatches = scoredMatches
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 20);
+
+    return { data: sortedMatches };
 
   } catch (error) {
     await logError(error as Error, {
@@ -339,3 +322,5 @@ export async function getLikedUsers() {
         return { error: 'Failed to fetch liked users.' };
     }
 }
+
+    
