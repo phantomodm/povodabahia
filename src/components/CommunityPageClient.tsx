@@ -79,11 +79,11 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
         <AppHeader lang={lang} dictionary={dictionary!} />
         <div className="p-4 space-y-8">
             <Skeleton className="h-48 w-full" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               <div className="md:col-span-1">
                  <Skeleton className="h-80 w-full" />
               </div>
-              <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="md:col-span-3 grid grid-cols-1 gap-6">
                 {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
               </div>
             </div>
@@ -134,7 +134,7 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
         </div>
 
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 items-start">
             <aside className="hidden md:block md:col-span-1 sticky top-24">
                  <Card>
                     <CardContent className="p-2">
@@ -157,9 +157,9 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
                     </Button>
                  )}
             </aside>
-            <main className="md:col-span-2 space-y-6">
+            <main className="md:col-span-3 space-y-6">
                 {filteredEvents.length > 0 ? (
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                     <div className="grid grid-cols-1 gap-6">
                         {filteredEvents.map((event, index) => {
                            const adIndex = Math.floor(index / 4);
                            const shouldShowAd = index > 0 && index % 4 === 0 && promotions[adIndex];
