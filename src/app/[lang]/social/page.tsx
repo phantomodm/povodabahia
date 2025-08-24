@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -31,6 +32,7 @@ import type { DocumentSnapshot } from 'firebase/firestore';
 import { getPromotions } from "@/app/actions/promotions";
 import { SponsoredContent } from "@/components/SponsoredContent";
 import Link from "next/link";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
 
 
 const localeMap: Record<string, any> = {
@@ -204,27 +206,30 @@ export default function SocialPage() {
   const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
-  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
+  const lastDocRef = useRef<DocumentSnapshot | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const { user, loading: authLoading } = useAuth();
   const { city, geohash, location, loading: locationLoading } = useLocation();
   const [promotions, setPromotions] = useState<any[]>([]);
-
+  const postsPerPage = useFeatureFlag('social_feed_posts_per_page') as number || 10;
+  
   const loadMorePosts = useCallback(async () => {
     if (!hasMore || loadingMore) return;
+    
     setLoadingMore(true);
-    const { posts: newPosts, lastDoc: newLastDoc } = await getPosts(geohash?.substring(0, 4), 10, lastDoc as DocumentSnapshot);
+    const { posts: newPosts, lastDoc: newLastDoc } = await getPosts(geohash?.substring(0, 4), postsPerPage, lastDocRef.current);
+    
     setPosts(prev => [...prev, ...newPosts]);
-    setLastDoc(newLastDoc);
+    lastDocRef.current = newLastDoc;
     setHasMore(newPosts.length > 0);
     setLoadingMore(false);
-  }, [hasMore, loadingMore, geohash]);
+  }, [hasMore, loadingMore, geohash, postsPerPage]);
 
   const { ref } = useIntersectionObserver({
       onIntersect: loadMorePosts,
-      threshold: 0.1,
+      threshold: 0.5, // Trigger when 50% of the element is visible
   });
 
   useEffect(() => {
@@ -233,18 +238,18 @@ export default function SocialPage() {
         setLoadingInitial(true);
         const [dict, initialPostData, promotionsData] = await Promise.all([
             getDictionary(lang),
-            getPosts(geohash?.substring(0, 4)),
+            getPosts(geohash?.substring(0, 4), postsPerPage),
             getPromotions(location, city)
         ]);
         setDictionary(dict);
         setPosts(initialPostData.posts);
-        setLastDoc(initialPostData.lastDoc);
-        setHasMore(initialPostData.posts.length > 0);
+        lastDocRef.current = initialPostData.lastDoc;
+        setHasMore(initialPostData.posts.length >= postsPerPage);
         setPromotions(promotionsData);
         setLoadingInitial(false);
     }
     fetchData();
-  }, [lang, locationLoading, geohash, location, city]);
+  }, [lang, locationLoading, geohash, location, city, postsPerPage]);
 
   const isLoading = loadingInitial || authLoading || locationLoading || !dictionary;
 
@@ -311,7 +316,7 @@ export default function SocialPage() {
                                 </div>
                             </CardHeader>
                             <CardContent className="p-4 pt-0">
-                                <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: post.content }}></p>
+                                <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: sanitizeAndLinkify(post.content) }}></p>
                                 {post.imageUrl && (
                                 <div className="mt-4 rounded-lg overflow-hidden border">
                                     <Image
@@ -371,7 +376,7 @@ export default function SocialPage() {
                                                     </Avatar>
                                                     <div className="bg-background rounded-lg p-3 flex-grow">
                                                         <p className="font-bold text-sm">{comment.authorName}</p>
-                                                        <p className="text-sm" dangerouslySetInnerHTML={{ __html: comment.content }}></p>
+                                                        <p className="text-sm" dangerouslySetInnerHTML={{ __html: sanitizeAndLinkify(comment.content) }}></p>
                                                     </div>
                                                 </div>
                                             ))}
@@ -396,6 +401,10 @@ export default function SocialPage() {
                     <p>Parece que não há postagens nesta área. Seja o primeiro a compartilhar algo!</p>
                 </div>
               )}
+               <div ref={ref} className="h-10 w-full flex items-center justify-center">
+                 {loadingMore && <LoaderCircle className="w-8 h-8 animate-spin text-primary" />}
+                 {!hasMore && posts.length > 0 && <p className="text-sm text-muted-foreground">Você chegou ao fim do feed.</p>}
+               </div>
             </main>
 
             <aside className="lg:col-span-1 space-y-6 hidden lg:block sticky top-20 h-fit">
