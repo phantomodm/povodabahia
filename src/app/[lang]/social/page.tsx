@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -210,7 +209,7 @@ export default function SocialPage() {
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const { user, loading: authLoading } = useAuth();
-  const { city, location, loading: locationLoading } = useLocation();
+  const { city, geohash, location, loading: locationLoading } = useLocation();
   const [promotions, setPromotions] = useState<any[]>([]);
 
   const loadMorePosts = useCallback(async () => {
