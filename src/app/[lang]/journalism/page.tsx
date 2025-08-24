@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain, Rss, ArrowRight } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain, Rss, ArrowRight, Newspaper } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -316,7 +316,7 @@ export default function JournalismPage() {
                         <CardTitle>Patrocinado</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {promotions.length > 0 ? (
+                        {promotions.slice(0, 3).length > 0 ? (
                             promotions.slice(0, 3).map((promo: any) => (
                                 <SponsoredContent key={promo.id} lang={lang} promotion={promo} />
                             ))
@@ -331,3 +331,4 @@ export default function JournalismPage() {
     </MainLayout>
   );
 }
+
