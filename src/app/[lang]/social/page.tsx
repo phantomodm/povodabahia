@@ -206,30 +206,46 @@ export default function SocialPage() {
   const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
-  const lastDocRef = useRef<DocumentSnapshot | null>(null);
+  
   const [hasMore, setHasMore] = useState(true);
+  const hasMoreRef = useRef(true);
+
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+
+  const lastDocRef = useRef<DocumentSnapshot | null>(null);
+
   const { user, loading: authLoading } = useAuth();
   const { city, geohash, location, loading: locationLoading } = useLocation();
   const [promotions, setPromotions] = useState<any[]>([]);
   const postsPerPage = useFeatureFlag('social_feed_posts_per_page') as number || 10;
   
   const loadMorePosts = useCallback(async () => {
-    if (!hasMore || loadingMore) return;
-    
+    if (!hasMoreRef.current || loadingMoreRef.current) return;
+
+    loadingMoreRef.current = true;
     setLoadingMore(true);
+
     const { posts: newPosts, lastDoc: newLastDoc } = await getPosts(geohash?.substring(0, 4), postsPerPage, lastDocRef.current);
     
-    setPosts(prev => [...prev, ...newPosts]);
-    lastDocRef.current = newLastDoc;
-    setHasMore(newPosts.length > 0);
+    if (newPosts.length > 0) {
+        setPosts(prev => [...prev, ...newPosts]);
+        lastDocRef.current = newLastDoc;
+    }
+
+    if (newPosts.length < postsPerPage) {
+        setHasMore(false);
+        hasMoreRef.current = false;
+    }
+    
+    loadingMoreRef.current = false;
     setLoadingMore(false);
-  }, [hasMore, loadingMore, geohash, postsPerPage]);
+  }, [geohash, postsPerPage]);
 
   const { ref } = useIntersectionObserver({
       onIntersect: loadMorePosts,
-      threshold: 0.5, // Trigger when 50% of the element is visible
+      threshold: 0.5,
   });
 
   useEffect(() => {
@@ -244,7 +260,9 @@ export default function SocialPage() {
         setDictionary(dict);
         setPosts(initialPostData.posts);
         lastDocRef.current = initialPostData.lastDoc;
-        setHasMore(initialPostData.posts.length >= postsPerPage);
+        const initialHasMore = initialPostData.posts.length >= postsPerPage;
+        setHasMore(initialHasMore);
+        hasMoreRef.current = initialHasMore;
         setPromotions(promotionsData);
         setLoadingInitial(false);
     }
@@ -416,13 +434,10 @@ export default function SocialPage() {
                         {posts.slice(0, 3).map((post: any) => (
                              <Link key={post.id} href="#" className="block group">
                                 <div className="flex items-start gap-3">
-                                    <Image 
-                                        src={post.authorAvatar || 'https://placehold.co/80x80'}
-                                        alt={post.authorName}
-                                        width={40}
-                                        height={40}
-                                        className="w-10 h-10 object-cover rounded-full"
-                                    />
+                                    <Avatar className="h-10 w-10">
+                                        <AvatarImage src={post.authorAvatar || 'https://placehold.co/80x80'} alt={post.authorName} />
+                                        <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
+                                    </Avatar>
                                     <div>
                                         <p className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors line-clamp-2">{post.content}</p>
                                         <p className="text-xs text-muted-foreground mt-1">{post.authorName}</p>
