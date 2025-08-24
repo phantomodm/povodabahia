@@ -274,14 +274,14 @@ export default function JournalismPage() {
                     </Card>
                 ))}
             </main>
-            <aside className="lg:col-span-1 space-y-6">
+            <aside className="lg:col-span-1 space-y-6 hidden lg:block">
                 <Card>
                     <CardHeader>
                         <CardTitle>Patrocinado</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {promotions.length > 0 ? (
-                            promotions.map((promo: any) => (
+                            promotions.slice(0, 3).map((promo: any) => (
                                 <SponsoredContent key={promo.id} lang={lang} promotion={promo} />
                             ))
                         ) : (
