@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Send, Trash2, LoaderCircle, PenSquare, Smile, X } from "lucide-react";
+import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Send, Trash2, LoaderCircle, PenSquare, Smile, X, Rss } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -16,7 +16,7 @@ import { getPosts, createPost, deletePost, createComment, likePost } from "@/app
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, ptBR, es, de, fr, it, ja } from 'date-fns/locale';
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState, useTransition, useRef, useCallback } from "react";
+import { useEffect, useState, useTransition, useRef, useCallback, Fragment } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams } from "next/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -29,6 +29,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { sanitizeAndLinkify } from "@/lib/sanitize";
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 import type { DocumentSnapshot } from 'firebase-admin/firestore';
+import { getPromotions } from "@/app/actions/promotions";
+import { SponsoredContent } from "@/components/SponsoredContent";
+import Link from "next/link";
 
 
 const localeMap: Record<string, any> = {
@@ -207,7 +210,8 @@ export default function SocialPage() {
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const { user, loading: authLoading } = useAuth();
-  const { city, geohash, loading: locationLoading } = useLocation();
+  const { city, location, loading: locationLoading } = useLocation();
+  const [promotions, setPromotions] = useState<any[]>([]);
 
   const loadMorePosts = useCallback(async () => {
     if (!hasMore || loadingMore) return;
@@ -228,18 +232,20 @@ export default function SocialPage() {
     const fetchData = async () => {
         if(locationLoading) return;
         setLoadingInitial(true);
-        const [dict, initialPostData] = await Promise.all([
+        const [dict, initialPostData, promotionsData] = await Promise.all([
             getDictionary(lang),
-            getPosts(geohash?.substring(0, 4))
+            getPosts(geohash?.substring(0, 4)),
+            getPromotions(location, city)
         ]);
         setDictionary(dict);
         setPosts(initialPostData.posts);
         setLastDoc(initialPostData.lastDoc);
         setHasMore(initialPostData.posts.length > 0);
+        setPromotions(promotionsData);
         setLoadingInitial(false);
     }
     fetchData();
-  }, [lang, locationLoading, geohash]);
+  }, [lang, locationLoading, geohash, location, city]);
 
   const isLoading = loadingInitial || authLoading || locationLoading || !dictionary;
 
@@ -264,127 +270,176 @@ export default function SocialPage() {
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 space-y-4 max-w-2xl mx-auto">
+      <div className="max-w-7xl mx-auto">
+        <header className="text-center py-8 px-4">
+            <MessageCircle className="w-20 h-20 mx-auto text-primary" />
+            <h1 className="text-4xl md:text-5xl font-headline mt-4">Feed Social</h1>
+            <p className="text-muted-foreground mt-2 text-lg">Veja o que está acontecendo na sua comunidade, conecte-se com vizinhos e compartilhe seu dia a dia.</p>
+        </header>
 
         <CreatePostDialog />
 
-        <div className="space-y-4">
-          {posts.length > 0 ? (
-            posts.map((post) => {
-              const postDate = new Date(post.createdAt);
-              const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: localeMap[lang] || ptBR });
-              
-              return (
-                <Card key={post.id} className="overflow-hidden">
-                  <Collapsible>
-                      <CardHeader className="p-4">
-                        <div className="flex items-start gap-3">
-                          <Avatar>
-                            <AvatarImage src={post.authorAvatar} alt={`Avatar de ${post.authorName}`} />
-                            <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex-grow">
-                            <p className="font-bold">{post.authorName}</p>
-                            <p className="text-sm text-muted-foreground">{post.authorHandle} · {timeAgo}</p>
-                          </div>
-                          {user?.uid === post.authorId && (
-                             <form action={deletePost.bind(null, post.id)}>
-                                  <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500" aria-label="Deletar postagem">
-                                      <Trash2 className="w-4 h-4" />
-                                  </Button>
-                              </form>
-                          )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-4">
+            <main className="lg:col-span-2 space-y-6">
+              {posts.length > 0 ? (
+                posts.map((post, index) => {
+                  const postDate = new Date(post.createdAt);
+                  const timeAgo = formatDistanceToNow(postDate, { addSuffix: true, locale: localeMap[lang] || ptBR });
+                  const adIndex = Math.floor(index / 3);
+                  const shouldShowAd = (index > 0 && (index + 1) % 3 === 0) && promotions[adIndex];
+                  
+                  return (
+                    <Fragment key={post.id}>
+                        <Card className="overflow-hidden">
+                        <Collapsible>
+                            <CardHeader className="p-4">
+                                <div className="flex items-start gap-3">
+                                <Avatar>
+                                    <AvatarImage src={post.authorAvatar} alt={`Avatar de ${post.authorName}`} />
+                                    <AvatarFallback>{post.authorName.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-grow">
+                                    <p className="font-bold">{post.authorName}</p>
+                                    <p className="text-sm text-muted-foreground">{post.authorHandle} · {timeAgo}</p>
+                                </div>
+                                {user?.uid === post.authorId && (
+                                    <form action={deletePost.bind(null, post.id)}>
+                                        <Button variant="ghost" size="icon" type="submit" className="text-muted-foreground hover:text-red-500" aria-label="Deletar postagem">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </form>
+                                )}
+                                </div>
+                            </CardHeader>
+                            <CardContent className="p-4 pt-0">
+                                <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: post.content }}></p>
+                                {post.imageUrl && (
+                                <div className="mt-4 rounded-lg overflow-hidden border">
+                                    <Image
+                                    src={post.imageUrl}
+                                    alt="Conteúdo da postagem"
+                                    width={800}
+                                    height={600}
+                                    className="w-full h-auto object-cover"
+                                    />
+                                </div>
+                                )}
+                                {post.videoUrl && (
+                                <div className="mt-4 rounded-lg overflow-hidden border">
+                                    <video
+                                    src={post.videoUrl}
+                                    className="w-full h-auto"
+                                    controls
+                                    playsInline
+                                    />
+                                </div>
+                                )}
+                            </CardContent>
+                            <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
+                                <form action={likePost.bind(null, post.id)}>
+                                    <Button type="submit" variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`}>
+                                        <Heart className="w-5 h-5"/> {post.likes}
+                                    </Button>
+                                </form>
+                                <CollapsibleTrigger asChild>
+                                    <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`Comentar na postagem, ${post.comments.length} comentários`}>
+                                        <MessageCircle className="w-5 h-5"/> {post.comments.length}
+                                    </Button>
+                                </CollapsibleTrigger>
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="flex items-center gap-2 hover:text-accent" disabled>
+                                                <Share2 className="w-5 h-5"/> Compartilhar
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Em breve!</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </CardFooter>
+                            
+                            <CollapsibleContent>
+                                <div className="bg-muted/50 p-4">
+                                    {post.comments && post.comments.length > 0 && (
+                                        <div className="space-y-4">
+                                            {post.comments.map((comment: any) => (
+                                                <div key={comment.id} className="flex items-start gap-3">
+                                                    <Avatar className="h-8 w-8">
+                                                        <AvatarImage src={comment.authorAvatar} alt={`Avatar de ${comment.authorName}`} />
+                                                        <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <div className="bg-background rounded-lg p-3 flex-grow">
+                                                        <p className="font-bold text-sm">{comment.authorName}</p>
+                                                        <p className="text-sm" dangerouslySetInnerHTML={{ __html: comment.content }}></p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {user && <CommentForm postId={post.id} />}
+                                </div>
+                            </CollapsibleContent>
+                        </Collapsible>
+                        </Card>
+                         {/* Interleave ads on mobile only */}
+                        <div className="lg:hidden">
+                            {shouldShowAd && <SponsoredContent lang={lang} promotion={promotions[adIndex]} />}
                         </div>
-                      </CardHeader>
-                      <CardContent className="p-4 pt-0">
-                        <p className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: post.content }}></p>
-                         {post.imageUrl && (
-                          <div className="mt-4 rounded-lg overflow-hidden border">
-                            <Image
-                              src={post.imageUrl}
-                              alt="Conteúdo da postagem"
-                              width={800}
-                              height={600}
-                              className="w-full h-auto object-cover"
-                            />
-                          </div>
-                        )}
-                        {post.videoUrl && (
-                          <div className="mt-4 rounded-lg overflow-hidden border">
-                            <video
-                              src={post.videoUrl}
-                              className="w-full h-auto"
-                              controls
-                              playsInline
-                            />
-                          </div>
-                        )}
-                      </CardContent>
-                      <CardFooter className="p-4 flex justify-between text-muted-foreground border-t">
-                          <form action={likePost.bind(null, post.id)}>
-                              <Button type="submit" variant="ghost" className="flex items-center gap-2 hover:text-red-500" aria-label={`Curtir postagem, ${post.likes} curtidas`}>
-                                  <Heart className="w-5 h-5"/> {post.likes}
-                              </Button>
-                          </form>
-                          <CollapsibleTrigger asChild>
-                              <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`Comentar na postagem, ${post.comments.length} comentários`}>
-                                  <MessageCircle className="w-5 h-5"/> {post.comments.length}
-                              </Button>
-                          </CollapsibleTrigger>
-                          <TooltipProvider>
-                              <Tooltip>
-                                  <TooltipTrigger asChild>
-                                      <Button variant="ghost" className="flex items-center gap-2 hover:text-accent" disabled>
-                                        <Share2 className="w-5 h-5"/> Compartilhar
-                                      </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                      <p>Em breve!</p>
-                                  </TooltipContent>
-                              </Tooltip>
-                          </TooltipProvider>
-                      </CardFooter>
-                      
-                      <CollapsibleContent>
-                          <div className="bg-muted/50 p-4">
-                               {post.comments && post.comments.length > 0 && (
-                                  <div className="space-y-4">
-                                      {post.comments.map((comment: any) => (
-                                          <div key={comment.id} className="flex items-start gap-3">
-                                              <Avatar className="h-8 w-8">
-                                                  <AvatarImage src={comment.authorAvatar} alt={`Avatar de ${comment.authorName}`} />
-                                                  <AvatarFallback>{comment.authorName.charAt(0)}</AvatarFallback>
-                                              </Avatar>
-                                              <div className="bg-background rounded-lg p-3 flex-grow">
-                                                  <p className="font-bold text-sm">{comment.authorName}</p>
-                                                  <p className="text-sm" dangerouslySetInnerHTML={{ __html: comment.content }}></p>
-                                              </div>
-                                          </div>
-                                      ))}
-                                  </div>
-                               )}
-                              {user && <CommentForm postId={post.id} />}
-                          </div>
-                      </CollapsibleContent>
-                  </Collapsible>
+                    </Fragment>
+                  )
+                })
+              ) : (
+                <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                    <MessageCircle className="w-16 h-16" />
+                    <p className="font-bold text-xl">Nenhuma postagem encontrada</p>
+                    <p>Parece que não há postagens nesta área. Seja o primeiro a compartilhar algo!</p>
+                </div>
+              )}
+            </main>
+
+            <aside className="lg:col-span-1 space-y-6 hidden lg:block sticky top-20 h-fit">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Rss className="w-5 h-5"/>Populares</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {posts.slice(0, 3).map((post: any) => (
+                             <Link key={post.id} href="#" className="block group">
+                                <div className="flex items-start gap-3">
+                                    <Image 
+                                        src={post.authorAvatar || 'https://placehold.co/80x80'}
+                                        alt={post.authorName}
+                                        width={40}
+                                        height={40}
+                                        className="w-10 h-10 object-cover rounded-full"
+                                    />
+                                    <div>
+                                        <p className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors line-clamp-2">{post.content}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{post.authorName}</p>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                    </CardContent>
                 </Card>
-              )
-            })
-          ) : (
-            <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
-                <MessageCircle className="w-16 h-16" />
-                <p className="font-bold text-xl">Nenhuma postagem encontrada</p>
-                <p>Parece que não há postagens nesta área. Seja o primeiro a compartilhar algo!</p>
-            </div>
-          )}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Patrocinado</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {promotions.slice(0, 2).length > 0 ? (
+                            promotions.slice(0, 2).map((promo: any) => (
+                                <SponsoredContent key={promo.id} lang={lang} promotion={promo} />
+                            ))
+                        ) : (
+                            <p className="text-sm text-muted-foreground">Nenhum conteúdo patrocinado no momento.</p>
+                        )}
+                    </CardContent>
+                </Card>
+            </aside>
         </div>
-
-        {hasMore && (
-            <div ref={ref} className="flex justify-center items-center py-6">
-                <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground" />
-            </div>
-        )}
-
       </div>
     </MainLayout>
   );
