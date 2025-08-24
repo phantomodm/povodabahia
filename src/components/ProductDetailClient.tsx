@@ -202,7 +202,7 @@ export function ProductDetailClient({ lang, productId, dictionary }: { lang: Loc
               trackUserActivity(user.uid, "VIEW_PRODUCT", {
                   productId: productSnap.id,
                   productName: productData.name,
-                  productCategory: productData.category
+                  productCategory: productData.categoryName
               });
           }
 
