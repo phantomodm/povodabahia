@@ -6,7 +6,8 @@ import { db } from '@/lib/firebase-admin';
 import { logError } from './logging';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { FieldValue, DocumentSnapshot } from "firebase-admin/firestore";
+import { FieldValue } from "firebase-admin/firestore";
+import type { DocumentSnapshot } from 'firebase-admin/firestore';
 import { getAuthenticatedUser } from "@/lib/get-authenticated-user";
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { generateCustomVideo } from '@/ai/flows/generate-custom-video';
@@ -55,7 +56,7 @@ export async function createPost(formData: FormData) {
     if (videoPrompt) {
         const videoResult = await generateCustomVideo({ prompt: videoPrompt });
         videoUrl = videoResult.videoUrl;
-    } else if (imageFile) {
+    } else if (imageFile && imageFile.size > 0) {
         // In a real app, this is where you would upload the `imageFile` to a cloud storage service
         // like Firebase Storage and get a public URL.
         // For now, we will simulate this by using a placeholder.

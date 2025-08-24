@@ -103,7 +103,8 @@ if (typeof window !== 'undefined') {
       // --- Community & Social Modules ---
       "journalism_enabled": true,
       "forum_enabled": true,
-      "social_feed_enabled": true
+      "social_feed_enabled": true,
+      "social_feed_posts_per_page": 10
     };
 
     fetchAndActivate(remoteConfig);
