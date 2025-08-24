@@ -115,13 +115,13 @@ export function DatingCard({ user, onLike, onDislike, onRewind, isRewindable = f
         </CardContent>
          <CardFooter className="p-4 bg-background border-t">
             <div className="grid grid-cols-3 gap-4 w-full">
-                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" onClick={() => onDislike(user.id)} disabled={isPending}>
+                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" onClick={() => onDislike(user.id)} disabled={isPending} aria-label="dislike button">
                     {isPending ? <LoaderCircle className="animate-spin" /> : <X className="w-8 h-8 text-red-500"/>}
                 </Button>
-                 <Button variant="outline" size="icon" className="w-20 h-20 rounded-full mx-auto self-center bg-primary hover:bg-primary/90" onClick={() => onLike(user.id)} disabled={isPending}>
+                 <Button variant="outline" size="icon" className="w-20 h-20 rounded-full mx-auto self-center bg-primary hover:bg-primary/90" onClick={() => onLike(user.id)} disabled={isPending} aria-label="like button">
                     {isPending ? <LoaderCircle className="animate-spin text-white" /> : <Heart className="w-10 h-10 text-white fill-white"/>}
                 </Button>
-                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable || isPending || !onRewind} onClick={onRewind}>
+                <Button variant="outline" size="icon" className="w-16 h-16 rounded-full mx-auto" disabled={!isRewindable || isPending || !onRewind} onClick={onRewind} aria-label="rewind button">
                      {isPending ? <LoaderCircle className="animate-spin" /> : <Undo2 className="w-8 h-8 text-yellow-500"/>}
                 </Button>
            </div>
