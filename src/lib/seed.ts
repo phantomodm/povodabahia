@@ -1,5 +1,4 @@
 
-
 import 'dotenv/config';
 import { db, auth } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -134,6 +133,42 @@ const rawProducts = [
         description: 'Instrumento de capoeira autêntico, feito com madeira de biriba selecionada e cabaça de alta qualidade. Sonoridade incrível para rodas de capoeira e apresentações.',
         price: 120.00,
         sellerId: 'user-bruno', // Reusing user for example
+        onSale: false,
+        salePrice: null,
+    },
+    {
+        id: 'prod3',
+        name: 'Camiseta Estampada Axé',
+        description: 'Camiseta 100% algodão com estampa vibrante inspirada na cultura baiana. Confortável e cheia de estilo.',
+        price: 45.00,
+        sellerId: 'user-carla',
+        onSale: false,
+        salePrice: null,
+    },
+    {
+        id: 'prod4',
+        name: 'Escultura de Parede Sol',
+        description: 'Peça de decoração única para trazer a energia do sol da Bahia para sua casa. Esculpida e pintada à mão.',
+        price: 250.00,
+        sellerId: 'user-carla',
+        onSale: true,
+        salePrice: 225.00,
+    },
+    {
+        id: 'prod5',
+        name: 'Pulseira de Búzios',
+        description: 'Pulseira artesanal com búzios naturais e fecho ajustável. Um amuleto de sorte e proteção.',
+        price: 15.00,
+        sellerId: 'user-carla',
+        onSale: false,
+        salePrice: null,
+    },
+    {
+        id: 'prod6',
+        name: 'Pandeiro de Couro Profissional',
+        description: 'Pandeiro com corpo de madeira e pele de couro, ideal para samba de roda e apresentações musicais. Som nítido e profissional.',
+        price: 180.00,
+        sellerId: 'user-bruno',
         onSale: false,
         salePrice: null,
     },
@@ -351,3 +386,5 @@ seedDatabase().then(() => {
     console.error('Unhandled error in seed script:', error);
     process.exit(1);
 });
+
+    
