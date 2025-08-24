@@ -206,15 +206,13 @@ export default function SocialPage() {
   const lang = params ? params.lang : 'pt';
   const [dictionary, setDictionary] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
-  
-  const [hasMore, setHasMore] = useState(true);
-  const hasMoreRef = useRef(true);
-
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const loadingMoreRef = useRef(false);
-
+  
+  // Refs to manage pagination state without causing re-renders of the callback
   const lastDocRef = useRef<DocumentSnapshot | null>(null);
+  const hasMoreRef = useRef(true);
+  const loadingMoreRef = useRef(false);
 
   const { user, loading: authLoading } = useAuth();
   const { city, geohash, location, loading: locationLoading } = useLocation();
@@ -235,7 +233,6 @@ export default function SocialPage() {
     }
 
     if (newPosts.length < postsPerPage) {
-        setHasMore(false);
         hasMoreRef.current = false;
     }
     
@@ -260,9 +257,7 @@ export default function SocialPage() {
         setDictionary(dict);
         setPosts(initialPostData.posts);
         lastDocRef.current = initialPostData.lastDoc;
-        const initialHasMore = initialPostData.posts.length >= postsPerPage;
-        setHasMore(initialHasMore);
-        hasMoreRef.current = initialHasMore;
+        hasMoreRef.current = initialPostData.posts.length >= postsPerPage;
         setPromotions(promotionsData);
         setLoadingInitial(false);
     }
@@ -421,7 +416,7 @@ export default function SocialPage() {
               )}
                <div ref={ref} className="h-10 w-full flex items-center justify-center">
                  {loadingMore && <LoaderCircle className="w-8 h-8 animate-spin text-primary" />}
-                 {!hasMore && posts.length > 0 && <p className="text-sm text-muted-foreground">Você chegou ao fim do feed.</p>}
+                 {!hasMoreRef.current && posts.length > 0 && <p className="text-sm text-muted-foreground">Você chegou ao fim do feed.</p>}
                </div>
             </main>
 
