@@ -4,7 +4,7 @@
 import { MainLayout } from "@/components/MainLayout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Heart, MessageCircle, Share2, Image as ImageIcon, Video, Send, Trash2, LoaderCircle, PenSquare, Smile, X, Rss } from "lucide-react";
 import Image from "next/image";
