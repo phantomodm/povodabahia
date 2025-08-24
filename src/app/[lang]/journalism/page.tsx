@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain, Newspaper } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain, Rss, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -34,6 +34,7 @@ import { useParams } from "next/navigation";
 import React from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import Link from "next/link";
 
 const REPORT_CATEGORIES = ["Serviço Público", "Cultura", "Esporte", "Policial", "Política", "Meio Ambiente", "Turismo"];
 
@@ -217,64 +218,99 @@ export default function JournalismPage() {
                     </DialogContent>
                 </Dialog>
 
-                {reports.map((report: any) => (
-                    <Card key={report.id} className="overflow-hidden shadow-md transition-shadow hover:shadow-lg">
-                        <CardHeader className="p-4">
-                        <div className="flex items-center gap-3">
-                            <Avatar>
-                            <AvatarImage src={report.avatar} alt={`Avatar de ${report.author}`} />
-                            <AvatarFallback>{report.author?.charAt(0) || 'R'}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                            <p className="font-bold">{report.author}</p>
-                            <p className="text-sm text-muted-foreground">{report.handle}</p>
-                            </div>
-                            <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
-                            {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" aria-label="Usuário verificado" />}
-                        </div>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0">
-                        <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
-                        <p className="whitespace-pre-wrap text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
-                        {report.imageUrl && (
-                            <div className="mt-4 rounded-lg overflow-hidden">
-                            {report.status === 'processing' ? (
-                                <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center rounded-lg">
-                                    <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
-                                    <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
+                {reports.map((report: any, index: number) => (
+                    <Fragment key={report.id}>
+                        <Card className="overflow-hidden shadow-md transition-shadow hover:shadow-lg">
+                            <CardHeader className="p-4">
+                            <div className="flex items-center gap-3">
+                                <Avatar>
+                                <AvatarImage src={report.avatar} alt={`Avatar de ${report.author}`} />
+                                <AvatarFallback>{report.author?.charAt(0) || 'R'}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                <p className="font-bold">{report.author}</p>
+                                <p className="text-sm text-muted-foreground">{report.handle}</p>
                                 </div>
-                            ) : (
-                                <Image
-                                    src={report.imageUrl}
-                                    alt={report.title}
-                                    width={600}
-                                    height={400}
-                                    className="w-full h-auto object-cover rounded-lg"
-                                />
+                                <Badge variant="secondary" className="ml-auto">{report.category}</Badge>
+                                {report.isVerified && <BadgeCheck className="h-5 w-5 text-blue-500" aria-label="Usuário verificado" />}
+                            </div>
+                            </CardHeader>
+                            <CardContent className="p-4 pt-0">
+                            <h2 className="text-xl font-bold mb-2 font-headline" dangerouslySetInnerHTML={{ __html: report.title }}></h2>
+                            <p className="whitespace-pre-wrap text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: report.summary }}></p>
+                            {report.imageUrl && (
+                                <div className="mt-4 rounded-lg overflow-hidden">
+                                {report.status === 'processing' ? (
+                                    <div className="w-full aspect-[3/2] bg-muted flex flex-col items-center justify-center rounded-lg">
+                                        <LoaderCircle className="w-8 h-8 animate-spin text-muted-foreground"/>
+                                        <p className="text-sm text-muted-foreground mt-2">Gerando imagem...</p>
+                                    </div>
+                                ) : (
+                                    <Image
+                                        src={report.imageUrl}
+                                        alt={report.title}
+                                        width={600}
+                                        height={400}
+                                        className="w-full h-auto object-cover rounded-lg"
+                                    />
+                                )}
+                                </div>
                             )}
-                            </div>
-                        )}
-                        </CardContent>
-                        <CardFooter className="p-2 flex justify-between text-muted-foreground bg-muted/50">
-                            <div className="flex">
-                            <AudioPlayer textToSpeak={report.summary} title={report.title} />
-                            <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`${report.comments} comentários`}>
-                                <MessageCircle className="w-5 h-5"/> {report.comments}
-                            </Button>
-                            <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
-                                <Share2 className="w-5 h-5"/> Compartilhar
-                            </Button>
-                            </div>
-                            <form action={deleteReport.bind(null, report.id)}>
-                            <Button variant="ghost" size="icon" type="submit" aria-label="Deletar reportagem">
-                                <Trash2 className="w-4 h-4 text-red-500" />
-                            </Button>
-                            </form>
-                        </CardFooter>
-                    </Card>
+                            </CardContent>
+                            <CardFooter className="p-2 flex justify-between text-muted-foreground bg-muted/50">
+                                <div className="flex">
+                                <AudioPlayer textToSpeak={report.summary} title={report.title} />
+                                <Button variant="ghost" className="flex items-center gap-2 hover:text-primary" aria-label={`${report.comments} comentários`}>
+                                    <MessageCircle className="w-5 h-5"/> {report.comments}
+                                </Button>
+                                <Button variant="ghost" className="flex items-center gap-2 hover:text-accent">
+                                    <Share2 className="w-5 h-5"/> Compartilhar
+                                </Button>
+                                </div>
+                                <form action={deleteReport.bind(null, report.id)}>
+                                <Button variant="ghost" size="icon" type="submit" aria-label="Deletar reportagem">
+                                    <Trash2 className="w-4 h-4 text-red-500" />
+                                </Button>
+                                </form>
+                            </CardFooter>
+                        </Card>
+                         {/* Interleave ads on mobile only */}
+                        <div className="lg:hidden">
+                            {index > 0 && index % 3 === 0 && promotions[Math.floor(index / 3)] && (
+                                 <SponsoredContent lang={lang} promotion={promotions[Math.floor(index / 3)]} />
+                            )}
+                        </div>
+                    </Fragment>
                 ))}
             </main>
             <aside className="lg:col-span-1 space-y-6 hidden lg:block">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Rss className="w-5 h-5"/>Populares</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {reports.slice(0, 4).map((report: any) => (
+                             <Link key={report.id} href="#" className="block group">
+                                <div className="flex items-start gap-3">
+                                    <Image 
+                                        src={report.imageUrl}
+                                        alt={report.title}
+                                        width={80}
+                                        height={80}
+                                        className="w-20 h-20 object-cover rounded-md"
+                                    />
+                                    <div>
+                                        <p className="font-semibold text-sm leading-tight group-hover:text-primary transition-colors">{report.title}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{report.category}</p>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                         <Button variant="outline" className="w-full">
+                            Ver todas as notícias <ArrowRight className="ml-2 h-4 w-4"/>
+                        </Button>
+                    </CardContent>
+                </Card>
                 <Card>
                     <CardHeader>
                         <CardTitle>Patrocinado</CardTitle>
