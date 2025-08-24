@@ -3,6 +3,7 @@
 
 import { db } from '@/lib/firebase-admin';
 import { logError } from '@/app/actions/logging';
+import { remoteConfig } from '@/lib/firebase-admin';
 
 /**
  * @fileOverview A backend flow to process user activity and infer their interests.
@@ -33,6 +34,14 @@ export const inferUserInterestsFlow = ai.defineFlow(
   },
   async () => {
     try {
+        const template = await remoteConfig.getTemplate();
+        const inferenceEnabled = template.parameters.ml_interest_inference_enabled?.defaultValue?.value === 'true';
+
+        if (!inferenceEnabled) {
+            console.log('User interest inference is disabled via Remote Config. Skipping flow.');
+            return { processedUserCount: 0, totalActivityCount: 0, updatedUsers: [] };
+        }
+
         console.log('Starting user interest inference...');
 
         // 1. Fetch all product view activities
