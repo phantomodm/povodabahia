@@ -53,6 +53,21 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
                 </CardContent>
             </Card>
         </Link>
+        
+        <Card className="max-w-xl mx-auto bg-accent/10 border-accent/50">
+            <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-4 text-accent-foreground">
+                <div className="text-left">
+                    <p className="font-bold text-lg text-accent">É um profissional?</p>
+                    <p className="text-sm">Cadastre-se na nossa plataforma e encontre novos clientes!</p>
+                </div>
+                <Link href={`/${lang}/services/register`}>
+                    <div className="bg-accent text-accent-foreground hover:bg-accent/90 font-bold py-2 px-4 rounded-md">
+                        Cadastre-se Agora
+                    </div>
+                </Link>
+            </CardContent>
+        </Card>
+
 
         {serviceCategories.length > 0 && (
             <section>

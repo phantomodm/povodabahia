@@ -114,6 +114,11 @@ export async function updateUserProfile(formData: FormData) {
         }
     }
 
+    // If services are being updated, also update the 'mainService' field.
+    if(dataToUpdate.services && dataToUpdate.services.length > 0) {
+        dataToUpdate.mainService = dataToUpdate.services[0];
+    }
+
 
     if (Object.keys(dataToUpdate).length > 0) {
         await userRef.set(dataToUpdate, { merge: true });
