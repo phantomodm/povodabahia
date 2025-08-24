@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
 import type { getDictionary } from "@/lib/get-dictionary";
 
-export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: Awaited<ReturnType<typeof getDictionary>>['nav'] }) {
+export function BottomNav({ lang, dictionary }: { lang: Locale, dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
   const pathname = usePathname();
+  const t = dictionary.nav;
 
   const navItems = [
     { href: `/${lang}/`, label: t.home, icon: Home },

@@ -17,7 +17,7 @@ export default async function RootLayout({
   return (
     <>
       {children}
-      <BottomNav lang={params.lang} dictionary={dictionary.nav} />
+      <BottomNav lang={params.lang} dictionary={dictionary} />
     </>
   );
 }
