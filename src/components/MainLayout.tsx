@@ -15,7 +15,7 @@ export function MainLayout({ children, lang, dictionary }: MainLayoutProps) {
     <div className="relative min-h-screen bg-background text-foreground">
       <NotificationPermission />
       <main className="pb-20">{children}</main>
-      <BottomNav lang={lang} dictionary={dictionary.nav}/>
+      <BottomNav lang={lang} dictionary={dictionary}/>
     </div>
   );
 }
