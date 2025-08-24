@@ -83,7 +83,7 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
               <div className="md:col-span-1">
                  <Skeleton className="h-80 w-full" />
               </div>
-              <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                 {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
               </div>
             </div>
@@ -159,7 +159,7 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
             </aside>
             <main className="md:col-span-2 space-y-6">
                 {filteredEvents.length > 0 ? (
-                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {filteredEvents.map((event, index) => {
                            const adIndex = Math.floor(index / 4);
                            const shouldShowAd = index > 0 && index % 4 === 0 && promotions[adIndex];
