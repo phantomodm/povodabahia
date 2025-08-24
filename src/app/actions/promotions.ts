@@ -150,13 +150,13 @@ export async function getPromotions(userCoords?: Coords, userCity?: string) {
                 case 'global':
                     return true;
                 case 'city':
-                    // User's city must be in the list of targeted cities (case-insensitive)
-                    return userCity && promo.targetingCities?.map((c: string) => c.toLowerCase()).includes(userCity.toLowerCase());
+                    if (!userCity) return false;
+                    return promo.targetingCities?.map((c: string) => c.toLowerCase()).includes(userCity.toLowerCase());
                 case 'local':
                 default:
-                    // Default to local if scope is not set or is 'local'
-                    if (!userCoords) return false; // Can't serve local ads without user location
-                    if (!promo.productGeohash || typeof promo.productGeohash !== 'string') return false; 
+                    if (!userCoords || !promo.productGeohash || typeof promo.productGeohash !== 'string') {
+                        return false;
+                    }
                     try {
                         const adCoords = Geohash.decode(promo.productGeohash);
                         const distance = getHaversineDistance(userCoords, adCoords);
