@@ -13,9 +13,13 @@ import { EventCard } from "@/components/EventCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation } from "@/hooks/use-location";
 import { Card, CardContent } from "./ui/card";
-import { Calendar as CalendarIcon, Users } from "lucide-react";
+import { Calendar as CalendarIcon, Users, X } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { Button } from "./ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { ptBR } from 'date-fns/locale';
 
 // A simple (and fragile) parser for Portuguese dates. A real app should use timestamps.
 const parsePtDate = (dateString: string): Date | null => {
@@ -75,9 +79,13 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
         <AppHeader lang={lang} dictionary={dictionary!} />
         <div className="p-4 space-y-8">
             <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-80 w-full md:w-1/3" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="md:col-span-1">
+                 <Skeleton className="h-80 w-full" />
+              </div>
+              <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
+              </div>
             </div>
         </div>
       </MainLayout>
@@ -94,8 +102,40 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
           <p className="text-muted-foreground mt-2 text-lg">Conecte-se, participe e celebre a cultura local. Encontre eventos, feiras e shows perto de você.</p>
         </header>
 
+        {/* Mobile Date Picker */}
+        <div className="md:hidden sticky top-[72px] bg-background/80 backdrop-blur-sm z-10 py-2">
+           <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full justify-start text-left font-normal h-12 text-base",
+                    !selectedDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {selectedDate ? format(selectedDate, "PPP", { locale: ptBR }) : <span>Filtrar por data</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            {selectedDate && (
+              <Button variant="ghost" onClick={() => setSelectedDate(undefined)} className="w-full mt-2 text-destructive">
+                <X className="mr-2 h-4 w-4" /> Limpar Filtro
+              </Button>
+            )}
+        </div>
+
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            <aside className="md:col-span-1 sticky top-20">
+            <aside className="hidden md:block md:col-span-1 sticky top-24">
                  <Card>
                     <CardContent className="p-2">
                         <Calendar
@@ -112,7 +152,8 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
                         onClick={() => setSelectedDate(undefined)}
                         className="w-full mt-2"
                     >
-                        Limpar Filtro de Data
+                         <X className="mr-2 h-4 w-4" />
+                        Limpar Filtro
                     </Button>
                  )}
             </aside>
@@ -131,9 +172,9 @@ export function CommunityPageClient({ dictionary, lang }: { dictionary: Awaited<
                         })}
                      </div>
                 ) : (
-                    <div className="text-center py-16 text-muted-foreground">
+                    <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg">
                         <CalendarIcon className="w-12 h-12 mx-auto" />
-                        <p className="mt-4 font-semibold">Nenhum evento encontrado.</p>
+                        <p className="mt-4 font-semibold text-lg">Nenhum evento encontrado</p>
                         <p className="text-sm">
                             {selectedDate
                                 ? `Não há eventos para a data selecionada. Tente outro dia.`
