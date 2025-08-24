@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Newspaper, MessagesSquare, Store } from "lucide-react";
+import { Home, Newspaper, MessagesSquare, Store, Briefcase } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/lib/get-dictionary";
@@ -16,6 +16,7 @@ export function BottomNav({ lang, dictionary: t }: { lang: Locale, dictionary: A
     { href: `/${lang}/journalism`, label: t.journalism, icon: Newspaper },
     { href: `/${lang}/social`, label: t.social, icon: MessagesSquare },
     { href: `/${lang}/market`, label: t.marketplace, icon: Store },
+    { href: `/${lang}/services`, label: t.services, icon: Briefcase },
   ];
 
   return (

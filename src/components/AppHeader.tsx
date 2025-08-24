@@ -64,6 +64,7 @@ export function AppHeader({ title, showBackButton = false, lang, dictionary }: A
       { href: `/${lang}/social`, label: tNav.social, icon: MessagesSquare },
       { href: `/${lang}/tourism`, label: tNav.tourism, icon: Landmark },
       { href: `/${lang}/market`, label: tNav.marketplace, icon: Store },
+      { href: `/${lang}/services`, label: tNav.services, icon: Briefcase },
   ].sort((a, b) => (a.label || '').localeCompare(b.label || ''));
 
 
