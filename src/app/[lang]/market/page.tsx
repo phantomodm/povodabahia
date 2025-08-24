@@ -289,19 +289,15 @@ export default function MarketPage({ lang }: { lang: Locale }) {
     return (
         <MainLayout lang={lang} dictionary={dictionary}>
         <AppHeader lang={lang} dictionary={dictionary} />
-        <div className="p-4 space-y-4">
-            <div className="flex justify-between items-center">
-                <div>
-                <h1 className="text-3xl font-headline text-primary flex items-center gap-2">
-                    <Store className="w-8 h-8" />
-                    {isSellerView ? "Meus Produtos" : t.title}
-                </h1>
-                <p className="text-muted-foreground">{isSellerView ? "Gerencie os produtos da sua loja" : t.description}</p>
-                </div>
-                {isSellerView && <CreateProductDialog dictionary={dictionary} />}
-            </div>
+        <div className="p-4 md:p-8 space-y-6">
+             <header className="max-w-3xl mx-auto text-center py-8">
+                <Store className="w-20 h-20 mx-auto text-primary" />
+                <h1 className="text-4xl md:text-5xl font-headline mt-4">{isSellerView ? "Meus Produtos" : t.title}</h1>
+                <p className="text-muted-foreground mt-2 text-lg">{isSellerView ? "Gerencie os produtos da sua loja" : t.description}</p>
+                 {isSellerView && <div className="mt-4"><CreateProductDialog dictionary={dictionary} /></div>}
+            </header>
 
-            <div className="flex flex-row gap-2">
+            <div className="flex flex-row gap-2 max-w-4xl mx-auto">
                 <div className="flex-grow">
                   <MarketplaceSearch products={products} lang={lang} dictionary={dictionary} />
                 </div>
@@ -309,7 +305,7 @@ export default function MarketPage({ lang }: { lang: Locale }) {
             </div>
 
             {/* Applied Filters Display */}
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="flex flex-wrap gap-2 items-center justify-center max-w-4xl mx-auto">
                  {filters.categories.map(cat => (
                     <Badge key={cat} variant="secondary" className="pl-2">
                         {cat}
@@ -337,7 +333,7 @@ export default function MarketPage({ lang }: { lang: Locale }) {
             </div>
 
             {promotedProducts.length > 0 && !isSellerView && (
-                <section className="space-y-4">
+                <section className="space-y-4 max-w-4xl mx-auto">
                     <div className="flex items-center gap-2">
                         <Zap className="w-6 h-6 text-yellow-500" />
                         <h2 className="text-2xl font-headline text-primary">Destaques</h2>
@@ -351,22 +347,24 @@ export default function MarketPage({ lang }: { lang: Locale }) {
                     </div>
                 </section>
             )}
+            
+            <div className="max-w-4xl mx-auto">
+                <h2 className="text-2xl font-headline pt-4">{isSellerView ? "Todos os Seus Produtos" : "Todos os Produtos"} ({filteredProducts.length})</h2>
 
-            <h2 className="text-2xl font-headline pt-4">{isSellerView ? "Seus Produtos" : "Todos os Produtos"} ({filteredProducts.length})</h2>
-
-            {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4">
-                {regularProducts.map((product: any) => (
-                   <ProductCard key={product.id} product={product} lang={lang} isSellerView={isSellerView} />
-                ))}
-                </div>
-            ) : (
-                <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
-                    <Inbox className="w-16 h-16" />
-                    <p className="font-bold text-xl">{isSellerView ? "Você ainda não tem produtos." : "Nenhum produto encontrado"}</p>
-                    <p>{isSellerView ? "Clique em 'Vender Produto' para começar." : "Tente ajustar seus filtros."}</p>
-                </div>
-            )}
+                {filteredProducts.length > 0 ? (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                    {regularProducts.map((product: any) => (
+                       <ProductCard key={product.id} product={product} lang={lang} isSellerView={isSellerView} />
+                    ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 text-muted-foreground flex flex-col items-center gap-4">
+                        <Inbox className="w-16 h-16" />
+                        <p className="font-bold text-xl">{isSellerView ? "Você ainda não tem produtos." : "Nenhum produto encontrado"}</p>
+                        <p>{isSellerView ? "Clique em 'Vender Produto' para começar." : "Tente ajustar seus filtros."}</p>
+                    </div>
+                )}
+            </div>
         </div>
         </MainLayout>
     );

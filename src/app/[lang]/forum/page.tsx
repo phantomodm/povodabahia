@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { MainLayout } from "@/components/MainLayout";
@@ -68,17 +69,19 @@ export default function ForumPage() {
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 space-y-4 max-w-4xl mx-auto">
-        <div className="flex justify-between items-center">
-            <div>
-                <h1 className="text-3xl font-headline text-primary">Saber Compartilhado</h1>
-                <p className="text-muted-foreground">Pergunte, responda e aprenda com a comunidade em <span className="font-bold">{city}</span>.</p>
-            </div>
+      <div className="p-4 md:p-8 space-y-8 max-w-4xl mx-auto">
+        <header className="max-w-3xl mx-auto text-center py-8">
+          <MessageCircle className="w-20 h-20 mx-auto text-primary" />
+          <h1 className="text-4xl md:text-5xl font-headline mt-4">Saber Compartilhado</h1>
+          <p className="text-muted-foreground mt-2 text-lg">Pergunte, responda e aprenda com a comunidade em <span className="font-bold">{city}</span>.</p>
+        </header>
+
+        <div className="text-center">
              <Dialog>
                 <DialogTrigger asChild>
-                    <Button className="bg-accent hover:bg-accent/90">
+                    <Button size="lg" className="bg-accent hover:bg-accent/90 h-12 text-lg">
                         <PlusCircle className="mr-2 h-5 w-5" />
-                        Fazer Pergunta
+                        Faça uma Pergunta à Comunidade
                     </Button>
                 </DialogTrigger>
                 <DialogContent>

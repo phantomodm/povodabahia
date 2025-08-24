@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain } from "lucide-react";
+import { Handshake, MessageCircle, Share2, PenSquare, BadgeCheck, Trash2, LoaderCircle, Volume2, Image as ImageIcon, Video, FileInput, Brain, Newspaper } from "lucide-react";
 import Image from "next/image";
 import { AppHeader } from "@/components/AppHeader";
 import { Locale } from "@/i18n-config";
@@ -181,21 +181,19 @@ export default function JournalismPage() {
   return (
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
-      <div className="p-4 space-y-4 max-w-2xl mx-auto">
+      <div className="p-4 space-y-8 max-w-4xl mx-auto">
+        <header className="max-w-3xl mx-auto text-center py-8">
+          <Newspaper className="w-20 h-20 mx-auto text-primary" />
+          <h1 className="text-4xl md:text-5xl font-headline mt-4">Repórter da Rua</h1>
+          <p className="text-muted-foreground mt-2 text-lg">Crie notícias, relate problemas, escreva sobre a cultura local e compartilhe o que está acontecendo no seu bairro.</p>
+        </header>
+
         <Dialog>
             <DialogTrigger asChild>
-                <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
-                    <CardHeader className="p-4">
-                        <div className="flex justify-between items-center">
-                            <h1 className="text-3xl font-headline text-primary">Repórter da Rua</h1>
-                            <Button className="bg-accent hover:bg-accent/90">
-                                <PenSquare className="mr-2 h-5 w-5" />
-                                Enviar Reportagem
-                            </Button>
-                        </div>
-                        <p className="text-muted-foreground pt-2">Crie notícias, relate problemas, escreva sobre a cultura local e compartilhe o que está acontecendo no seu bairro.</p>
-                    </CardHeader>
-                </Card>
+                <Button className="w-full h-12 text-lg">
+                    <PenSquare className="mr-2 h-5 w-5" />
+                    Enviar Reportagem ou Criar com IA
+                </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>

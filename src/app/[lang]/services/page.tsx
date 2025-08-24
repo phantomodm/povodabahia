@@ -30,7 +30,7 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
     <MainLayout lang={lang} dictionary={dictionary}>
       <AppHeader lang={lang} dictionary={dictionary} />
       <div className="p-4 md:p-8 space-y-12">
-        <header className="max-w-3xl mx-auto text-center">
+        <header className="max-w-3xl mx-auto text-center py-8">
           <Briefcase className="w-20 h-20 mx-auto text-primary" />
           <h1 className="text-4xl md:text-5xl font-headline mt-4">{t.title}</h1>
           <p className="text-muted-foreground mt-2 text-lg">{t.description}</p>
@@ -61,8 +61,8 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
                             <Image
                                 src={cat.image}
                                 alt={cat.name}
-                                layout="fill"
-                                objectFit="cover"
+                                fill
+                                style={{objectFit: 'cover'}}
                                 className="z-0 transition-transform duration-300 group-hover:scale-110"
                                 data-ai-hint={cat.hint}
                             />
@@ -94,4 +94,3 @@ export default async function ServicesLandingPage({ params: { lang } }: { params
     </MainLayout>
   );
 }
-
