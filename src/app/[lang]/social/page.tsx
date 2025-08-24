@@ -252,7 +252,7 @@ export default function SocialPage() {
             getDictionary(lang),
             getPosts(geohash?.substring(0, 4), postsPerPage),
             getPromotions(location, city)
-        ]);
+ ]);
         setDictionary(dict);
         setPosts(initialPostData.posts);
         lastDocRef.current = initialPostData.lastDoc;
@@ -260,8 +260,8 @@ export default function SocialPage() {
         setPromotions(promotionsData);
         setLoadingInitial(false);
     }
-    fetchData();
-  }, [lang, locationLoading, geohash, location, city, postsPerPage]);
+ fetchData();
+ }, [lang, locationLoading, geohash, city, postsPerPage]);
 
   const isLoading = loadingInitial || authLoading || locationLoading || !dictionary;
 
@@ -458,6 +458,11 @@ export default function SocialPage() {
             </aside>
         </div>
       </div>
+      {/* Desktop Footer */}
+      <footer className="hidden lg:block w-full bg-gray-100 py-8 text-center text-muted-foreground mt-12">
+        <p>&copy; 2023 Your App Name. All rights reserved.</p>
+        <p>Privacy Policy | Terms of Service</p>
+      </footer>
     </MainLayout>
   );
 }
