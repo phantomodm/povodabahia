@@ -218,7 +218,7 @@ export default function JournalismPage() {
                     <div className="flex items-center gap-3">
                         <Avatar>
                         <AvatarImage src={report.avatar} alt={`Avatar de ${report.author}`} />
-                        <AvatarFallback>{report.author.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{report.author?.charAt(0) || 'R'}</AvatarFallback>
                         </Avatar>
                         <div>
                         <p className="font-bold">{report.author}</p>
