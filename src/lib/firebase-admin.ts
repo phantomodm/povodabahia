@@ -1,5 +1,4 @@
 
-
 import 'dotenv/config';
 import admin from 'firebase-admin';
 import serviceAccount from './fb.json'; // Import the service account key from the JSON file
