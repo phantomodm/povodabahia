@@ -2,12 +2,13 @@
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
 import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "./ui/use-toast";
 import { Badge } from "./ui/badge";
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import Link from "next/link";
@@ -42,10 +43,11 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
     
-    const [runTour, setRunTour] = useState(false);
+    const [isTourRunning, setIsTourRunning] = useState(false);
 
     useEffect(() => {
-        setRunTour(true);
+        // Start the tour once the component is mounted
+        setIsTourRunning(true);
     }, []);
 
     const tourSteps: Step[] = [
@@ -69,10 +71,13 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
         if (finishedStatuses.includes(status)) {
-            setRunTour(false);
+            setIsTourRunning(false);
         }
     };
-
+    
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | { name: string; value: string }) => {
+        const { name, value } = 'target' in e ? e.target : e;
+    };
 
     const handleSelectService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setPreferredServices(prev => [...prev, service]);
@@ -198,7 +203,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         <div className="p-4 max-w-2xl mx-auto">
              <Joyride
                 continuous
-                run={runTour}
+                run={isTourRunning}
                 steps={tourSteps}
                 scrollToFirstStep
                 showProgress
