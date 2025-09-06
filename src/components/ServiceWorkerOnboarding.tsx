@@ -162,7 +162,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                             </p>
                         </div>
                         <DragDropContext onDragEnd={onDragEnd}>
-                            <Droppable droppableId="services">
+                            <Droppable droppableId="services" isDropDisabled={false}>
                                 {(provided) => (
                                     <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
                                         {preferredServices.map((service, index) => (
