@@ -5,7 +5,7 @@ import { useState, useTransition, useEffect } from "react";
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
-import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
+import { LoaderCircle, ArrowLeft, ArrowRight, Camera, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
 import { useToast } from "@/hooks/use-toast";
@@ -43,10 +43,11 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
     
-    const [run, setRun] = useState(false);
+    const [runTour, setRunTour] = useState(false);
 
     useEffect(() => {
-        setRun(true);
+        // Start the tour once the component is mounted
+        setRunTour(true);
     }, []);
 
     const tourSteps: Step[] = [
@@ -70,7 +71,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
         if (finishedStatuses.includes(status)) {
-            setRun(false);
+            setRunTour(false);
         }
     };
     
@@ -190,7 +191,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                         <h3 className="font-semibold text-2xl">Último Passo: Ative sua Assinatura</h3>
                         <p className="text-muted-foreground">Para começar a receber solicitações de serviços e orçamentos de clientes, é necessário ativar a assinatura de prestador. Ela garante seu acesso à nossa rede de clientes.</p>
                         <Button asChild size="lg">
-                           <Link href={`/${'${params.lang}'}/seller/subscription`}>Ativar Assinatura de Prestador</Link>
+                           <Link href={`/${params.lang}/seller/subscription`}>Ativar Assinatura de Prestador</Link>
                         </Button>
                     </CardContent>
                 );
@@ -202,7 +203,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         <div className="p-4 max-w-2xl mx-auto">
              <Joyride
                 continuous
-                run={run}
+                run={runTour}
                 steps={tourSteps}
                 scrollToFirstStep
                 showProgress
