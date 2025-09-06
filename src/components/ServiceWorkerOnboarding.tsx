@@ -14,7 +14,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import Joyride, { Step, CallBackProps, STATUS, EVENTS } from 'react-joyride';
+import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 
 const TOTAL_STEPS = 3; // Added a final subscription step
 
@@ -43,11 +43,10 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
     
-    const [isTourRunning, setIsTourRunning] = useState(false);
+    const [runTour, setRunTour] = useState(false);
 
     useEffect(() => {
-        // Start the tour once the component is mounted
-        setIsTourRunning(true);
+        setRunTour(true);
     }, []);
 
     const tourSteps: Step[] = [
@@ -67,13 +66,11 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     ];
 
     const handleJoyrideCallback = (data: CallBackProps) => {
-        const { status, type } = data;
+        const { status } = data;
         const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
         if (finishedStatuses.includes(status)) {
-            setIsTourRunning(false);
-        } else if (type === EVENTS.STEP_AFTER || type === EVENTS.TARGET_NOT_FOUND) {
-            // Nothing to do here, Joyride handles step progression internally
+            setRunTour(false);
         }
     };
     
@@ -205,7 +202,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         <div className="p-4 max-w-2xl mx-auto">
              <Joyride
                 continuous
-                run={isTourRunning}
+                run={runTour}
                 steps={tourSteps}
                 scrollToFirstStep
                 showProgress
