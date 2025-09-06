@@ -14,7 +14,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
+import Joyride, { Step, CallBackProps, STATUS, EVENTS } from 'react-joyride';
 
 const TOTAL_STEPS = 3; // Added a final subscription step
 
@@ -43,10 +43,10 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
     
-    const [runTour, setRunTour] = useState(false);
+    const [run, setRun] = useState(false);
 
     useEffect(() => {
-        setRunTour(true);
+        setRun(true);
     }, []);
 
     const tourSteps: Step[] = [
@@ -70,7 +70,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
         if (finishedStatuses.includes(status)) {
-            setRunTour(false);
+            setRun(false);
         }
     };
     
@@ -167,7 +167,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                                             <Draggable key={service.id} draggableId={service.id} index={index}>
                                                 {(provided) => (
                                                     <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-                                                        <Card className="p-3 flex items-center gap-3 bg-secondary" aria-label={`${index + 1}: ${service.name}`}>
+                                                        <Card className="p-3 flex items-center gap-3 bg-secondary" aria-label={`${'${index + 1}'}: ${'${service.name}'}`}>
                                                             <GripVertical className="h-5 w-5 text-muted-foreground" aria-hidden="true"/>
                                                             <span className="font-semibold">{service.name}</span>
                                                             {index < workerEnrolledServicesLimit && <Badge className="ml-auto">Principal</Badge>}
@@ -190,7 +190,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                         <h3 className="font-semibold text-2xl">Último Passo: Ative sua Assinatura</h3>
                         <p className="text-muted-foreground">Para começar a receber solicitações de serviços e orçamentos de clientes, é necessário ativar a assinatura de prestador. Ela garante seu acesso à nossa rede de clientes.</p>
                         <Button asChild size="lg">
-                           <Link href={`/${params.lang}/seller/subscription`}>Ativar Assinatura de Prestador</Link>
+                           <Link href={`/${'${params.lang}'}/seller/subscription`}>Ativar Assinatura de Prestador</Link>
                         </Button>
                     </CardContent>
                 );
@@ -202,7 +202,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
         <div className="p-4 max-w-2xl mx-auto">
              <Joyride
                 continuous
-                run={runTour}
+                run={run}
                 steps={tourSteps}
                 scrollToFirstStep
                 showProgress
