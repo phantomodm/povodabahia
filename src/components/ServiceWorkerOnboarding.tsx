@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
@@ -12,7 +13,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import Joyride, { Step, CallBackProps } from 'react-joyride';
+import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 
 const TOTAL_STEPS = 3; // Added a final subscription step
 
@@ -64,17 +65,11 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     ];
 
     const handleJoyrideCallback = (data: CallBackProps) => {
-        const { status, index, type, action } = data;
-        const finishedStatuses: string[] = ['finished', 'skipped'];
+        const { status } = data;
+        const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
         if (finishedStatuses.includes(status)) {
             setRunTour(false);
-        }
-        
-        if (type === 'step:after' || type === 'target:not-found') {
-            // This logic ensures the form step matches the tour step
-            const newStep = index + (action === 'prev' ? -1 : 1);
-            setStep(newStep + 1); // +1 because our steps are 1-based
         }
     };
 
