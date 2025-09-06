@@ -14,11 +14,10 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
+import Joyride, { Step, CallBackProps, STATUS, EVENTS } from 'react-joyride';
 
-const TOTAL_STEPS = 3; // Added a final subscription step
+const TOTAL_STEPS = 3; 
 
-// In a real app, this would come from a config or database
 const AVAILABLE_SERVICES = [
   { id: "Diarista", name: "Diarista" },
   { id: "Limpeza Pós-Obra", name: "Limpeza Pós-Obra" },
@@ -30,6 +29,60 @@ const AVAILABLE_SERVICES = [
   { id: "Carpinteiro", name: "Carpinteiro" },
   { id: "Jardineiro", name: "Jardineiro" },
 ];
+
+const OnboardingTour = () => {
+  const [run, setRun] = useState(false);
+
+  useEffect(() => {
+    // Start the tour once the component is mounted
+    setRun(true);
+  }, []);
+  
+  const tourSteps: Step[] = [
+      {
+          target: '#step-1-services',
+          content: 'Selecione os serviços que você oferece. Você pode escolher vários.',
+          disableBeacon: true,
+      },
+      {
+          target: '#step-2-ranking',
+          content: 'Arraste e solte para classificar seus serviços por preferência. O de cima será seu serviço principal.',
+      },
+      {
+          target: '#step-3-subscription',
+          content: 'O último passo é ativar sua assinatura de Provedor para começar a receber trabalhos!',
+      },
+  ];
+
+  const handleJoyrideCallback = (data: CallBackProps) => {
+    const { status, type } = data;
+    const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
+
+    if (finishedStatuses.includes(status)) {
+      setRun(false);
+    }
+  };
+
+  return (
+    <Joyride
+      continuous
+      run={run}
+      steps={tourSteps}
+      showProgress
+      showSkipButton
+      callback={handleJoyrideCallback}
+      styles={{
+        options: {
+          arrowColor: '#fff',
+          backgroundColor: '#fff',
+          primaryColor: '#0044ff',
+          textColor: '#333',
+        },
+      }}
+    />
+  );
+};
+
 
 export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<ReturnType<typeof getDictionary>> }) {
     const [step, setStep] = useState(1);
@@ -43,42 +96,6 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
     const [preferredServices, setPreferredServices] = useState<(typeof AVAILABLE_SERVICES)[0][]>([]);
     const [availableServices, setAvailableServices] = useState(AVAILABLE_SERVICES);
     
-    const [runTour, setRunTour] = useState(false);
-
-    useEffect(() => {
-        // Start the tour once the component is mounted
-        setRunTour(true);
-    }, []);
-
-    const tourSteps: Step[] = [
-        {
-            target: '#step-1-services',
-            content: 'Selecione os serviços que você oferece. Você pode escolher vários.',
-            disableBeacon: true,
-        },
-        {
-            target: '#step-2-ranking',
-            content: 'Arraste e solte para classificar seus serviços por preferência. O de cima será seu serviço principal.',
-        },
-        {
-            target: '#step-3-subscription',
-            content: 'O último passo é ativar sua assinatura de Provedor para começar a receber trabalhos!',
-        },
-    ];
-
-    const handleJoyrideCallback = (data: CallBackProps) => {
-        const { status } = data;
-        const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
-
-        if (finishedStatuses.includes(status)) {
-            setRunTour(false);
-        }
-    };
-    
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | { name: string; value: string }) => {
-        const { name, value } = 'target' in e ? e.target : e;
-    };
-
     const handleSelectService = (service: (typeof AVAILABLE_SERVICES)[0]) => {
         setPreferredServices(prev => [...prev, service]);
         setAvailableServices(prev => prev.filter(s => s.id !== service.id));
@@ -201,22 +218,7 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
 
     return (
         <div className="p-4 max-w-2xl mx-auto">
-             <Joyride
-                continuous
-                run={runTour}
-                steps={tourSteps}
-                showProgress
-                showSkipButton
-                callback={handleJoyrideCallback}
-                styles={{
-                    options: {
-                    arrowColor: '#fff',
-                    backgroundColor: '#fff',
-                    primaryColor: '#0044ff',
-                    textColor: '#333',
-                    },
-                }}
-                />
+             <OnboardingTour />
              <Card>
                 <CardHeader className="items-center text-center">
                     <CardTitle className="font-headline text-3xl text-primary">Seja um Prestador Parceiro</CardTitle>
