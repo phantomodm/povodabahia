@@ -14,7 +14,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautif
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import Joyride, { Step, CallBackProps, STATUS, EVENTS } from 'react-joyride';
+import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 
 const TOTAL_STEPS = 3; // Added a final subscription step
 
@@ -205,7 +205,6 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                 continuous
                 run={runTour}
                 steps={tourSteps}
-                scrollToFirstStep
                 showProgress
                 showSkipButton
                 callback={handleJoyrideCallback}
