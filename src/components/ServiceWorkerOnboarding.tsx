@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
@@ -8,7 +7,7 @@ import { Button } from "./ui/button";
 import { LoaderCircle, ArrowLeft, ArrowRight, Sparkles, Check, GripVertical, PlusCircle, XCircle, CreditCard } from "lucide-react";
 import type { getDictionary } from "@/lib/get-dictionary";
 import { updateUserProfile } from "@/app/actions/users";
-import { useToast } from "./ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import Link from "next/link";
