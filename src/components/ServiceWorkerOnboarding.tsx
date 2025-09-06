@@ -200,7 +200,6 @@ export function ServiceWorkerOnboarding({ dictionary }: { dictionary: Awaited<Re
                 continuous
                 run={runTour}
                 steps={tourSteps}
-                stepIndex={step - 1}
                 scrollToFirstStep
                 showProgress
                 showSkipButton
