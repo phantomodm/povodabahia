@@ -41,3 +41,8 @@ next-env.d.ts
 # genkit
 .genkit/
 .genkit-cache/
+
+/src/lib/firebase.ts
+/src/lib/secrets.ts
+/src/lib/seed.ts
+/src/lib/fb.json
